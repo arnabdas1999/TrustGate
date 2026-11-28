@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer, PresentationControls, Sparkles } from "@react-three/drei";
+import { ContactShadows, Environment, Grid, Lightformer, PresentationControls, Sparkles } from "@react-three/drei";
 import { ACESFilmicToneMapping, SRGBColorSpace } from "three";
 import type { Group } from "three";
 import { Anchor, LabelLayer, type AnchorMap } from "./Labels";
@@ -47,7 +47,7 @@ function Pad({ item, x, onOpen, motion, index, anchors }: { item: HangarItem; x:
     >
       <mesh position={[0, 0.08, 0]} receiveShadow castShadow>
         <cylinderGeometry args={[0.95, 1.02, 0.16, 64]} />
-        <meshPhysicalMaterial color="#e8eef6" roughness={0.4} clearcoat={0.5} />
+        <meshPhysicalMaterial color="#3a3d47" roughness={0.38} metalness={0.3} clearcoat={0.6} />
       </mesh>
       <mesh position={[0, 0.165, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.8, 0.9, 64]} />
@@ -90,6 +90,18 @@ export default function Hangar({ items, onOpen, motion }: { items: HangarItem[];
               <circleGeometry args={[40, 64]} />
               <meshStandardMaterial color="#111114" roughness={0.9} />
             </mesh>
+            <Grid
+              position={[0, 0.004, 0]}
+              infiniteGrid
+              cellSize={0.6}
+              cellThickness={0.6}
+              cellColor="#34373f"
+              sectionSize={3}
+              sectionThickness={1}
+              sectionColor="#565a66"
+              fadeDistance={30}
+              fadeStrength={1.6}
+            />
             {items.map((item, i) => (
               <Pad key={item.id} item={item} x={start + i * gap} index={i} onOpen={() => onOpen(item.id)} motion={motion} anchors={anchors} />
             ))}

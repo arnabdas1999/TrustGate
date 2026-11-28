@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
   ContactShadows,
+  Grid,
   Environment,
   Float,
   Lightformer,
@@ -126,7 +127,7 @@ function Pod({
         {/* pedestal with a status ring */}
         <mesh position={[0, 0.06, 0]} receiveShadow castShadow>
           <cylinderGeometry args={[0.42, 0.46, 0.12, 40]} />
-          <meshPhysicalMaterial color="#e8eaf2" roughness={0.4} clearcoat={0.5} />
+          <meshPhysicalMaterial color="#3a3d47" roughness={0.38} metalness={0.3} clearcoat={0.6} />
         </mesh>
         <mesh position={[0, 0.125, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.34, 0.41, 48]} />
@@ -267,11 +268,11 @@ function Gate({ state, motion }: { state: GateState; motion: boolean }) {
     <group position={GATE_POS} rotation={[0, -0.42, 0]}>
       {[-1.25, 1.25].map((x) => (
         <RoundedBox key={x} args={[0.38, 2.9, 0.5]} radius={0.12} position={[x, 1.45, 0]} castShadow receiveShadow>
-          <meshPhysicalMaterial color="#e8eaf2" roughness={0.35} clearcoat={0.6} />
+          <meshPhysicalMaterial color="#4b4f5b" roughness={0.34} metalness={0.3} clearcoat={0.8} />
         </RoundedBox>
       ))}
       <RoundedBox args={[2.9, 0.34, 0.56]} radius={0.12} position={[0, 2.95, 0]} castShadow>
-        <meshPhysicalMaterial color="#e8eaf2" roughness={0.35} clearcoat={0.6} />
+        <meshPhysicalMaterial color="#4b4f5b" roughness={0.34} metalness={0.3} clearcoat={0.8} />
       </RoundedBox>
       <mesh position={[0, 2.95, 0.29]}>
         <boxGeometry args={[1.6, 0.07, 0.02]} />
@@ -281,11 +282,11 @@ function Gate({ state, motion }: { state: GateState; motion: boolean }) {
       {/* doors */}
       <mesh ref={left} position={[-0.42, 1.3, 0]} castShadow>
         <boxGeometry args={[0.84, 2.5, 0.08]} />
-        <meshPhysicalMaterial color="#e6edf8" roughness={0.42} transmission={0.6} thickness={0.2} clearcoat={0.6} transparent opacity={0.85} />
+        <meshPhysicalMaterial color="#8fa3c2" roughness={0.3} transmission={0.7} thickness={0.2} clearcoat={0.6} transparent opacity={0.85} />
       </mesh>
       <mesh ref={right} position={[0.42, 1.3, 0]} castShadow>
         <boxGeometry args={[0.84, 2.5, 0.08]} />
-        <meshPhysicalMaterial color="#e6edf8" roughness={0.42} transmission={0.6} thickness={0.2} clearcoat={0.6} transparent opacity={0.85} />
+        <meshPhysicalMaterial color="#8fa3c2" roughness={0.3} transmission={0.7} thickness={0.2} clearcoat={0.6} transparent opacity={0.85} />
       </mesh>
       {/* energy field in front of the doors */}
       <mesh position={[0, 1.3, 0.1]}>
@@ -325,7 +326,7 @@ function Stage({ team, gate, motion, anchors }: { team: string; gate: GateState;
       <group position={PROD_POS}>
         <mesh position={[0, 0.1, 0]} receiveShadow castShadow>
           <cylinderGeometry args={[1.3, 1.4, 0.2, 64]} />
-          <meshPhysicalMaterial color="#e8eaf2" roughness={0.4} clearcoat={0.5} />
+          <meshPhysicalMaterial color="#3a3d47" roughness={0.38} metalness={0.3} clearcoat={0.6} />
         </mesh>
         <group position={[0, 0.2, 0]}>
           <Robot team={team} mood={prodMood} scale={0.95} motion={motion} seed={7} />
@@ -400,6 +401,18 @@ function Scene(props: ArenaProps & { anchors: AnchorMap; hovered: number | null;
         speed={1.2}
       >
         <group position={[-0.3, -1.0, 0]}>
+          <Grid
+            position={[0, 0.004, 0]}
+            infiniteGrid
+            cellSize={0.6}
+            cellThickness={0.6}
+            cellColor="#34373f"
+            sectionSize={3}
+            sectionThickness={1}
+            sectionColor="#565a66"
+            fadeDistance={30}
+            fadeStrength={1.6}
+          />
           <Stage team={team} gate={gate} motion={motion} anchors={anchors} />
           {steps.map((s, i) => (
             <Pod

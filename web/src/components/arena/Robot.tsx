@@ -7,8 +7,8 @@ import type { Group, Mesh } from "three";
 
 export type Mood = "idle" | "search" | "alert" | "happy" | "sad";
 
-const WHITE = "#f1f2f7";
-const VISOR = "#0d1426";
+const SHELL = "#8b90a0"; // graphite: the rim lights draw its outline against the dark scene
+const VISOR = "#050506";
 
 const MOOD_LIGHT: Record<Mood, string> = {
   idle: "#7dd3fc",
@@ -18,12 +18,14 @@ const MOOD_LIGHT: Record<Mood, string> = {
   sad: "#f87171",
 };
 
-function Plastic({ color = WHITE, rough = 0.38 }: { color?: string; rough?: number }) {
-  return <meshPhysicalMaterial color={color} roughness={rough} clearcoat={0.7} clearcoatRoughness={0.25} />;
+/** Shell parts are brushed graphite; team-coloured parts glow a little, so they read as lit trim. */
+function Plastic({ color, rough = 0.38 }: { color?: string; rough?: number }) {
+  if (!color) return <meshPhysicalMaterial color={SHELL} roughness={0.36} metalness={0.25} clearcoat={0.85} clearcoatRoughness={0.2} />;
+  return <meshPhysicalMaterial color={color} emissive={color} emissiveIntensity={0.45} roughness={rough} clearcoat={0.7} clearcoatRoughness={0.25} />;
 }
 
 /**
- * A small soft-plastic robot built from primitives: rounded body, glossy visor with glowing eyes,
+ * A small graphite robot built from primitives: rounded body, glossy visor with glowing eyes,
  * team-coloured ear pods, belly plate and boots, and an antenna light that shows its mood.
  * `motion` is false under prefers-reduced-motion: the robot then holds a still pose.
  */
@@ -142,7 +144,7 @@ export function Robot({
               edge instead of a sphere-on-sphere intersection */}
           <mesh>
             <sphereGeometry args={[0.374, 48, 32, Math.PI / 2 - 0.95, 1.9, Math.PI / 2 - 0.6, 1.2]} />
-            <meshPhysicalMaterial color="#d9dde8" roughness={0.3} clearcoat={0.6} side={DoubleSide} />
+            <meshPhysicalMaterial color="#4a4d58" roughness={0.3} metalness={0.3} clearcoat={0.6} side={DoubleSide} />
           </mesh>
           <mesh>
             <sphereGeometry args={[0.388, 48, 32, Math.PI / 2 - 0.82, 1.64, Math.PI / 2 - 0.48, 0.96]} />
@@ -164,7 +166,7 @@ export function Robot({
           ))}
           <mesh position={[0, 0.42, 0]}>
             <cylinderGeometry args={[0.012, 0.012, 0.16, 8]} />
-            <Plastic color="#c9ccd8" />
+            <meshStandardMaterial color="#70737d" metalness={0.6} roughness={0.4} />
           </mesh>
           <mesh ref={antenna} position={[0, 0.52, 0]}>
             <sphereGeometry args={[0.045, 16, 16]} />
