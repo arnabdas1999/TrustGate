@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { castColor } from "@/lib/cast";
 import { useDemoMode, usePolling } from "@/lib/hooks";
 import type { Investigation } from "@/lib/types";
+import { HowItWorks } from "./HowItWorks";
 import { LandingMovie } from "./LandingMovie";
 import { Icon } from "./Icon";
 import { StatusBadge } from "./StatusBadge";
@@ -119,6 +120,8 @@ export function InvestigationList() {
           Measured on six pre-registered incidents against a real Flagsmith test environment (n = 6): <code>bench/results.md</code>
         </p>
       </section>
+
+      <HowItWorks />
 
       <section className="land-versus" aria-label="Rolling back everything compared with TrustGate">
         <div className="versus versus-all">

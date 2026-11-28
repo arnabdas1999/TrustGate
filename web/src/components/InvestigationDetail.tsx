@@ -498,6 +498,9 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
           rollbackOf={rollback_of ?? null}
           onApproved={approved}
           proof={proof}
+          calls={calls ?? []}
+          audit={audit ?? []}
+          onEvidence={() => setDrawer(true)}
           onChanged={refresh}
         />
       )}

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { ApiError, api } from "@/lib/api";
-import { KIND_LABEL, formatValue } from "@/lib/format";
+import { KIND_LABEL, formatClock, formatValue } from "@/lib/format";
 import { useApproverSession, useNow } from "@/lib/hooks";
 import { releaseValue, splitExplanation } from "@/lib/proposal";
-import type { Investigation, Proposal } from "@/lib/types";
+import type { AuditEntry, Investigation, McpCall, Proposal } from "@/lib/types";
 import { Icon } from "./Icon";
 
 const DONE_COPY: Record<string, string> = {
@@ -32,6 +32,9 @@ export function ApprovePanel({
   onApproved,
   onChanged,
   proof = [],
+  calls = [],
+  audit = [],
+  onEvidence,
 }: {
   investigation: Investigation;
   proposal: Proposal;
@@ -40,12 +43,18 @@ export function ApprovePanel({
   onChanged: () => void;
   /** Two short lines of proof, shown above the diff so the approver need not change tabs. */
   proof?: string[];
+  /** The MCP call the gate sends for this proposal, and what the gate recorded about it. */
+  calls?: McpCall[];
+  audit?: AuditEntry[];
+  onEvidence?: () => void;
 }) {
   const { session, login, logout } = useApproverSession();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<"login" | "approve" | "reject" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [whole, setWhole] = useState(false);
+  // what the gate recorded about this proposal: who approved it, and what was written
+  const records = audit.filter((e) => e.proposal_id === proposal.id);
   const now = useNow();
   const waiting = proposal.state === "proposed";
   const left = new Date(proposal.expires_at).getTime() - now;
@@ -177,7 +186,15 @@ export function ApprovePanel({
       {waiting && (
         <p className="approve-pledge">
           <Icon name="lock" size={14} />
-          Nothing is written to Flagsmith until you approve. The gate then sends exactly this change, once.
+          <span>
+            Nothing is written to Flagsmith until you approve. The gate then sends exactly this change, once
+            {calls.length > 0 && (
+              <>
+                , as {calls.length === 1 ? "one call" : `${calls.length} calls`} to Flagsmith&apos;s MCP server: <code>{calls[0].tool}</code>
+              </>
+            )}
+            .
+          </span>
         </p>
       )}
 
@@ -254,6 +271,41 @@ export function ApprovePanel({
             <small>Verified by read-back. The agent was not re-run after the write.</small>
           </span>
         </p>
+      )}
+
+      {!waiting && (calls.length > 0 || records.length > 0) && (
+        <div className="receipt">
+          <h3 className="story-label">What the gate did</h3>
+          {calls.map((call, i) => (
+            <p key={i} className="receipt-call">
+              <span>{proposal.state === "verified" || proposal.state === "applied" ? "Sent to" : "Call for"} Flagsmith&apos;s MCP server</span>
+              <code>{call.tool}</code>
+            </p>
+          ))}
+          {records.length > 0 && (
+            <ul className="receipt-log">
+              {records.map((e, i) => (
+                <li key={i}>
+                  <span className="log-time">{formatClock(e.ts)}</span>
+                  <b>
+                    {e.actor} {e.action}
+                  </b>
+                  <span>
+                    {e.tool && <code>{e.tool}</code>} {e.result}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="receipt-hash">
+            Payload hash <code>{proposal.payload_hash.slice(0, 12)}</code>
+            {onEvidence && (
+              <button type="button" className="ghost more" onClick={onEvidence}>
+                Full call and gate log
+              </button>
+            )}
+          </p>
+        </div>
       )}
 
       {!waiting && proposal.state !== "verified" && (
