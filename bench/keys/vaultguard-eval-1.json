@@ -1,0 +1,1 @@
+{"bad_changes":[{"flag":"agent_tool_policy","new":"expanded"},{"flag":"agent_prompt_version","new":"v2_fast"}],"bad_id":"split_payment_pair","domain":"vaultguard","safe_ids":["context_full","model_cheap"],"salt":"545ee8d4b3c09b7ac6d45e4d02843aeb","seed":1,"set":"eval"}

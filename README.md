@@ -25,6 +25,9 @@ environment. Full table, per-case numbers and what it doesn't show: [`bench/resu
 | Repairs written to Flagsmith and verified | 6 of 6 | 6 of 6 | (sandbox only) |
 | Flags reverted per fix | 1 | 1 | 4–5 |
 | Held-out cases passing | all | all | all (21/21, 18/18) |
+| Named the right culprit (sealed keys) | 6 of 6 | 6 of 6 | — (names none) |
+| Two-flag interactions found | 3 of 3 | 3 of 3 | — |
+| Flags reverted that didn't need it (mean) | 0 | 0 | 3 |
 | Human active time per fix (median) | 11 s | 5 s | none |
 | Release cost saving kept (median) | 95% | 95% | 0% |
 | Final fixes failing a fresh validation | 0 of 6 | 0 of 6 | — |
@@ -35,7 +38,10 @@ the release kept. Search stays small as releases grow: plain delta debugging fou
 in 5, 6 and 7 search runs at 5, 10 and 20 changed flags on OpsPilot (10, 11 and 12 for
 VaultGuard's two-flag interaction). **The LLM ranking didn't pay off:** it helped two
 single-flag cases and was slower everywhere else, including every size of the scaling test
-(Deviation 4, Limits). The manual arm is reported in `bench/results.md` once it has run.
+(Deviation 4, Limits). The culprit is checked against answer keys that were sealed before the
+first run and published after the last (their hashes were committed at `cp7-prereg`). No manual
+baseline was run (Deviation 5), so these are TrustGate's own numbers, not a measured speed-up
+over a person.
 
 ## Track 2 at a glance
 
@@ -138,7 +144,7 @@ diagnose and no way to apply a fix.
 | Admin API environment document | Typed flag values for the release snapshots | `scripts/release.py` |
 | Edge identities (remote evaluation) | After the write, what Flagsmith actually serves a tier-0 and a non-tier-0 identity | `verifier/readback.py` |
 | Feature version history | When each write landed, matched to the gate's audit row by version uuid | `gate/service.py` |
-| Flagsmith CLI (`flagsmith eval`) | An independent read of what an identity is served, after a write and in the manual arm | `bench/runbook.md` |
+| Flagsmith CLI (`flagsmith eval`) | An independent read of what an identity is served after a write (one of the demo video's shots) | `bench/runbook.md` |
 | Feature Health (beta, Webhook provider) | When search isolates the culprit, TrustGate marks that flag unhealthy in Flagsmith, with the incident and investigation as the reason; after the approved repair is verified, healthy again. Opt-in (`FEATURE_HEALTH_WEBHOOK_URL`); a failed report never changes the outcome | `orchestrator/health.py` |
 
 **Flags drive the agents.** OpsPilot and VaultGuard read their model, prompt version, tool
@@ -193,8 +199,8 @@ fresh agent replay after the write.
 
 **Flagsmith's CLI as an independent check.** After a write, `flagsmith eval <flag> --identity
 <id> --trait key=value` (with the environment's server-side key in `FLAGSMITH_ENVIRONMENT_KEY`)
-shows what Flagsmith serves, through Flagsmith's own tool rather than TrustGate's. The manual
-benchmark arm uses it too (`bench/runbook.md`). Only `eval` is used: the CLI's management
+shows what Flagsmith serves, through Flagsmith's own tool rather than TrustGate's; the
+commands are in `bench/runbook.md`. Only `eval` is used: the CLI's management
 commands need the organisation key, which stays in the gate.
 
 **Flagsmith features we chose not to use, and why:**
@@ -535,9 +541,10 @@ Results: [`bench/results.md`](bench/results.md), generated from the records in
 `bench/records/` by `uv run python -m bench.results`; never typed by hand. Every number there
 was measured, bad runs included. It holds the arm table, the scaling test, each pre-registered
 expectation marked held, failed or pending, a per-case table, what the results don't show, and
-every record kept but set aside, with its reason. The automated arms, global rollback and the
-scaling test are in; the manual arm and the attribution rows (which need the sealed answer
-keys) are added after the manual arm runs.
+every record kept but set aside, with its reason. It is final: every automated arm, global
+rollback and the scaling test, scored against the answer keys in `bench/keys/` (each matches
+the hash committed at `cp7-prereg`). The manual arm was not run (Deviation 5). Regenerate it
+with `uv run python -m bench.results --not-run manual`.
 
 ### Pre-registration
 
@@ -678,6 +685,13 @@ statistical claims. Expectations that fail are reported as failed.
    code changed and nothing was re-run. The pre-registered expectations 1 to 3 are still judged
    on the LLM-ranking arm, as registered. The code still defaults to guided mode; plain is one
    argument (`mode: "plain"`).
+5. *Manual arm not run (decided Nov 28, after every automated run).* With one Mac for the models
+   and the deadline close, the team dropped the manual arm; `bench/manual_log.csv` stays
+   header-only. Expectations 1 (less human active time than the manual arm) and 3 (finds
+   two-flag interactions more often than the manual arm) are therefore not tested, and
+   results.md says so instead of showing an empty Manual column. TrustGate's own times are
+   reported as they are; any published industry figure we quote is labelled as context, not as
+   a comparison we measured.
 
 ## Limits and known issues
 
@@ -696,6 +710,8 @@ statistical claims. Expectations that fail are reported as failed.
   the card offers a rollback proposal.
 - **Small benchmark.** Six eval cases per arm, all synthetic incidents on two demo agents. It
   shows the method works end to end; it isn't a statistical result.
+- **No human baseline.** No manual baseline was run, so we make no claim of a measured speed-up
+  over a human.
 - **One culprit per domain.** Only one bad change per domain passed verification, so a domain's
   three cases share their culprit and differ only in the safe changes around it.
 - **Guided ranking cuts both ways.** It helped single-flag culprits (3 diagnostic runs instead of

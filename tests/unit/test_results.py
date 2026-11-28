@@ -195,7 +195,8 @@ def test_attribution_and_unnecessary_reverts_with_keys():
     assert rollback["unnecessary_reverts_mean"] == 2.0
 
     rows = _rows(render(summary, [], WHEN))
-    assert rows["Correct attribution"] == ["—", "0 of 2", "—", "1 of 2"]
+    # global rollback never names a culprit, so its attribution cell is blank, not "0 of 2"
+    assert rows["Correct attribution"] == ["—", "—", "—", "1 of 2"]
     assert rows["Flags reverted unnecessarily (mean)"] == ["—", "2", "—", "0.5"]
     assert rows["Time to first suspect, correct runs (median)"][3] == "40s"
     assert rows["Time to first suspect, correct runs (median)"][1] == "—"
@@ -381,3 +382,16 @@ def test_scaling_is_also_shown_by_domain():
     runs = [_run("opspilot-eval-1", Arm.PLAIN, applied_s=60)]
     md = render(summarize(runs, {}), recs, generated_at=WHEN)
     assert "| 5 | 5 | 6 | 10 | 33 (culprit missed) |" in md
+
+
+def test_an_arm_declared_not_run_has_no_column_and_its_expectations_are_not_tested():
+    runs = [_run("opspilot-eval-1", Arm.GUIDED, applied_s=600, human_active_ms=5000,
+                 cost_kept=1.0, validated_repair=True)]
+    summary = summarize(runs, {}, not_run=["manual"])
+    got = {e[0][:2]: (e[1], e[2]) for e in results.expectations(summary, {})}
+    assert got["1."] == ("not tested", "manual arm not run (Deviation 5)")
+    assert got["3."] == ("not tested", "manual arm not run (Deviation 5)")
+    md = render(summary, [], generated_at=WHEN)
+    header = next(line for line in md.splitlines() if line.startswith("| Metric"))
+    assert "Manual" not in header and "Global rollback" in header
+    assert "n per arm: Global rollback 0 ·" in md
