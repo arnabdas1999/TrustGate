@@ -53,6 +53,18 @@ export function ApprovePanel({
   const [busy, setBusy] = useState<"login" | "approve" | "reject" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [whole, setWhole] = useState(false);
+  const [copied, setCopied] = useState<number | null>(null);
+  // One `flagsmith eval` per identity the gate read back: the same question, asked with
+  // Flagsmith's own tool. The page builds the command; it does not run it.
+  const checks = proposal.readback.slice(0, 2).flatMap((r) =>
+    Object.keys(r.values).map(
+      (flag) =>
+        `flagsmith eval ${flag} --identity ${r.identity.identifier}` +
+        Object.entries(r.identity.traits)
+          .map(([k, v]) => ` --trait ${k}=${v}`)
+          .join(""),
+    ),
+  );
   // what the gate recorded about this proposal: who approved it, and what was written
   const records = audit.filter((e) => e.proposal_id === proposal.id);
   const now = useNow();
@@ -304,6 +316,32 @@ export function ApprovePanel({
                 Full call and gate log
               </button>
             )}
+          </p>
+        </div>
+      )}
+
+      {proposal.state === "verified" && checks.length > 0 && (
+        <div className="cli">
+          <h3 className="story-label">Check it yourself with Flagsmith&apos;s CLI</h3>
+          {checks.map((cmd, i) => (
+            <div key={cmd} className="cli-row">
+              <code>{cmd}</code>
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(cmd);
+                  setCopied(i);
+                  setTimeout(() => setCopied(null), 1400);
+                }}
+              >
+                <Icon name={copied === i ? "check" : "copy"} size={14} />
+                {copied === i ? "Copied" : "Copy"}
+              </button>
+            </div>
+          ))}
+          <p className="cli-note">
+            Needs the environment&apos;s server-side key in <code>FLAGSMITH_ENVIRONMENT_KEY</code>. It should print what the gate read back.
           </p>
         </div>
       )}

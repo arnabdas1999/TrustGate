@@ -474,6 +474,14 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
             </ul>
           </>
         )}
+        {!replaying && inv.culprit_set.length > 0 && !rollback_of && (
+          <p className="health-note">
+            <b>Feature Health.</b> If it is switched on, Flagsmith shows{" "}
+            {inv.culprit_set.map((c) => c.flag).join(" and ")} as unhealthy from the moment the search isolated it
+            {proposal?.state === "verified" ? ", and healthy again now that the fix is verified" : ", until a fix is verified"}. This page
+            is not told whether it is on.
+          </p>
+        )}
         {!replaying && <Timeline timestamps={inv.timestamps} />}
       </section>
         )}
