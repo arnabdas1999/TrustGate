@@ -65,9 +65,15 @@ function cast(
   const step = selected !== null ? steps[selected] : watching && shown > 0 ? steps[shown - 1] : null;
   const applied = new Set(step?.phase === "validate" || step?.phase === "post_write" ? [] : step?.changes.map((c) => c.flag));
 
+  const touched = new Set(proposal?.candidate.ops.map((o) => o.feature));
+
   const states = inv.suspects.map((s): SuspectState => {
     if (selected !== null && applied.has(s.flag)) return "scanning";
-    if (culprits.has(s.flag)) return verified ? "fixed" : proposal && SETTLED.has(proposal.state) ? "contained" : "culprit";
+    if (culprits.has(s.flag)) {
+      // a two-flag cause can be fixed by reverting one of the pair: only that one gets the cell
+      if (touched.size > 0 && !touched.has(s.flag)) return verified ? "kept" : "culprit";
+      return verified ? "fixed" : proposal && SETTLED.has(proposal.state) ? "contained" : "culprit";
+    }
     if (applied.has(s.flag) && left.has(s.flag)) return "scanning";
     if (found) return verified ? "kept" : "cleared";
     return left.has(s.flag) ? "changed" : "cleared";
