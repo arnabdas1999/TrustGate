@@ -9,6 +9,7 @@ import { useDemoMode, usePolling, useReducedMotion } from "@/lib/hooks";
 import type { Investigation } from "@/lib/types";
 import type { HangarItem } from "./arena/Hangar";
 import type { Mood } from "./arena/Robot";
+import { HeroFilm } from "./HeroFilm";
 import { Icon } from "./Icon";
 import { STATUS_TONE, StatusBadge } from "./StatusBadge";
 
@@ -77,11 +78,22 @@ function Strip({ inv }: { inv: Investigation }) {
   );
 }
 
+/** Measured results, copied from bench/results.md and the README table (plain ddmin, n = 6).
+ * Update these when the benchmark is regenerated; the page shows nothing that file does not. */
+const PROOF = [
+  { value: "6 of 6", label: "repairs written to Flagsmith and verified", versus: "0 failed a fresh validation" },
+  { value: "1", label: "flag reverted per fix", versus: "a full rollback reverts 4 to 5" },
+  { value: "95%", label: "of the release's cost saving kept (median)", versus: "a full rollback keeps 0%" },
+  { value: "11 s", label: "of a person's time per fix (median)", versus: "the search runs unattended, 11 to 14 min" },
+];
+
 export function InvestigationList() {
   const { data, error } = usePolling(api.investigations, 2000);
   const router = useRouter();
   const reduced = useReducedMotion();
   const demo = useDemoMode();
+
+  const watch = data?.find((inv) => inv.status === "verified") ?? data?.[0];
 
   const items: HangarItem[] = (data ?? []).slice(0, 4).map((inv) => ({
     id: inv.id,
@@ -94,24 +106,106 @@ export function InvestigationList() {
 
   return (
     <div className="hangar-page">
-      <div className="hangar-stage">
-        <Hangar items={items} onOpen={(id) => router.push(`/investigations/${id}`)} motion={!reduced} />
-        <nav className="hangar-top" aria-label="TrustGate">
-          <Link href="/" className="brand">
-            <span className="brand-mark">
-              <Icon name="shield" size={15} />
-            </span>
-            TrustGate
-          </Link>
-          <span className="chip">Approval-gated repairs for Flagsmith-controlled AI agents</span>
-          {demo && <span className="demo-chip">Demo data</span>}
-        </nav>
-        <div className="hangar-copy">
-          <h1>When an AI agent breaks after a flag release</h1>
+      <nav className="hangar-top" aria-label="TrustGate">
+        <Link href="/" className="brand">
+          <span className="brand-mark">
+            <Icon name="shield" size={15} />
+          </span>
+          TrustGate
+        </Link>
+        <span className="chip">Approval-gated repairs for Flagsmith-controlled AI agents</span>
+        {demo && <span className="demo-chip">Demo data</span>}
+      </nav>
+
+      <section className="land-hero">
+        <div className="land-copy">
+          <h1>
+            Five flags changed.
+            <br />
+            <em>One</em> broke your AI agent.
+          </h1>
           <p>
-            TrustGate replays it in a sandbox, finds the one flag change that caused it, and changes
-            nothing in Flagsmith until you approve the fix. Pick an agent to see its incident.
+            TrustGate replays the agent in a sandbox until one change is left, then proposes the smallest fix.
+            Nothing is written to Flagsmith until you approve it.
           </p>
+          <div className="land-actions">
+            {watch ? (
+              <Link href={`/investigations/${watch.id}`} className="btn btn-primary">
+                <Icon name="play" size={13} />
+                Watch a real investigation
+              </Link>
+            ) : (
+              <a href="#incidents" className="btn btn-primary">
+                See the incidents
+              </a>
+            )}
+            <a href="#incidents" className="btn">
+              Open incidents{data ? ` (${data.length})` : ""}
+            </a>
+          </div>
+          <ol className="land-steps" aria-label="Three things to try">
+            <li>
+              <b>01</b> Watch a recorded run
+            </li>
+            <li>
+              <b>02</b> Replay the search yourself
+            </li>
+            <li>
+              <b>03</b> Approve the fix on demo data
+            </li>
+          </ol>
+        </div>
+        <HeroFilm />
+      </section>
+
+      <section className="land-proof" aria-label="Measured results">
+        <dl>
+          {PROOF.map((s) => (
+            <div key={s.label}>
+              <dd className="num">{s.value}</dd>
+              <dt>{s.label}</dt>
+              <p>{s.versus}</p>
+            </div>
+          ))}
+        </dl>
+        <p className="land-source">
+          Six pre-registered incidents, run against a real Flagsmith test environment with plain delta debugging (n = 6).
+          Full table and limits: <code>bench/results.md</code>.
+        </p>
+      </section>
+
+      <section className="land-versus" aria-label="Rolling back everything compared with TrustGate">
+        <div className="versus versus-all">
+          <h2 className="eyebrow">Roll the release back</h2>
+          <div className="versus-flags" aria-hidden>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i} className="vflag lost" />
+            ))}
+          </div>
+          <p className="versus-big">
+            <span className="num">5</span> flags reverted
+          </p>
+          <p className="versus-note">The cheaper model and the faster prompt go too. 0% of the release&apos;s saving is kept.</p>
+        </div>
+        <div className="versus versus-one">
+          <h2 className="eyebrow">TrustGate</h2>
+          <div className="versus-flags" aria-hidden>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i} className={`vflag ${i === 3 ? "fixed" : "kept"}`} />
+            ))}
+          </div>
+          <p className="versus-big">
+            <span className="num">1</span> flag, <span className="num">1</span> segment
+          </p>
+          <p className="versus-note">Four changes stay live for everyone. The fifth is reverted only where it failed. 95% of the saving is kept.</p>
+        </div>
+      </section>
+
+      <div className="hangar-stage" id="incidents">
+        <Hangar items={items} onOpen={(id) => router.push(`/investigations/${id}`)} motion={!reduced} />
+        <div className="hangar-copy">
+          <h2>Pick an agent to open its incident</h2>
+          <p>Each one stands for an investigation: searching, waiting for your approval, or verified.</p>
         </div>
       </div>
 
