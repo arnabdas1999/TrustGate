@@ -87,9 +87,9 @@ function cast(
   const spot = lit.length > 0 ? lit : marked;
   const middle = (inv.suspects.length - 1) / 2;
   const mean = spot.length > 0 ? spot.reduce((sum, i) => sum + i, 0) / spot.length : middle;
-  // At rest by a marked suspect it stands half a place to the side (towards the middle of the
-  // row), so the culprit, its gate and their tags never cover it.
-  const at = lit.length === 0 && marked.length > 0 ? mean + (mean > middle ? -0.6 : 0.6) : mean;
+  // At rest by a marked suspect it stands a place and a half to the side (towards the middle of
+  // the row), between two others, so the culprit, its gate and its wide tag never cover it.
+  const at = lit.length === 0 && marked.length > 0 ? mean + (mean > middle ? -1.5 : 1.5) : mean;
 
   const alarm = watching && step?.phase === "reproduce" && step.outcome === "FAIL";
   if (!done || RUNNING.has(inv.status))
@@ -135,7 +135,7 @@ function headline(inv: Investigation, proposal: Proposal | null) {
 
 /** The evidence lines. While the search is being replayed, a line appears once the replay that
  * produced it is on show, so the panel fills in as the story goes. */
-function checks(inv: Investigation, proposal: Proposal | null, shown: number): string[] {
+function checks(inv: Investigation, proposal: Proposal | null, shown: number, rollback: boolean): string[] {
   const out: string[] = [];
   const done = shown >= inv.steps.length;
   const reproAt = inv.steps.findIndex((s) => s.phase === "reproduce" && s.outcome === "FAIL");
@@ -145,7 +145,7 @@ function checks(inv: Investigation, proposal: Proposal | null, shown: number): s
   const confirm = inv.steps[confirmAt];
   if (confirm && inv.culprit_set.length && shown > confirmAt)
     out.push(`Alone, ${inv.culprit_set.map((c) => c.flag).join(" + ")} fails ${confirm.failures} of ${confirm.runs}`);
-  if (!done) return out;
+  if (!done || rollback) return out;
   const c = proposal?.candidate;
   if (c?.validation) out.push(`With the fix: ${c.validation.failures} of ${c.validation.runs} runs failed`);
   if (c && c.heldout_passes !== null && c.heldout_runs !== null)
@@ -270,7 +270,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   const tabs: { id: Tab; label: string; flag?: boolean }[] = [
     { id: "finding", label: "What broke" },
     { id: "search", label: "How we know" },
-    ...(proposal ? [{ id: "fix" as const, label: rollback_of ? "The rollback" : "The fix", flag: waiting }] : []),
+    ...(proposal ? [{ id: "fix" as const, label: rollback_of ? "The rollback" : proposal.state === "verified" ? "Fixed" : "The fix", flag: waiting }] : []),
   ];
   const stepTab = (dir: number) => {
     const at = tabs.findIndex((t) => t.id === tab);
@@ -290,15 +290,18 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (e.metaKey || e.ctrlKey || e.altKey || drawer) return;
-      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "BUTTON" || el.tagName === "A" || el.isContentEditable)) return;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      // Space on a focused button or link is that control's own key, except on a tab or in the
+      // search panel, where it plays the replay like anywhere else
+      const control = el && (el.tagName === "BUTTON" || el.tagName === "A");
+      const inSearch = el?.closest(".dock-tabs, .lattice") != null;
       if (e.key === "e" || e.key === "E") setDrawer(true);
-      else if (e.key === " " && !live) {
+      else if (e.key === " " && !live && (!control || inSearch)) {
         e.preventDefault();
         play();
-      } else if (e.key === "ArrowRight" && !live) scrub(Math.min(total, shown + 1));
-      else if (e.key === "ArrowLeft" && !live) {
+      } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !live) {
         setPicked("search");
-        scrub(Math.max(0, shown - 1));
+        scrub(e.key === "ArrowRight" ? Math.min(total, shown + 1) : Math.max(0, shown - 1));
       }
     };
     window.addEventListener("keydown", onKey);
@@ -327,13 +330,14 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   const approved = () => {
     if (!servedProposal) return;
     setPicked("fix"); // the result lands where the button was
+    document.querySelector(".dock")?.scrollTo({ top: 0 }); // and at the top of the panel
     setGateFor(servedProposal.id);
     if (gateTimer.current) clearTimeout(gateTimer.current);
     gateTimer.current = setTimeout(() => setGateFor(null), GATE_BEAT_MS);
   };
   const op = proposal?.candidate.ops[0];
   const step = selected !== null ? inv.steps[selected] : null;
-  const facts = checks(inv, proposal, shown);
+  const facts = checks(inv, proposal, shown, rollback_of !== null);
   const ops = candidate?.ops ?? [];
 
   return (

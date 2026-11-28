@@ -15,6 +15,7 @@ import {
 import { chosenCandidateIndex, describeCandidate, splitExplanation } from "@/lib/proposal";
 import type { AuditEntry, Investigation, McpCall, Proposal } from "@/lib/types";
 import { Icon } from "./Icon";
+import { Prose } from "./Prose";
 import { SearchMatrix } from "./SearchMatrix";
 import { ToolCallLog } from "./ToolCallLog";
 
@@ -94,7 +95,7 @@ export function EvidenceDrawer({
                   <span className={`src-tag${card.llm ? " llm-tag" : ""}`}>
                     {card.llm ? "Investigator's summary · LLM-written" : "Explanation"}
                   </span>
-                  {card.llm ?? card.plain}
+                  <Prose text={card.llm ?? card.plain ?? ""} />
                 </p>
               )}
             </section>
@@ -113,6 +114,9 @@ export function EvidenceDrawer({
           {inv.candidates.length > 0 && (
             <section>
               <h3>Repairs tested, narrowest first</h3>
+              <p className="section-note">
+                Held-out: other recorded cases the repair must not break. Saving kept: how much of the release&apos;s cost saving survives.
+              </p>
               <div className="table-wrap">
                 <table>
                   <thead>

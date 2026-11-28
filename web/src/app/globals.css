@@ -109,7 +109,7 @@ pre,
 }
 
 code {
-  font-size: 0.86em;
+  font-size: max(12px, 0.86em);
   background: rgba(255, 255, 255, 0.1);
   border-radius: 4px;
   padding: 1px 5px;
@@ -5182,5 +5182,94 @@ ul.lattice-key {
 
   .matrix td.dot-cell {
     min-width: 58px;
+  }
+}
+
+/* ---------- Second review: the ending, plain words, and help where the terms appear ---------- */
+
+/* once verified, the result is the first thing on the tab */
+.approve-head + .approve-result {
+  margin: 0 0 14px;
+}
+
+.diff-rule {
+  display: block;
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.term-help {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.term-help b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* the incident's trace sits on the incident's own panel: no card inside a card */
+.incident-trace {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.how-also li {
+  font-size: 15px;
+}
+
+.how-also li,
+.incident-copy p {
+  max-width: 68ch;
+}
+
+@media (max-width: 900px) {
+  .dock-tabs {
+    flex-wrap: wrap;
+  }
+
+  .dock-tabs button {
+    flex: 1 1 auto;
+  }
+}
+
+/* a type scale with real steps: 15 body, 19 section heading, 24 panel title (about 1.25 apart) */
+.drawer-body h3,
+.fold summary h3 {
+  font-size: 19px;
+}
+
+.drawer-head h2 {
+  font-size: 24px;
+}
+
+.approve-head h2 {
+  font-size: 19px;
+}
+
+.how-steps h3 {
+  font-size: 19px;
+}
+
+.how-steps > li > p {
+  font-size: 15px;
+}
+
+/* the tabs stay put while the panel under them scrolls */
+@media (min-width: 901px) {
+  .dock {
+    padding-top: 0;
+  }
+
+  .dock-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-top: 8px;
+    background: var(--panel-solid);
   }
 }

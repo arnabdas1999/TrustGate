@@ -7,8 +7,8 @@ export const MODE_LABEL: Record<Investigation["mode"], string> = {
 };
 
 export const MODE_HINT: Record<Investigation["mode"], string> = {
-  plain: "Delta debugging (ddmin): flags are tested in halves, with no LLM in the loop.",
-  guided: "Delta debugging (ddmin), with an LLM choosing which flags to test first. Replays decide, not the LLM.",
+  plain: "Plain search: the changed flags are tested in halves until one is left. No LLM is involved.",
+  guided: "LLM-ranked search: an LLM chooses which flags to test first. The replays decide, not the LLM.",
 };
 
 export function formatUsd(usd: number | null | undefined): string {

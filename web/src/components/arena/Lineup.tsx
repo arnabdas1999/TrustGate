@@ -40,6 +40,8 @@ export interface LineupProps {
   onPick?: (index: number) => void;
   /** Called once the scene has drawn its first frames (or after a few seconds if it cannot). */
   onReady?: () => void;
+  /** CSS selector of something laid over the scene that tags must not cover (a title). */
+  avoid?: string;
   motion: boolean;
 }
 
@@ -50,6 +52,7 @@ const BAD = "#f87171";
 const SCAN = "#5ee6ff";
 const GLASS = "#cdd9f3"; // the gate's cell: clear glass, not a state colour
 const REST = "#7f8bb3"; // a pad with nothing decided yet
+const FIXED = "#c9ffdd"; // the fixed flag's ring: the brightest thing on the floor
 
 /** A pad's ring carries state only: nothing decided, under the scan, cleared, culprit, fixed. */
 const RING: Record<SuspectState, string> = {
@@ -60,7 +63,7 @@ const RING: Record<SuspectState, string> = {
   contained: BAD,
   writing: SCAN,
   kept: GOOD,
-  fixed: GOOD,
+  fixed: FIXED,
 };
 
 const MOOD: Record<SuspectState, Mood> = {
@@ -70,8 +73,8 @@ const MOOD: Record<SuspectState, Mood> = {
   culprit: "sad",
   contained: "sad",
   writing: "idle",
-  kept: "happy",
-  fixed: "idle",
+  kept: "idle",
+  fixed: "happy", // the one that was fixed is the one that celebrates
 };
 
 const gapOf = (n: number) => Math.min(GAP, ROW / Math.max(1, n - 1));
@@ -384,7 +387,7 @@ export default function Lineup(props: LineupProps) {
           <ContactShadows position={[0, 0.006, 0]} opacity={0.5} scale={24} blur={2.4} far={5} />
         </group>
       </Canvas>
-      <LabelLayer anchors={anchors} labels={labels} top={props.hud ? BAR : 62} right={props.hud ? DOCK : 0} />
+      <LabelLayer anchors={anchors} labels={labels} top={props.hud ? BAR : 62} right={props.hud ? DOCK : 0} avoid={props.avoid} />
     </div>
   );
 }

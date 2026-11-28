@@ -42,7 +42,20 @@ export interface LabelSpec {
 /** `top` is the height of whatever floats over the top of the scene (a bar): labels stay below it.
  * Labels are also kept inside the sides, and one that would cover another moves up a row. The
  * first label in the list is placed first, so it keeps its spot. */
-export function LabelLayer({ anchors, labels, top = 8, right = 0 }: { anchors: AnchorMap; labels: LabelSpec[]; top?: number; right?: number }) {
+export function LabelLayer({
+  anchors,
+  labels,
+  top = 8,
+  right = 0,
+  avoid,
+}: {
+  anchors: AnchorMap;
+  labels: LabelSpec[];
+  top?: number;
+  right?: number;
+  /** Selector of an element over the scene that labels must stay clear of: they drop below it. */
+  avoid?: string;
+}) {
   const layer = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let frame = 0;
@@ -52,6 +65,9 @@ export function LabelLayer({ anchors, labels, top = 8, right = 0 }: { anchors: A
         // on a wide screen a panel may cover the right of the scene: labels stay left of it
         const width = root.clientWidth - (root.clientWidth > 900 ? right : 0);
         const placed: { x: number; y: number; w: number; h: number }[] = [];
+        const frame0 = root.getBoundingClientRect();
+        const block = avoid ? document.querySelector(avoid)?.getBoundingClientRect() : undefined;
+        const zone = block ? { left: block.left - frame0.left - 12, right: block.right - frame0.left + 12, bottom: block.bottom - frame0.top } : null;
         for (const el of root.children as HTMLCollectionOf<HTMLElement>) {
           const a = anchors.get(el.dataset.anchor ?? "");
           if (!a || !a.visible) {
@@ -62,6 +78,8 @@ export function LabelLayer({ anchors, labels, top = 8, right = 0 }: { anchors: A
           const h = el.offsetHeight;
           const x = Math.min(Math.max(a.x, w / 2 + 8), Math.max(w / 2 + 8, width - w / 2 - 8));
           let y = Math.max(a.y, top + h + 6);
+          // a label that would sit on the title drops just below it
+          if (zone && x + w / 2 > zone.left && x - w / 2 < zone.right && y - h < zone.bottom + 8) y = zone.bottom + h + 10;
           for (let tries = 0; tries < 6; tries++) {
             const hit = placed.find((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 6 && Math.abs(p.y - y) < Math.max(p.h, h) + 4);
             if (!hit) break;
@@ -77,7 +95,7 @@ export function LabelLayer({ anchors, labels, top = 8, right = 0 }: { anchors: A
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [anchors, top, right]);
+  }, [anchors, top, right, avoid]);
 
   return (
     <div className="label-layer" ref={layer} aria-hidden>

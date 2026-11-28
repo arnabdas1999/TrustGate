@@ -7,6 +7,7 @@ import { useApproverSession, useNow } from "@/lib/hooks";
 import { releaseValue, splitExplanation } from "@/lib/proposal";
 import type { AuditEntry, Investigation, McpCall, Proposal } from "@/lib/types";
 import { Icon } from "./Icon";
+import { Prose } from "./Prose";
 
 const DONE_COPY: Record<string, string> = {
   approved: "Approved. The gate is writing the change.",
@@ -67,6 +68,11 @@ export function ApprovePanel({
   );
   // what the gate recorded about this proposal: who approved it, and what was written
   const records = audit.filter((e) => e.proposal_id === proposal.id);
+  // who is in a segment, as the gate read it from Flagsmith (its log keeps the rule)
+  const ruleOf = (segment: string): string | null => {
+    const read = audit.find((e) => e.tool === "get_project_segment" && e.args?.segment === segment && e.result);
+    return read?.result ? read.result.replace(/==/g, "=").replace(/\bAND\b/g, "and").replace(/\bOR\b/g, "or") : null;
+  };
   const now = useNow();
   const waiting = proposal.state === "proposed";
   const left = new Date(proposal.expires_at).getTime() - now;
@@ -117,9 +123,28 @@ export function ApprovePanel({
         )}
       </header>
 
+      {!waiting && proposal.state === "verified" && (
+        <p className="approve-result" role="status">
+          <Icon name="checkCircle" size={26} />
+          <span>
+            <b>Fixed.</b>{" "}
+            {proposal.candidate.ops.length === 1 && proposal.candidate.ops[0].tool !== "delete_feature_segment"
+              ? `Flagsmith serves ${formatValue(proposal.candidate.ops[0].value)} ${proposal.candidate.ops[0].segment ? `to ${proposal.candidate.ops[0].segment}` : "to everyone"}.`
+              : "Flagsmith serves this change."}
+            <small>Verified by read-back. The agent was not re-run after the write.</small>
+          </span>
+        </p>
+      )}
+
       {rollbackOf && (
         <p className="approve-note">
-          Undoes <code>{rollbackOf}</code>, which was written but not confirmed. It needs its own approval.
+          Undoes the repair that was written but not served. It needs its own approval.
+        </p>
+      )}
+
+      {proposal.candidate.kind === "segment_override" && !rollbackOf && (
+        <p className="term-help">
+          <b>Segment override:</b> the flag changes only for identities in this segment. Everyone else keeps the release.
         </p>
       )}
 
@@ -157,6 +182,11 @@ export function ApprovePanel({
                   )}
                   <span className="diff-env">in {op.environment}</span>
                 </span>
+                {op.segment && ruleOf(op.segment) && (
+                  <span className="diff-rule">
+                    {op.segment}: <code>{ruleOf(op.segment)}</code>
+                  </span>
+                )}
               </div>
               <pre className="diff">
                 {before !== undefined && (
@@ -186,7 +216,9 @@ export function ApprovePanel({
               "Explanation"
             )}
           </h3>
-          <p className={whole ? "whole" : undefined}>{summary}</p>
+          <p className={whole ? "whole" : undefined}>
+            <Prose text={summary} />
+          </p>
           {summary.length > 190 && (
             <button type="button" className="ghost more" onClick={() => setWhole((w) => !w)} aria-expanded={whole}>
               {whole ? "Show less" : "Show all"}
@@ -269,19 +301,6 @@ export function ApprovePanel({
           <button className="ghost" onClick={logout}>
             sign out
           </button>
-        </p>
-      )}
-
-      {!waiting && proposal.state === "verified" && (
-        <p className="approve-result" role="status">
-          <Icon name="checkCircle" size={26} />
-          <span>
-            <b>Fixed.</b>{" "}
-            {proposal.candidate.ops.length === 1 && proposal.candidate.ops[0].tool !== "delete_feature_segment"
-              ? `Flagsmith serves ${formatValue(proposal.candidate.ops[0].value)} ${proposal.candidate.ops[0].segment ? `to ${proposal.candidate.ops[0].segment}` : "to everyone"}.`
-              : "Flagsmith serves this change."}
-            <small>Verified by read-back. The agent was not re-run after the write.</small>
-          </span>
         </p>
       )}
 
