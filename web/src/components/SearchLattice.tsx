@@ -100,6 +100,8 @@ export function SearchLattice({
         </p>
       </header>
 
+      <p className="lattice-mode">{MODE_HINT[inv.mode]}</p>
+
       <p className="lattice-key">
         <span className="pip pip-open" aria-hidden /> this replay applied the change
         <span className="key-fail">3/3</span> runs failed

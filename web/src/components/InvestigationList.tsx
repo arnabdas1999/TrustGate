@@ -16,6 +16,18 @@ const SEARCHING = ["capturing", "reproducing", "searching", "validating"];
 
 function title(inv: Investigation) {
   const agent = AGENT[inv.domain];
+  if (inv.status === "verified" && inv.culprit_set.length > 0)
+    return (
+      <span className="case-fixed">
+        Fixed for {agent}:{" "}
+        {inv.culprit_set.map((c, i) => (
+          <span key={c.flag}>
+            {i > 0 && " + "}
+            <code>{c.flag}</code>
+          </span>
+        ))}
+      </span>
+    );
   if (inv.culprit_set.length === 1)
     return (
       <>
@@ -48,7 +60,7 @@ function Faces({ inv }: { inv: Investigation }) {
       {inv.suspects.map((s, i) => (
         <span
           key={s.flag}
-          className={`face${culprits.has(s.flag) ? " face-culprit" : found ? " face-cleared" : ""}`}
+          className={`face${culprits.has(s.flag) ? (inv.status === "verified" ? " face-fixed" : " face-culprit") : found ? " face-cleared" : ""}`}
           style={{ "--c": castColor(i) } as React.CSSProperties}
           title={s.flag}
         />
@@ -61,7 +73,7 @@ function verdict(inv: Investigation): string {
   const n = inv.suspects.length;
   const flags = `${n} ${n === 1 ? "flag" : "flags"} changed`;
   if (inv.culprit_set.length === 0) return SEARCHING.includes(inv.status) ? `${flags}, replaying` : flags;
-  return `${flags}, ${inv.culprit_set.length} to blame`;
+  return inv.status === "verified" ? `${flags}, ${inv.culprit_set.length} fixed` : `${flags}, ${inv.culprit_set.length} to blame`;
 }
 
 /** Measured results, copied from bench/results.md and the README table (plain ddmin, n = 6).
@@ -69,7 +81,7 @@ function verdict(inv: Investigation): string {
 const PROOF = [
   { value: "6/6", label: "repairs verified" },
   { value: "1", label: "flag reverted per fix" },
-  { value: "95%", label: "of the release kept" },
+  { value: "95%", label: "of the release's cost saving kept" },
   { value: "11 s", label: "of your time" },
 ];
 
@@ -119,7 +131,7 @@ export function InvestigationList() {
           <p className="versus-big">
             <span className="num">5</span> flags reverted
           </p>
-          <p className="versus-note">0% of the release kept</p>
+          <p className="versus-note">0% of the release&apos;s cost saving kept</p>
         </div>
         <div className="versus versus-one">
           <h2 className="eyebrow">TrustGate</h2>
@@ -131,7 +143,7 @@ export function InvestigationList() {
           <p className="versus-big">
             <span className="num">1</span> flag, <span className="num">1</span> segment
           </p>
-          <p className="versus-note">95% of the release kept</p>
+          <p className="versus-note">95% of the release&apos;s cost saving kept</p>
         </div>
       </section>
 

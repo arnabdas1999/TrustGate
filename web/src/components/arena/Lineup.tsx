@@ -34,6 +34,8 @@ export interface LineupProps {
   hud?: boolean;
   /** What the culprit's tag says once a fix is proposed, e.g. "fix: tier0_production only". */
   fixNote?: string;
+  /** What the culprit's tag says instead of "broke it" (e.g. "fix not served"). */
+  culpritNote?: string;
   /** Lets the visitor pick a suspect to replay: the characters become clickable. */
   onPick?: (index: number) => void;
   /** Called once the scene has drawn its first frames (or after a few seconds if it cannot). */
@@ -321,7 +323,7 @@ export default function Lineup(props: LineupProps) {
     const quiet = props.hud === true && (state === "cleared" || state === "kept");
     const note = quiet
       ? ""
-      : state === "culprit" ? "broke it" : state === "contained" ? (props.fixNote ?? "fix proposed") : state === "writing" ? "writing the fix" : state === "fixed" ? "fixed" : state === "kept" ? "kept" : state === "cleared" ? "cleared" : state === "scanning" ? "replaying" : "";
+      : state === "culprit" ? (props.culpritNote ?? "broke it") : state === "contained" ? (props.fixNote ?? "fix proposed") : state === "writing" ? "writing the fix" : state === "fixed" ? "fixed" : state === "kept" ? "kept" : state === "cleared" ? "cleared" : state === "scanning" ? "replaying" : "";
     return [
       {
         id: `suspect-${i}`,

@@ -33,7 +33,7 @@ function describe(status: InvestigationStatus, hasRollback: boolean): [Tone, str
       ];
     case "failed":
       return hasRollback
-        ? ["red", "The repair was written, but Flagsmith did not serve it as expected. A rollback is proposed below."]
+        ? ["red", "The repair was written, but Flagsmith did not serve it as expected. A rollback is ready for your approval."]
         : ["red", "The investigation failed. Nothing further will be written without a new approval."];
     case "stale":
       return ["amber", "Flagsmith changed after the proposal, so the gate refused it. Nothing was written."];
@@ -51,9 +51,12 @@ function describe(status: InvestigationStatus, hasRollback: boolean): [Tone, str
 export function StatusBanner({
   status,
   hasRollback,
+  action,
 }: {
   status: InvestigationStatus;
   hasRollback: boolean;
+  /** Where to go next, when the sentence points somewhere (the rollback tab). */
+  action?: { label: string; onClick: () => void };
 }) {
   const info = describe(status, hasRollback);
   if (!info) return null;
@@ -61,7 +64,14 @@ export function StatusBanner({
   return (
     <p className={`notice notice-${tone}`} role="status">
       <Icon name={TONE_ICON[tone]} />
-      <span>{text}</span>
+      <span>
+        {text}
+        {action && (
+          <button type="button" className="notice-action" onClick={action.onClick}>
+            {action.label}
+          </button>
+        )}
+      </span>
     </p>
   );
 }

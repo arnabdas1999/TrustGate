@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { ApiError, api } from "@/lib/api";
 import { KIND_LABEL, formatValue } from "@/lib/format";
 import { useApproverSession, useNow } from "@/lib/hooks";
 import { releaseValue, splitExplanation } from "@/lib/proposal";
@@ -31,17 +31,21 @@ export function ApprovePanel({
   rollbackOf,
   onApproved,
   onChanged,
+  proof = [],
 }: {
   investigation: Investigation;
   proposal: Proposal;
   rollbackOf: string | null;
   onApproved: () => void;
   onChanged: () => void;
+  /** Two short lines of proof, shown above the diff so the approver need not change tabs. */
+  proof?: string[];
 }) {
   const { session, login, logout } = useApproverSession();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<"login" | "approve" | "reject" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [whole, setWhole] = useState(false);
   const now = useNow();
   const waiting = proposal.state === "proposed";
   const left = new Date(proposal.expires_at).getTime() - now;
@@ -57,6 +61,12 @@ export function ApprovePanel({
       if (kind === "approve") onApproved();
       onChanged();
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401 && kind !== "login") {
+        // the sign-in is no longer valid (it expired, or the server restarted): ask for it again
+        logout();
+        setError("Your sign-in has expired. Sign in again to approve or reject.");
+        return;
+      }
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(null);
@@ -92,9 +102,22 @@ export function ApprovePanel({
         </p>
       )}
 
+      {proof.length > 0 && (
+        <ul className="proof">
+          {proof.map((line) => (
+            <li key={line}>
+              <Icon name="check" size={14} />
+              {line}
+            </li>
+          ))}
+        </ul>
+      )}
+
       <div className="diffs">
         {proposal.candidate.ops.map((op, i) => {
-          const before = op.tool === "delete_feature_segment" ? op.value : releaseValue(investigation, op.feature);
+          // a rollback removes the override the failed repair wrote: that was the flag's baseline value
+          const baseline = investigation.suspects.find((s) => s.flag === op.feature)?.old ?? undefined;
+          const before = op.tool === "delete_feature_segment" ? (op.value ?? baseline) : releaseValue(investigation, op.feature);
           const after = op.tool === "delete_feature_segment" ? null : op.value;
           return (
             <div key={i} className="diff-card">
@@ -142,7 +165,12 @@ export function ApprovePanel({
               "Explanation"
             )}
           </h3>
-          <p title={summary}>{summary}</p>
+          <p className={whole ? "whole" : undefined}>{summary}</p>
+          {summary.length > 190 && (
+            <button type="button" className="ghost more" onClick={() => setWhole((w) => !w)} aria-expanded={whole}>
+              {whole ? "Show less" : "Show all"}
+            </button>
+          )}
         </div>
       )}
 

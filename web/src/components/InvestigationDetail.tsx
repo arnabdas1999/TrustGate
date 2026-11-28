@@ -52,6 +52,7 @@ function cast(
   shown: number,
   selected: number | null,
   watching: boolean,
+  rollback: boolean,
 ): { states: SuspectState[]; at: number; mood: Mood; tag: string; working: boolean; alarm: boolean } {
   const steps = inv.steps;
   const done = shown >= steps.length;
@@ -69,6 +70,8 @@ function cast(
     if (culprits.has(s.flag)) {
       // a two-flag cause can be fixed by reverting one of the pair: only that one gets the cell
       if (touched.size > 0 && !touched.has(s.flag)) return verified ? "kept" : "culprit";
+      // a rollback proposal means the repair was written and not served: no gate over a fix here
+      if (rollback) return "culprit";
       if (verified) return "fixed";
       if (proposal?.state === "approved" || proposal?.state === "applied") return "writing";
       return proposal?.state === "proposed" ? "contained" : "culprit";
@@ -89,7 +92,7 @@ function cast(
   if (inv.status === "validating") return { states, at, mood: "search", tag: "TrustGate · testing the fix", working: true, alarm };
   switch (proposal?.state) {
     case "proposed":
-      return { states, at, mood: "alert", tag: "TrustGate · waiting for you", working: false, alarm };
+      return { states, at, mood: "alert", tag: rollback ? "TrustGate · rollback waiting for you" : "TrustGate · waiting for you", working: false, alarm };
     case "approved":
     case "applied":
       return { states, at, mood: "idle", tag: "Gate · writing the change", working: true, alarm };
@@ -278,12 +281,44 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
     [total],
   );
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.metaKey || e.ctrlKey || e.altKey || drawer) return;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "BUTTON" || el.tagName === "A" || el.isContentEditable)) return;
+      if (e.key === "e" || e.key === "E") setDrawer(true);
+      else if (e.key === " " && !live) {
+        e.preventDefault();
+        play();
+      } else if (e.key === "ArrowRight" && !live) scrub(Math.min(total, shown + 1));
+      else if (e.key === "ArrowLeft" && !live) {
+        setPicked("search");
+        scrub(Math.max(0, shown - 1));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawer, live, play, scrub, shown, total]);
+
   const culpritFlags = useMemo(() => new Set(inv.culprit_set.map((c) => c.flag)), [inv.culprit_set]);
   const suspects: Suspect[] = useMemo(
     () => inv.suspects.map((f, i) => ({ name: f.flag.replace(/^agent_/, ""), color: castColor(i) })),
     [inv.suspects],
   );
-  const scene = cast(inv, proposal, shown, selected, replaying || live);
+  const candidate = proposal?.candidate ?? null;
+  const scene = cast(inv, proposal, shown, selected, replaying || live, rollback_of !== null);
+  // the proof an approver needs, in two lines, taken from the same checks the finding lists
+  const proof = rollback_of
+    ? []
+    : [
+        ...(inv.culprit_set.length ? [`Culprit: ${inv.culprit_set.map((c) => c.flag.replace(/^agent_/, "")).join(" + ")}`] : []),
+        ...(candidate?.validation
+          ? [
+              `With the fix, ${candidate.validation.failures} of ${candidate.validation.runs} runs failed` +
+                (candidate.heldout_passes !== null && candidate.heldout_runs !== null ? `; ${candidate.heldout_passes} of ${candidate.heldout_runs} other cases still pass` : ""),
+            ]
+          : []),
+      ];
   const approved = () => {
     if (!servedProposal) return;
     setPicked("fix"); // the result lands where the button was
@@ -294,7 +329,6 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   const op = proposal?.candidate.ops[0];
   const step = selected !== null ? inv.steps[selected] : null;
   const facts = checks(inv, proposal, shown);
-  const candidate = proposal?.candidate ?? null;
   const ops = candidate?.ops ?? [];
 
   return (
@@ -309,6 +343,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         alarm={scene.alarm}
         focus={null}
         fixNote={op ? (op.segment ? `fix: ${op.segment} only` : "fix: for everyone") : undefined}
+        culpritNote={rollback_of ? "fix not served" : undefined}
         hud
         onReady={() => setReady(true)}
         motion={!reduced}
@@ -325,7 +360,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
           </span>
         </div>
         <StatusBadge status={inv.status} />
-        {demo && <span className="demo-chip">Demo data</span>}
+        {demo && <span className="demo-chip">{inv.incident_id.endsWith("-export") ? "Recorded run" : "Demo data"}</span>}
         {replaying && (
           <button type="button" className="replay-chip" onClick={() => scrub(total)}>
             Replaying the recorded run
@@ -366,34 +401,45 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
           role="tablist"
           aria-label="Investigation"
           onKeyDown={(e) => {
-            if (e.key === "ArrowRight") stepTab(1);
-            if (e.key === "ArrowLeft") stepTab(-1);
+            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            e.stopPropagation(); // here the arrows move between tabs, not through the replay
+            stepTab(e.key === "ArrowRight" ? 1 : -1);
           }}
         >
-          {tabs.map((t, i) => (
+          {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
               role="tab"
+              id={`tab-${t.id}`}
+              aria-controls="dock-panel"
               aria-selected={tab === t.id}
               tabIndex={tab === t.id ? 0 : -1}
               className={tab === t.id ? "on" : undefined}
               onClick={() => setPicked(t.id)}
             >
-              <span className="n">{i + 1}</span>
               {t.label}
-              {t.flag && <span className="needs" title="Waiting for your approval" />}
+              {t.flag && <span className="needs">needs you</span>}
             </button>
           ))}
         </div>
 
+        <div id="dock-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {tab === "finding" && (
       <section className="hud-card story" aria-label="What happened">
         {/* the key restarts the entrance each time the line changes, so the story reads as beats */}
         <h1 key={replaying ? `step-${shown}` : "finding"} className={`story-headline${replaying ? " telling" : " landed"}`}>
           {replaying ? narration(inv, shown) : headline(inv, proposal)}
         </h1>
-        {!replaying && op && candidate && (
+        {!replaying && op && rollback_of && (
+          <p className="story-fix">
+            <span className="scope scope-everyone">Rollback</span>
+            <span className="story-scope">
+              removes the override for <b>{op.segment ?? "everyone"}</b>
+            </span>
+          </p>
+        )}
+        {!replaying && op && candidate && !rollback_of && (
           <p className="story-fix">
             <span className={`scope scope-${op.segment ? "segment" : "everyone"}`}>{KIND_LABEL[candidate.kind]}</span>
             <span className="story-scope">{op.segment ? <><b>{op.segment}</b> only</> : <>for <b>everyone</b></>}</span>
@@ -406,7 +452,13 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
             )}
           </p>
         )}
-        {!replaying && <StatusBanner status={inv.status} hasRollback={rollback_of !== null} />}
+        {!replaying && (
+          <StatusBanner
+            status={inv.status}
+            hasRollback={rollback_of !== null}
+            action={rollback_of !== null && proposal ? { label: "Open the rollback", onClick: () => setPicked("fix") } : undefined}
+          />
+        )}
         {facts.length > 0 && (
           <>
             <h2 className="eyebrow">
@@ -445,10 +497,16 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
           proposal={proposal}
           rollbackOf={rollback_of ?? null}
           onApproved={approved}
+          proof={proof}
           onChanged={refresh}
         />
       )}
+        </div>
       </div>
+
+      <p className="scene-hint" aria-hidden>
+        Drag to look around · Space replays the search · ← → step it · E opens Evidence
+      </p>
 
       <EvidenceDrawer
         open={drawer}
@@ -467,7 +525,8 @@ export function InvestigationDetail() {
   const { id } = useParams<{ id: string }>();
   const loadView = useCallback(() => api.investigation(id), [id]);
   const { data: view, error, refresh } = usePolling(loadView, 1000);
-  useActiveTime(id);
+  // a person's time counts while there is something left for them to do
+  useActiveTime(view?.investigation.status === "verified" ? undefined : id);
 
   if (!view) {
     return (

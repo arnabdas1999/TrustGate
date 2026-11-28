@@ -20,10 +20,11 @@ const MOOD_LIGHT: Record<Mood, string> = {
   sad: "#f87171",
 };
 
-/** Shell parts are brushed graphite; team-coloured parts glow a little, so they read as lit trim. */
+/** Shell parts are brushed graphite; the coloured trim is plain paint. Nothing on a robot glows
+ * except its eyes, belly line and antenna, which show its mood. */
 function Plastic({ color, rough = 0.38 }: { color?: string; rough?: number }) {
   if (!color) return <meshPhysicalMaterial color={SHELL} roughness={0.36} metalness={0.25} clearcoat={0.85} clearcoatRoughness={0.2} />;
-  return <meshPhysicalMaterial color={color} emissive={color} emissiveIntensity={0.45} roughness={rough} clearcoat={0.7} clearcoatRoughness={0.25} />;
+  return <meshPhysicalMaterial color={color} roughness={rough} clearcoat={0.7} clearcoatRoughness={0.25} />;
 }
 
 /**

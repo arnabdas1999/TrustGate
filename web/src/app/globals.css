@@ -1,10 +1,12 @@
-/* TrustGate arena. The investigation is a living 3D stage (React Three Fiber) and the interface
- * floats over it as a heads-up display: frosted panels so text stays legible over the scene.
- * Colour does jobs only: amber needs you, sky running, green verified, red failed; team colours
- * on the characters (OpsPilot amber, VaultGuard teal, Gatekeeper cobalt). Geist for text, Geist
- * Mono for flags, values and calls. Motion follows Emil Kowalski: specific transitions, strong
- * ease-out, press feedback, hover only on hovering devices, everything rests under reduced
- * motion. Sharp-ish radii for a developer tool. */
+/* TrustGate. The investigation is a 3D line-up (React Three Fiber): every changed flag is a
+ * character, the investigator works along the row, and a glass gate shuts over the culprit until
+ * a person approves. The interface sits beside the scene as one dock with three tabs.
+ * Colour does jobs only: amber needs you, cyan under the scan or being written, green cleared or
+ * fixed, red culprit or failed. Characters wear cool neutrals, never a state colour.
+ * Geist for text, Geist Mono for flags, values and calls. Sentence case everywhere, 12px at the
+ * smallest. Motion: specific transitions, strong ease-out, press feedback, hover only on hovering
+ * devices, everything rests under reduced motion.
+ * The file reads top to bottom: base rules first, later sections refine earlier ones. */
 
 :root {
   color-scheme: dark;
@@ -302,8 +304,6 @@ input:focus-visible {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 55% 45% at 22% 18%, rgba(94, 230, 255, 0.13) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 45% at 84% 78%, rgba(255, 138, 76, 0.12) 0%, transparent 70%),
     var(--scene);
   animation: arena-in 700ms var(--ease-out) both;
 }
@@ -639,7 +639,7 @@ input:focus-visible {
   padding: 1px 6px;
   border-radius: 4px;
   border: 1px solid var(--panel-line-strong);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-2);
   white-space: nowrap;
@@ -770,7 +770,7 @@ input:focus-visible {
 .progress .when {
   padding-left: 13px;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
@@ -1154,7 +1154,7 @@ input:focus-visible {
   display: block;
   width: fit-content;
   margin-bottom: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-3);
 }
@@ -1200,7 +1200,7 @@ td {
 }
 
 th {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-3);
   background: rgba(255, 255, 255, 0.04);
@@ -1221,7 +1221,7 @@ tr.chosen td {
 
 .chosen-tag {
   margin-left: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--green);
 }
 
@@ -1317,7 +1317,7 @@ td:first-child {
 
 .phase-note {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
@@ -1390,7 +1390,7 @@ td:first-child {
 
 .log-time {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-3);
   white-space: nowrap;
 }
@@ -1825,10 +1825,9 @@ td:first-child {
   gap: 8px;
   margin-top: 14px;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--ink-2);
 }
 
@@ -1846,9 +1845,8 @@ td:first-child {
   border: 1px solid var(--panel-line-strong);
   background: none;
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
   color: var(--ink-2);
 }
 
@@ -1857,24 +1855,9 @@ td:first-child {
   background: none;
   color: var(--sky);
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
   border-radius: 3px;
-}
-
-/* a field of fine dots at the edges of the scene, clear in the middle where the cast stands */
-@media (min-width: 901px) {
-  .stage-page::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1.3px);
-    background-size: 20px 20px;
-    mask-image: radial-gradient(ellipse 62% 58% at 50% 40%, transparent 52%, #000 100%);
-  }
 }
 
 .hud-card,
@@ -1900,7 +1883,7 @@ td:first-child {
 .hud-id,
 .hud-runs {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.02em;
 }
 
@@ -1914,9 +1897,8 @@ td:first-child {
   padding: 0 8px;
   border-radius: 4px;
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .pill-dot {
@@ -1937,9 +1919,8 @@ td:first-child {
   padding: 0 8px;
   border-radius: 4px;
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .replay-chip {
@@ -1958,7 +1939,7 @@ td:first-child {
 }
 
 .tag span {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.02em;
 }
 
@@ -2000,10 +1981,9 @@ button.primary {
   height: 20px;
   border-radius: 3px;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 
 .facts {
@@ -2017,7 +1997,7 @@ button.primary {
 }
 
 .progress {
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .progress .node {
@@ -2057,9 +2037,8 @@ button.primary {
 
 .countdown-label {
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .diff-card {
@@ -2070,16 +2049,14 @@ button.primary {
 .result {
   border-radius: 3px;
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 th {
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .matrix th.flag-col code {
@@ -2136,9 +2113,8 @@ th {
 
 .lattice-count em {
   font-style: normal;
-  font-size: 10.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .lattice-row {
@@ -2156,7 +2132,7 @@ th {
 
 .lattice-flags .flag {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   align-self: end;
   text-align: center;
   line-height: 1.25;
@@ -2187,7 +2163,7 @@ button.lattice-step {
   border: 0;
   border-radius: 3px;
   background: transparent;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   text-align: left;
   animation: row-in 280ms var(--ease-out) both;
@@ -2218,7 +2194,7 @@ button.lattice-step.on {
 .lattice-step .phase {
   padding-left: 6px;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-2);
   white-space: nowrap;
 }
@@ -2260,7 +2236,7 @@ button.lattice-step.on {
 .tally {
   padding-right: 6px;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   text-align: right;
 }
 
@@ -2279,7 +2255,7 @@ button.lattice-step.on {
 .lattice-more {
   padding: 4px 6px;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
@@ -2372,16 +2348,15 @@ button.play .icon {
 }
 
 .lattice-step-count {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-2);
 }
 
 .recorded,
 .lattice-live {
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
   color: var(--ink-3);
   white-space: nowrap;
 }
@@ -2418,12 +2393,12 @@ button.play .icon {
   }
 
   .lattice-flags .flag {
-    font-size: 9.5px;
+    font-size: 12px;
   }
 
   .lattice-step .phase {
     padding-left: 2px;
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 
@@ -2433,25 +2408,14 @@ button.play .icon {
   height: min(60vh, 560px);
 }
 
-.hangar-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1.3px);
-  background-size: 20px 20px;
-  mask-image: linear-gradient(90deg, #000 0%, transparent 34%, transparent 100%);
-}
-
 .hangar-top {
   padding: 8px 12px;
 }
 
 .chip {
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .hangar-copy h1 {
@@ -2578,7 +2542,7 @@ button.play .icon {
   margin-left: 6px;
   font-style: normal;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
@@ -2589,7 +2553,7 @@ button.play .icon {
   padding-top: 10px;
   border-top: 1px solid var(--panel-line);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
@@ -2712,17 +2676,6 @@ button.play .icon {
   min-height: calc(100vh - 76px);
   margin: 0 auto;
   padding: 28px 32px 40px;
-}
-
-/* a field of fine dots behind the copy, fading out toward the film */
-.land-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0 50% 0 -20vw;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1.3px);
-  background-size: 20px 20px;
-  mask-image: radial-gradient(ellipse 70% 60% at 30% 50%, #000 0%, transparent 78%);
 }
 
 .land-copy {
@@ -2976,7 +2929,7 @@ button.play .icon {
   }
 
   .film-flag .value {
-    font-size: 9.5px;
+    font-size: 12px;
   }
 
   .film-flag .mark {
@@ -2989,11 +2942,11 @@ button.play .icon {
   }
 
   .film-acts .t {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .film-health {
-    font-size: 9.5px;
+    font-size: 12px;
   }
 
   .film-agent i {
@@ -3100,11 +3053,7 @@ button.replay-chip b {
  * ==================================================================================== */
 
 body {
-  background:
-    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(94, 230, 255, 0.07), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 90% 30%, rgba(255, 138, 76, 0.06), transparent 70%),
-    var(--scene);
-  background-attachment: fixed;
+  background: var(--scene);
 }
 
 /* ---------- The first screen: a short film ---------- */
@@ -3234,8 +3183,7 @@ body {
 .movie-count span {
   font-family: var(--mono);
   font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--ink-3);
 }
 
@@ -3393,9 +3341,8 @@ button.movie-approve i {
 .movie-source {
   margin-left: auto;
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0;
   color: var(--ink-3);
   white-space: nowrap;
 }
@@ -3416,8 +3363,7 @@ button.movie-approve i {
 .versus-note {
   font-family: var(--mono);
   font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--ink-3);
 }
 
@@ -3468,7 +3414,7 @@ button.movie-approve i {
   }
 
   .tag-cast span {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 
@@ -3488,7 +3434,7 @@ button.movie-approve i {
 .eyebrow,
 .story-label {
   font-size: 12px;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
   color: var(--ink);
 }
 
@@ -3497,20 +3443,20 @@ button.movie-approve i {
 .replay-chip {
   height: 26px;
   padding: 0 10px;
-  font-size: 11.5px;
-  letter-spacing: 0.05em;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .scope {
   height: 24px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .mode-tag,
 .eyebrow .mode-tag,
 .llm-tag,
 .story-label .llm-tag {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .hud-id,
@@ -3617,8 +3563,8 @@ button.lattice-step {
 .lattice-count em,
 .recorded,
 .lattice-live {
-  font-size: 11.5px;
-  letter-spacing: 0.05em;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .tag-cast span {
@@ -3649,8 +3595,8 @@ table {
 }
 
 th {
-  font-size: 11.5px;
-  letter-spacing: 0.05em;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .matrix td {
@@ -3663,7 +3609,7 @@ th {
 
 .result {
   height: 24px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .why-cause,
@@ -3796,7 +3742,7 @@ th {
   display: inline-flex;
   align-items: center;
   gap: 18px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .movie-source a {
@@ -4163,7 +4109,7 @@ th {
   border-radius: 50%;
   border: 1px solid currentColor;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .dock-tabs button.on {
@@ -4258,7 +4204,7 @@ th {
   }
 
   .dock .lattice-flags .flag {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 
@@ -4522,4 +4468,170 @@ button.primary.approve-btn {
     top: auto;
     bottom: 16px;
   }
+}
+
+/* ====================================================================================
+ * Review pass: one voice for labels, state colours only, recovery and help.
+ * ==================================================================================== */
+
+/* labels: mono, sentence case, 12px, no tracking */
+.eyebrow,
+.story-label,
+.pill,
+.demo-chip,
+.replay-chip,
+.scope,
+.mode-tag,
+.eyebrow .mode-tag,
+.llm-tag,
+.story-label .llm-tag,
+.result,
+th,
+.countdown-label,
+.lattice-count em,
+.recorded,
+.lattice-live,
+.movie-count span,
+.movie-source,
+.versus-note {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.movie-count span {
+  font-size: 14px;
+}
+
+/* the culprit's face: a red ring, no bloom */
+.face-culprit {
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.9);
+}
+
+.face-fixed {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.85);
+}
+
+.face-fixed::before {
+  background:
+    radial-gradient(circle at 30% 50%, #a7f3c4 0 3px, transparent 3.6px),
+    radial-gradient(circle at 70% 50%, #a7f3c4 0 3px, transparent 3.6px),
+    #070a16;
+}
+
+.case-fixed,
+.case-title .case-fixed code {
+  color: var(--green);
+}
+
+.case-title .case-fixed code {
+  background: var(--green-bg);
+}
+
+/* a status sentence can carry its next step */
+.notice-action {
+  display: inline-flex;
+  min-height: 32px;
+  margin: 8px 0 2px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.notice span {
+  display: grid;
+  justify-items: start;
+}
+
+/* the approver's proof, above the change */
+.proof {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.proof li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.proof .icon {
+  margin-top: 4px;
+  color: var(--green);
+}
+
+/* the explanation: a readable measure, three lines until asked for more */
+.summary p {
+  max-width: 70ch;
+}
+
+.summary p.whole {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+button.more {
+  min-height: 28px;
+  margin-top: 2px;
+  padding: 0;
+  font-size: 13.5px;
+  color: var(--sky);
+}
+
+.dock-tabs .needs {
+  width: auto;
+  height: auto;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--amber-bg);
+  box-shadow: none;
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lattice-mode {
+  margin: -2px 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.scene-hint {
+  position: absolute;
+  z-index: 4;
+  left: 20px;
+  bottom: 18px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .scene-hint {
+    display: none;
+  }
+
+  .dock-tabs button {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .dock-tabs button .n {
+    display: none;
+  }
+}
+
+/* tabs keep to one line each, with room for the "needs you" mark */
+.dock-tabs button {
+  white-space: nowrap;
+  gap: 8px;
+  padding: 0 8px;
 }

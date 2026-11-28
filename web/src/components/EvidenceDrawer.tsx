@@ -128,7 +128,7 @@ export function EvidenceDrawer({
                       <tr key={i} className={i === chosenIndex ? "chosen" : undefined}>
                         <td>
                           {KIND_LABEL[c.kind]}
-                          {i === chosenIndex && <span className="chosen-tag">proposed</span>}
+                          {i === chosenIndex && <span className="chosen-tag">{verified ? "applied" : "proposed"}</span>}
                         </td>
                         <td>{describeCandidate(c, inv)}</td>
                         <td className="num">

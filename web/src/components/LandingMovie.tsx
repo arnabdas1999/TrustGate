@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { castColor } from "@/lib/cast";
 import { useReducedMotion } from "@/lib/hooks";
 import type { Mood } from "./arena/Robot";
 import type { Suspect, SuspectState } from "./arena/Lineup";
@@ -19,13 +20,7 @@ const Lineup = dynamic(() => import("./arena/Lineup"), {
  * contained on its own, and one button is left for a person to press. The flags and the order
  * of the replays are the recorded run bench/exports/opspilot-eval-1.json.
  */
-const CAST: Suspect[] = [
-  { name: "context", color: "#f472b6" },
-  { name: "max steps", color: "#fbbf24" },
-  { name: "model", color: "#a3e635" },
-  { name: "prompt", color: "#ff8a4c" },
-  { name: "tools", color: "#38bdf8" },
-];
+const CAST: Suspect[] = ["context", "max steps", "model", "prompt", "tools"].map((name, i) => ({ name, color: castColor(i) }));
 
 interface Beat {
   line: string;
@@ -81,10 +76,10 @@ function gameBeat(g: Game): Beat {
     if (g.approved) return "kept";
     return g.cleared.includes(i) ? "cleared" : "changed";
   });
-  const base = { ms: 0, states, left: tries, unit: tries === 1 ? "replay" : "replays" };
+  const base = { ms: 0, states, left: tries, unit: tries === 1 ? "guess" : "guesses" };
   if (g.approved) return { ...base, line: "Fixed. The rest stay.", at: 3, mood: "happy", tag: "Flagsmith · serving the fix", working: true };
   if (g.found) return { ...base, line: `Found it in ${tries}.`, at: CULPRIT, mood: "alert", tag: "TrustGate · waiting for you", working: false, focus: CULPRIT };
-  if (g.scanning !== null) return { ...base, line: "Replaying…", at: g.scanning, mood: "search", tag: "TrustGate · replaying", working: true };
+  if (g.scanning !== null) return { ...base, line: "Checking…", at: g.scanning, mood: "search", tag: "TrustGate · checking the record", working: true };
   if (tries === 0) return { ...base, line: "Your turn. Pick one.", at: 2, mood: "idle", tag: "TrustGate · your move", working: false };
   return { ...base, line: "Not that one.", at: g.cleared[g.cleared.length - 1], mood: "idle", tag: "TrustGate · your move", working: false };
 }
@@ -202,10 +197,10 @@ export function LandingMovie({ watchHref, incidents }: { watchHref: string | nul
           {game ? (
             <span className="movie-hint">
               {game.approved
-                ? `TrustGate needed ${RECORDED_SEARCH_REPLAYS} search replays here: it tests groups, not one flag at a time`
+                ? `In the recorded run TrustGate needed ${RECORDED_SEARCH_REPLAYS} search replays: it tests groups, not one flag at a time`
                 : game.found
                   ? "One flag, one segment. Nothing changes until you approve"
-                  : "Click a character to replay the agent with only that flag changed"}
+                  : "Guess which flag broke it. A scripted replay of the recorded run"}
             </span>
           ) : (
             <>
