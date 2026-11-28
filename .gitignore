@@ -4,8 +4,9 @@
 !.env.example
 !.env.gate.example
 
-# Sealed benchmark answer keys: committed only after the eval runs (hashes.txt is committed now)
-bench/keys/*.json
+# Benchmark answer keys: the eval keys were sealed until every eval run was done, then committed
+# (their hashes were committed at cp7-prereg). Dev keys are never committed.
+bench/keys/*-dev-*.json
 # Dev cases are for tuning only and never reported
 bench/keys/hashes-dev.txt
 bench/releases/*-dev-*.json
