@@ -28,7 +28,7 @@ export interface LineupProps {
   alarm: boolean;
   /** Index the camera closes in on, or null for the whole row. */
   focus: number | null;
-  /** The page floats panels over the lower half: frame the row in the upper half instead. */
+  /** The page floats a panel over the lower part: frame the row in the upper half instead. */
   hud?: boolean;
   /** What the culprit's tag says once a fix is proposed, e.g. "fix: tier0_production only". */
   fixNote?: string;
@@ -234,20 +234,20 @@ function Rig({ focus, at, count, alarm, hud, motion }: { focus: number | null; a
     // with panels over the lower half (wide screens only), stand further back and aim lower,
     // so the whole cast sits in the upper half of the frame
     const over = hud && size.width > 900;
-    const wide = tall ? 15.5 : Math.max(over ? 22 : 12.5, 6.4 / (Math.tan((15 * Math.PI) / 180) * aspect));
+    const wide = tall ? 15.5 : Math.max(over ? 17.5 : 12.5, 6.4 / (Math.tan((15 * Math.PI) / 180) * aspect));
     const t = clock.getElapsedTime();
     const fx = focus === null ? (tall ? xOf(at, count) : 0) : xOf(focus, count);
     const k = motion ? Math.min(1, dt * 1.6) : 1;
     const drift = motion ? Math.sin(t * 0.22) * 0.5 : 0;
     const px = focus === null ? (tall ? fx : drift) : fx * 0.72;
     const pz = focus === null ? wide : wide * 0.66;
-    const py = over ? 3.9 : focus === null ? 3.0 : 2.5;
+    const py = over ? 3.5 : focus === null ? 3.0 : 2.5;
     camera.position.x += (px - camera.position.x) * k;
     camera.position.y += (py - camera.position.y) * k;
     camera.position.z += (pz - camera.position.z) * k;
     look.current.x += ((focus === null ? (tall ? fx : 0) : fx * 0.8) - look.current.x) * k;
     // aim low, so the row stands in the upper two thirds and the subtitle has the floor
-    look.current.y += ((over ? -1.2 : focus === null ? 0.8 : 1.05) - look.current.y) * k;
+    look.current.y += ((over ? -1.75 : focus === null ? 0.8 : 1.05) - look.current.y) * k;
     camera.lookAt(look.current.x, look.current.y, -0.4);
     if (lamp.current) {
       const want = alarm ? 60 + (motion ? Math.sin(t * 12) * 30 : 0) : 0;

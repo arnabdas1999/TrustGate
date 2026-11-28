@@ -4083,3 +4083,221 @@ th {
     font-size: 54px;
   }
 }
+
+/* ====================================================================================
+ * The investigation, one panel at a time: a single dock under the line-up, with three tabs.
+ * The page brings forward the one that matters now; nothing else competes with the scene.
+ * ==================================================================================== */
+
+.hud-space {
+  flex: 1;
+}
+
+.dock {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 16px;
+  width: min(720px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  padding: 8px 24px 20px;
+  border: 1px solid var(--panel-line);
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: blur(18px) saturate(120%);
+  box-shadow: var(--shadow);
+  transition: border-color 300ms ease;
+}
+
+.dock-asking {
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+/* the panels inside lose their own frames: the dock is the frame */
+.dock .hud-card {
+  position: static;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: beat-in 320ms var(--ease-out) both;
+}
+
+.dock .approve-waiting::before {
+  display: none;
+}
+
+.is-replaying .dock .approve {
+  opacity: 1;
+  filter: none;
+}
+
+.dock-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 -12px 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--panel-line);
+}
+
+.dock-tabs button {
+  position: relative;
+  flex: 1;
+  min-height: 44px;
+  gap: 9px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-3);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.dock-tabs button .n {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.dock-tabs button.on {
+  background: rgba(190, 210, 255, 0.1);
+  color: var(--ink);
+}
+
+.dock-tabs button.on .n {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #0a1024;
+}
+
+.dock-tabs .needs {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dock-tabs button:hover:not(.on) {
+    background: rgba(190, 210, 255, 0.05);
+    color: var(--ink-2);
+  }
+}
+
+.dock .story-headline {
+  font-size: 30px;
+}
+
+.dock .lattice-row {
+  grid-template-columns: 110px repeat(var(--cols), minmax(0, 1fr)) 56px;
+}
+
+.dock .lattice-flags .flag {
+  font-size: 13px;
+}
+
+.dock .lattice-step .phase,
+.dock .tally {
+  font-size: 13px;
+}
+
+.dock button.lattice-step {
+  min-height: 27px;
+}
+
+.dock .approve-actions {
+  margin-top: 16px;
+}
+
+/* the lattice now has room at every width */
+@media (min-width: 901px) and (max-width: 1359px) {
+  .dock .lattice {
+    display: block;
+  }
+}
+
+@media (max-width: 900px) {
+  .dock {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    transform: none;
+    margin: 12px;
+    padding: 6px 16px 18px;
+  }
+
+  .dock .hud-card {
+    margin: 0;
+  }
+
+  .dock-tabs {
+    margin: 0 -8px 14px;
+  }
+
+  .dock-tabs button {
+    font-size: 13.5px;
+    gap: 6px;
+    padding: 0 6px;
+  }
+
+  .dock .story-headline {
+    font-size: 24px;
+  }
+
+  .dock .lattice-row {
+    grid-template-columns: 66px repeat(var(--cols), minmax(0, 1fr)) 38px;
+  }
+
+  .dock .lattice-flags .flag {
+    font-size: 10px;
+  }
+}
+
+/* the finding, kept short: one line for the fix, the checks in two columns, the timeline in one row */
+.dock .story-change {
+  flex-basis: auto;
+}
+
+.dock .story .eyebrow {
+  display: none;
+}
+
+.dock .facts {
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 22px;
+  margin: 14px 0 0;
+}
+
+.dock .progress {
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+.dock .progress li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.dock .progress .when {
+  padding-left: 0;
+}
+
+@media (max-width: 900px) {
+  .dock .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .dock .progress li {
+    display: grid;
+  }
+}

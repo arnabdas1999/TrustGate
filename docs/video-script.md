@@ -14,6 +14,9 @@ a human approves changes; clear output. Every shot below serves one of those.
 - [ ] Naman's Mac: Ollama running with `qwen3:14b` and `qwen3:8b`; `.env` from `scripts/setup_env.sh`
 - [ ] Production build: `docker compose up --build` with `MOCK=0` (no dev-server badge on screen); gate healthy
 - [ ] The scene has loaded once before the take (the 3D stage takes a few seconds the first time)
+- [ ] An investigation shows one panel at a time, in a dock under the line-up: "What broke" (the
+  story panel), "How we know" (the search) and "The fix" (the approval panel). The page brings
+  the right one forward by itself; click a tab to hold another
 - [ ] An investigation replays its search by itself the first time it is opened in a tab, and says
   "Replaying the recorded run" while it does. For a take that should start on the finished state,
   open it once beforehand or press Skip; to show the replay again, press play in "The search"

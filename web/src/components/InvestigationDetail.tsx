@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { castColor } from "@/lib/cast";
-import { KIND_LABEL, formatUsd, formatValue, percent } from "@/lib/format";
+import { KIND_LABEL, formatValue, percent } from "@/lib/format";
 import { useActiveTime, useDemoMode, usePolling, useReducedMotion } from "@/lib/hooks";
 import type { Investigation, InvestigationView, Proposal, TestResult } from "@/lib/types";
 import type { Suspect, SuspectState } from "./arena/Lineup";
@@ -27,6 +27,8 @@ const Lineup = dynamic(() => import("./arena/Lineup"), {
 
 export const TEAM = { opspilot: "#f59e0b", vaultguard: "#14b8a6" } as const;
 export const AGENT = { opspilot: "OpsPilot", vaultguard: "VaultGuard" } as const;
+
+type Tab = "finding" | "search" | "fix";
 
 const RUNNING = new Set<Investigation["status"]>(["capturing", "reproducing", "searching"]);
 
@@ -190,6 +192,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   const [intro] = useState(() => !reduced && !RUNNING.has(inv.status) && inv.steps.length > 1 && introPending(inv.id));
   const [cursor, setCursor] = useState<number | null>(intro ? 0 : null);
   const [playing, setPlaying] = useState(intro);
+  const [picked, setPicked] = useState<Tab | null>(null);
   const total = inv.steps.length;
 
   useEffect(() => {
@@ -224,9 +227,24 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
       return;
     }
     setSelected(null);
+    setPicked(null); // the replay brings its own panel forward
     setCursor((c) => (c === null || c >= total ? 0 : c));
     setPlaying(true);
   }, [playing, total]);
+
+  // One panel at a time. Until the reader picks one, the page chooses: the search while it is
+  // being replayed, the fix while it waits for an approval, otherwise the finding.
+  const waiting = proposal?.state === "proposed";
+  const tab: Tab = picked ?? (replaying || live ? "search" : waiting ? "fix" : "finding");
+  const tabs: { id: Tab; label: string; flag?: boolean }[] = [
+    { id: "finding", label: "What broke" },
+    { id: "search", label: "How we know" },
+    ...(proposal ? [{ id: "fix" as const, label: rollback_of ? "The rollback" : "The fix", flag: waiting }] : []),
+  ];
+  const stepTab = (dir: number) => {
+    const at = tabs.findIndex((t) => t.id === tab);
+    setPicked(tabs[(at + dir + tabs.length) % tabs.length].id);
+  };
 
   const scrub = useCallback(
     (n: number) => {
@@ -248,7 +266,6 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   const facts = checks(inv, proposal, shown);
   const candidate = proposal?.candidate ?? null;
   const ops = candidate?.ops ?? [];
-  const runShare = Math.min(1, inv.runs_used / inv.budget_runs);
 
   return (
     <div className={`stage-page${replaying ? " is-replaying" : ""}`}>
@@ -275,7 +292,6 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
           <span className="hud-agent" style={{ "--team": TEAM[inv.domain] } as React.CSSProperties}>
             {AGENT[inv.domain]}
           </span>
-          <span className="hud-id num">{inv.id}</span>
         </div>
         <StatusBadge status={inv.status} />
         {demo && <span className="demo-chip">Demo data</span>}
@@ -285,17 +301,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
             <b>Skip</b>
           </button>
         )}
-        <div className="hud-runs">
-          <span className="num" title={`Model spend so far, of a ${formatUsd(inv.budget_usd)} budget`}>
-            {formatUsd(inv.usd_used)} spent
-          </span>
-          <span className="num" title={`${inv.runs_used} of ${inv.budget_runs} runs used`}>
-            {inv.runs_used}/{inv.budget_runs} runs
-          </span>
-          <span className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={inv.budget_runs} aria-valuenow={inv.runs_used} aria-label="Run budget used">
-            <span style={{ transform: `scaleX(${runShare})` }} />
-          </span>
-        </div>
+        <span className="hud-space" />
         <button ref={evidenceBtn} className="hud-btn" onClick={() => setDrawer(true)} aria-haspopup="dialog">
           <Icon name="chevron" size={14} />
           Evidence
@@ -323,6 +329,34 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         </div>
       )}
 
+      <div className={`dock${waiting && tab === "fix" ? " dock-asking" : ""}`}>
+        <div
+          className="dock-tabs"
+          role="tablist"
+          aria-label="Investigation"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") stepTab(1);
+            if (e.key === "ArrowLeft") stepTab(-1);
+          }}
+        >
+          {tabs.map((t, i) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              tabIndex={tab === t.id ? 0 : -1}
+              className={tab === t.id ? "on" : undefined}
+              onClick={() => setPicked(t.id)}
+            >
+              <span className="n">{i + 1}</span>
+              {t.label}
+              {t.flag && <span className="needs" title="Waiting for your approval" />}
+            </button>
+          ))}
+        </div>
+
+        {tab === "finding" && (
       <section className="hud-card story" aria-label="What happened">
         {/* the key restarts the entrance each time the line changes, so the story reads as beats */}
         <h1 key={replaying ? `step-${shown}` : "finding"} className={`story-headline${replaying ? " telling" : " landed"}`}>
@@ -359,8 +393,9 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         )}
         {!replaying && <Timeline timestamps={inv.timestamps} />}
       </section>
+        )}
 
-      {inv.suspects.length > 0 && (
+      {tab === "search" && inv.suspects.length > 0 && (
         <SearchLattice
           investigation={inv}
           shown={shown}
@@ -373,7 +408,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         />
       )}
 
-      {proposal && (
+      {tab === "fix" && proposal && (
         <ApprovePanel
           investigation={inv}
           proposal={proposal}
@@ -382,7 +417,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
           onChanged={refresh}
         />
       )}
-
+      </div>
 
       <EvidenceDrawer
         open={drawer}
