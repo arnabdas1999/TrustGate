@@ -179,7 +179,8 @@ class Orchestrator:
                  sleep: Callable[[float], None] = time.sleep, verify_timeout_s: float = 60.0,
                  llm: LLM | None = None, llm_model: str = "", ordering_model: str = "",
                  ordering_llm: LLM | None = None, ordering_max_tokens: int = 0,
-                 replay_segments: Callable[[], Mapping[str, Any] | None] | None = None):
+                 replay_segments: Callable[[], Mapping[str, Any] | None] | None = None,
+                 health: Any = None):
         self.repo, self.gate, self.search = repo, gate, search
         self.configs, self.flag_source = configs, flag_source
         self.clock, self.sleep, self.verify_timeout_s = clock, sleep, verify_timeout_s
@@ -197,6 +198,19 @@ class Orchestrator:
         # the triaged segment's live Flagsmith rules must match them, or the search would
         # validate a repair for a different set of identities than the write reaches.
         self.replay_segments = replay_segments
+        # Optional Flagsmith Feature Health reporter (orchestrator.health.FeatureHealth): the
+        # culprit is marked unhealthy when the search isolates it, healthy once the repair is
+        # VERIFIED. None (the default, and the eval): nothing is sent.
+        self.health = health
+
+    def _health(self, inv: Investigation, status: str, title: str, text: str) -> None:
+        if self.health is None or not inv.culprit_set:
+            return
+        try:
+            self.health.report([c.flag for c in inv.culprit_set], status,
+                               self.configs[inv.domain].environment, title, text)
+        except Exception:  # noqa: BLE001 (a report never changes the investigation)
+            log.warning("investigation %s: feature health report failed", inv.id)
 
     def _save(self, inv: Investigation, status: InvestigationStatus | None = None) -> None:
         if status is not None:
@@ -260,6 +274,11 @@ class Orchestrator:
         if inv.culprit_set:  # time to first suspect = when the search isolated the culprit
             inv.timestamps.first_suspect = result.culprit_found_at or self.clock()
         self._save(inv, InvestigationStatus.VALIDATING)
+        self._health(inv, "unhealthy", "TrustGate found the cause",
+                     f"Replaying {inv.domain.value} in a sandbox isolated this flag change as the "
+                     f"cause of incident {incident.id} (investigation {inv.id}). A "
+                     "segment-scoped repair is being validated; nothing changes until a human "
+                     "approves it.")
 
         for cand in passing_candidates(result.candidates):
             try:
@@ -342,6 +361,10 @@ class Orchestrator:
             else:
                 inv.timestamps.verified = self.clock()
                 self._save(inv, InvestigationStatus.VERIFIED)
+                self._health(inv, "healthy", "TrustGate repair verified",
+                             f"The approved repair (proposal {proposal.id}) is live: Flagsmith "
+                             "serves it to the affected identities and leaves the rest of the "
+                             "release in place.")
             return status
 
         if proposal.state is ProposalState.APPLIED:

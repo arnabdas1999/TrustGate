@@ -19,6 +19,7 @@ Environment (API container, .env):
   INVESTIGATOR_MODEL, default MODEL_FLAGSHIP, with thinking on (INVESTIGATOR_THINK=0 turns it
   off): see pre-registration Deviation 3. LLM_LIVE=0 switches the LLM off (diff order and
   template explanations)
+- FEATURE_HEALTH_WEBHOOK_URL: optional, Flagsmith Feature Health (see orchestrator/health.py)
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from agent.llm import investigator_model, llm_from_env
 from agent.ordering import THINKING_MAX_TOKENS
 from contracts.models import Domain, Identity
 from orchestrator.gate_client import GateClient
+from orchestrator.health import health_from_env
 from orchestrator.lifecycle import DomainConfig, Orchestrator
 from orchestrator.repo import DictRepo
 from orchestrator.search_port import sandbox_segments, search_from_env
@@ -121,7 +123,8 @@ def orchestrator_for(store: Any, env: Mapping[str, str] | None = None) -> Orches
                 llm_model=e.get("MODEL_CHEAP", ""),
                 ordering_model=investigator_model(e), **ranking_client(e),
                 replay_segments=(sandbox_segments
-                                 if e.get("TRUSTGATE_SEARCH", "").strip() == "sandbox" else None))
+                                 if e.get("TRUSTGATE_SEARCH", "").strip() == "sandbox" else None),
+                health=health_from_env(e))
         return _orchestrators[id(store)]
 
 
