@@ -5077,3 +5077,110 @@ button.more {
     grid-column: 2;
   }
 }
+
+/* ====================================================================================
+ * Second review: one encoding for the search, amber for "needs you" and nothing else.
+ * ==================================================================================== */
+
+/* inconclusive is not a call to act: it is grey, in the grid, the table and the pills */
+.tally-INCONCLUSIVE,
+.tally-open,
+.outcome-INCONCLUSIVE {
+  color: var(--ink-2);
+}
+
+.result-INCONCLUSIVE {
+  color: var(--ink-2);
+  background: var(--grey-bg);
+}
+
+/* demo and recorded-run chips are labels, not warnings */
+.demo-chip {
+  border-color: var(--panel-line-strong);
+  color: var(--ink-2);
+}
+
+/* a wide-scope change is a fact about the change, not a request */
+.scope-everyone {
+  color: var(--ink);
+  background: var(--grey-bg);
+}
+
+.notice-grey {
+  background: var(--grey-bg);
+}
+
+.notice-grey .icon {
+  color: var(--ink-2);
+}
+
+.tag-gate {
+  border-color: var(--panel-line-strong);
+  background: rgba(10, 16, 36, 0.92);
+}
+
+/* the search key: a short list, one entry per thing the grid is showing */
+ul.lattice-key {
+  list-style: none;
+  padding: 0;
+  gap: 6px 16px;
+}
+
+.lattice-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lattice-key .tally {
+  padding: 0;
+  font-size: 12.5px;
+}
+
+/* Evidence uses the same dots as the search panel */
+.matrix .pip {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.legend .pip {
+  display: inline-block;
+}
+
+/* full flag names stand at a steep angle in both grids: whole names, no wrapping */
+@media (min-width: 901px) {
+  .dock {
+    overflow-x: hidden;
+  }
+
+  .dock .lattice-flags {
+    height: 142px;
+  }
+
+  .dock .lattice-flags .flag {
+    transform: translateX(-2px) rotate(-52deg);
+  }
+
+  .matrix th {
+    vertical-align: bottom;
+  }
+
+  .matrix th.flag-col {
+    height: 150px;
+    min-width: 58px;
+    white-space: nowrap;
+    text-align: left;
+    padding-left: 24px;
+  }
+
+  .matrix th.flag-col code {
+    display: inline-block;
+    width: 0;
+    transform: rotate(-52deg);
+    transform-origin: left bottom;
+  }
+
+  .matrix td.dot-cell {
+    min-width: 58px;
+  }
+}

@@ -25,7 +25,8 @@ const Lineup = dynamic(() => import("./arena/Lineup"), {
   loading: () => <div className="arena arena-loading" aria-hidden />,
 });
 
-export const TEAM = { opspilot: "#f59e0b", vaultguard: "#14b8a6" } as const;
+/** The agents' marks are neutral: amber and green are state colours here. */
+export const TEAM = { opspilot: "#9db4e8", vaultguard: "#d3dbee" } as const;
 export const AGENT = { opspilot: "OpsPilot", vaultguard: "VaultGuard" } as const;
 
 type Tab = "finding" | "search" | "fix";
@@ -84,7 +85,11 @@ function cast(
   const lit = states.flatMap((st, i) => (st === "scanning" ? [i] : []));
   const marked = states.flatMap((st, i) => (st === "culprit" || st === "contained" || st === "writing" || st === "fixed" ? [i] : []));
   const spot = lit.length > 0 ? lit : marked;
-  const at = spot.length > 0 ? spot.reduce((sum, i) => sum + i, 0) / spot.length : (inv.suspects.length - 1) / 2;
+  const middle = (inv.suspects.length - 1) / 2;
+  const mean = spot.length > 0 ? spot.reduce((sum, i) => sum + i, 0) / spot.length : middle;
+  // At rest by a marked suspect it stands half a place to the side (towards the middle of the
+  // row), so the culprit, its gate and their tags never cover it.
+  const at = lit.length === 0 && marked.length > 0 ? mean + (mean > middle ? -0.6 : 0.6) : mean;
 
   const alarm = watching && step?.phase === "reproduce" && step.outcome === "FAIL";
   if (!done || RUNNING.has(inv.status))
@@ -302,7 +307,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
 
   const culpritFlags = useMemo(() => new Set(inv.culprit_set.map((c) => c.flag)), [inv.culprit_set]);
   const suspects: Suspect[] = useMemo(
-    () => inv.suspects.map((f, i) => ({ name: f.flag.replace(/^agent_/, ""), color: castColor(i) })),
+    () => inv.suspects.map((f, i) => ({ name: f.flag, color: castColor(i) })),
     [inv.suspects],
   );
   const candidate = proposal?.candidate ?? null;
@@ -311,7 +316,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   const proof = rollback_of
     ? []
     : [
-        ...(inv.culprit_set.length ? [`Culprit: ${inv.culprit_set.map((c) => c.flag.replace(/^agent_/, "")).join(" + ")}`] : []),
+        ...(inv.culprit_set.length ? [`Culprit: ${inv.culprit_set.map((c) => c.flag).join(" + ")}`] : []),
         ...(candidate?.validation
           ? [
               `With the fix, ${candidate.validation.failures} of ${candidate.validation.runs} runs failed` +

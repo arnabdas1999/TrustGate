@@ -15,8 +15,6 @@ const PHASE: Record<TestResult["phase"], string> = {
 
 const MAX_ROWS = 14;
 
-const short = (flag: string) => flag.replace(/^agent_/, "");
-
 /** Flags still under suspicion after a list of replays. Every failing configuration has to
  * contain the cause, so each one cuts the suspects down to the changes it applied. A passing
  * subset clears nothing by itself: the cause may be two flags that only fail together. */
@@ -78,6 +76,13 @@ export function SearchLattice({
   const found = atEnd && culprits.size > 0;
   const counts = narrowing(suspects, visible);
   const firstRow = Math.max(0, visible.length - MAX_ROWS);
+  // which dot states are on show, so the key names only those
+  const applied = new Set(visible.flatMap((s) => s.changes.map((c) => c.flag)));
+  const shows = {
+    open: !found && [...applied].some((f) => left.has(f)),
+    cleared: [...applied].some((f) => !(found && culprits.has(f)) && (found || !left.has(f))),
+    culprit: found && [...applied].some((f) => culprits.has(f)),
+  };
   const columns = { "--cols": suspects.length } as React.CSSProperties;
 
   return (
@@ -102,20 +107,45 @@ export function SearchLattice({
 
       <p className="lattice-mode">{MODE_HINT[inv.mode]}</p>
 
-      <p className="lattice-key">
-        <span className="pip pip-open" aria-hidden /> this replay applied the change
-        <span className="key-fail">3/3</span> runs failed
-        <span className="key-pass">0/3</span> none failed
-      </p>
+      {/* the key is built from what the grid is showing right now, with its own numbers */}
+      <ul className="lattice-key">
+        {shows.open && (
+          <li>
+            <span className="pip pip-open" aria-hidden /> applied, still a suspect
+          </li>
+        )}
+        {shows.cleared && (
+          <li>
+            <span className="pip pip-cleared" aria-hidden /> applied, ruled out
+          </li>
+        )}
+        {shows.culprit && (
+          <li>
+            <span className="pip pip-culprit" aria-hidden /> applied, the culprit
+          </li>
+        )}
+        {(["FAIL", "PASS", "INCONCLUSIVE"] as const).map((outcome) => {
+          const step = visible.find((s) => s.outcome === outcome);
+          if (!step) return null;
+          return (
+            <li key={outcome}>
+              <span className={`tally tally-${outcome}`}>
+                {step.failures}/{step.runs}
+              </span>{" "}
+              {outcome === "FAIL" ? "runs failed" : outcome === "PASS" ? "failed: a pass" : "failed: inconclusive, too few runs"}
+            </li>
+          );
+        })}
+      </ul>
 
       <div className="lattice-grid">
         <div className="lattice-row lattice-flags">
 <span aria-hidden />
           {suspects.map((s) => {
-            const state = found && culprits.has(s.flag) ? "culprit" : left.has(s.flag) ? "open" : "cleared";
+            const state = found ? (culprits.has(s.flag) ? "culprit" : "cleared") : left.has(s.flag) ? "open" : "cleared";
             return (
               <span key={s.flag} className={`flag flag-${state}`} title={s.flag}>
-                {short(s.flag)
+                {s.flag
                   .split("_")
                   .map((part, i) => (
                     <span key={i}>
@@ -150,7 +180,7 @@ export function SearchLattice({
               </span>
               {suspects.map((s) => {
                 const on = applied.has(s.flag);
-                const state = !on ? "off" : found && culprits.has(s.flag) ? "culprit" : left.has(s.flag) ? "open" : "cleared";
+                const state = !on ? "off" : found ? (culprits.has(s.flag) ? "culprit" : "cleared") : left.has(s.flag) ? "open" : "cleared";
                 return (
                   <span key={s.flag} className="cell">
                     <span className={`pip pip-${state}`} aria-hidden />

@@ -48,7 +48,7 @@ const ROW = 8.4; // the widest a row gets: more suspects stand closer together a
 const GOOD = "#4ade80";
 const BAD = "#f87171";
 const SCAN = "#5ee6ff";
-const ASK = "#fbbf24"; // amber: waiting for a person
+const GLASS = "#cdd9f3"; // the gate's cell: clear glass, not a state colour
 const REST = "#7f8bb3"; // a pad with nothing decided yet
 
 /** A pad's ring carries state only: nothing decided, under the scan, cleared, culprit, fixed. */
@@ -137,7 +137,7 @@ function SuspectFigure({
       cell.current.visible = cell.current.position.y < 6.6;
     }
     if (glass.current) {
-      target.set(state === "writing" ? SCAN : ASK);
+      target.set(state === "writing" ? SCAN : GLASS);
       glass.current.color.lerp(target, k);
       glass.current.attenuationColor.lerp(target, k);
     }
@@ -192,14 +192,14 @@ function SuspectFigure({
           <capsuleGeometry args={[0.82, 1.15, 8, 40]} />
           <meshPhysicalMaterial
             ref={glass}
-            color={ASK}
+            color={GLASS}
             transmission={0.9}
             thickness={0.3}
             roughness={0.05}
             ior={1.3}
             transparent
             opacity={0.92}
-            attenuationColor={ASK}
+            attenuationColor={GLASS}
             attenuationDistance={2.4}
           />
         </mesh>
@@ -262,7 +262,8 @@ function Rig({ focus, at, count, alarm, hud, motion }: { focus: number | null; a
     const bandBottom = 1 - (2 * (size.height - 56)) / size.height;
     const band = Math.max(0.3, bandTop - bandBottom);
     const room = Math.max(0.3, (size.width - DOCK) / size.width);
-    const row = (count - 1) * gapOf(count) + 3.4;
+    // a short row is framed like a row of five, so robots are the same size on every page
+    const row = Math.max(4, count - 1) * gapOf(Math.max(5, count)) + 3.4;
     const back = Math.min(40, Math.max(13, 5.2 / (band * HALF), row / (2 * HALF * aspect * room)));
     const aim = 1.0 - ((bandTop + bandBottom) / 2) * HALF * back;
     // slide the picture left by half the dock, so the row is centred in the space beside it
@@ -342,7 +343,7 @@ export default function Lineup(props: LineupProps) {
   });
   // the glass cell is the gate: say so, and say whether it is shut or open
   props.states.forEach((state, i) => {
-    if (state === "contained") labels.push({ id: `gate-${i}`, text: "Gate · shut until you approve", dot: ASK, className: "tag-cast tag-gate" });
+    if (state === "contained") labels.push({ id: `gate-${i}`, text: "Gate · shut until you approve", dot: GLASS, className: "tag-cast tag-gate" });
     if (state === "writing") labels.push({ id: `gate-${i}`, text: "Gate · open for this one change", dot: SCAN, className: "tag-cast tag-scan" });
   });
 

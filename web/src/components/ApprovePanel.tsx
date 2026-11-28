@@ -302,9 +302,8 @@ export function ApprovePanel({
                   <b>
                     {e.actor} {e.action}
                   </b>
-                  <span>
-                    {e.tool && <code>{e.tool}</code>} {e.result}
-                  </span>
+                  {/* the call is named above; here, only what the gate recorded as the outcome */}
+                  <span>{(e.result ?? "").replace(/\s*\(mock\)$/, "")}</span>
                 </li>
               ))}
             </ul>

@@ -10,7 +10,7 @@ import { LandingMovie } from "./LandingMovie";
 import { Icon } from "./Icon";
 import { StatusBadge } from "./StatusBadge";
 
-const TEAM = { opspilot: "#f59e0b", vaultguard: "#14b8a6" } as const;
+const TEAM = { opspilot: "#9db4e8", vaultguard: "#d3dbee" } as const;
 const AGENT = { opspilot: "OpsPilot", vaultguard: "VaultGuard" } as const;
 
 const SEARCHING = ["capturing", "reproducing", "searching", "validating"];

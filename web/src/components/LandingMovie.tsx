@@ -20,7 +20,7 @@ const Lineup = dynamic(() => import("./arena/Lineup"), {
  * contained on its own, and one button is left for a person to press. The flags and the order
  * of the replays are the recorded run bench/exports/opspilot-eval-1.json.
  */
-const CAST: Suspect[] = ["context", "max steps", "model", "prompt", "tools"].map((name, i) => ({ name, color: castColor(i) }));
+const CAST: Suspect[] = ["agent_context_mode", "agent_max_steps", "agent_model", "agent_prompt_version", "agent_tool_policy"].map((name, i) => ({ name, color: castColor(i) }));
 
 interface Beat {
   line: string;
@@ -46,10 +46,10 @@ const BEATS: Beat[] = [
   { line: "Which one did it?", ms: 2400, states: set("changed", { 3: "scanning", 4: "scanning" }), at: 3.5, mood: "search", tag: "TrustGate · replaying", working: true, left: 5 },
   { line: "Three cleared.", ms: 1900, states: set("cleared", { 3: "changed", 4: "changed" }), at: 3.5, mood: "search", tag: "TrustGate · replaying", working: true, left: 2 },
   { line: "One more replay.", ms: 2200, states: set("cleared", { 3: "scanning", 4: "changed" }), at: 3, mood: "search", tag: "TrustGate · replaying", working: true, left: 2 },
-  { line: "Found it.", ms: 2400, states: set("cleared", { 3: "culprit" }), at: 3, mood: "alert", tag: "TrustGate · found it", working: true, focus: 3, left: 1 },
-  { line: "Fix only that one.", ms: 2600, states: set("cleared", { 3: "contained" }), at: 3, mood: "idle", tag: "TrustGate · proposing", working: true, focus: 3, left: 1 },
-  { line: "Your call.", ms: 6500, states: set("cleared", { 3: "contained" }), at: 3, mood: "idle", tag: "TrustGate · waiting for you", working: false, left: 1 },
-  { line: "The gate opens.", ms: 1900, states: set("cleared", { 3: "writing" }), at: 3, mood: "idle", tag: "Gate · writing the change", working: true, focus: 3, left: 1 },
+  { line: "Found it.", ms: 2400, states: set("cleared", { 3: "culprit" }), at: 2.4, mood: "alert", tag: "TrustGate · found it", working: true, focus: 3, left: 1 },
+  { line: "Fix only that one.", ms: 2600, states: set("cleared", { 3: "contained" }), at: 2.4, mood: "idle", tag: "TrustGate · proposing", working: true, focus: 3, left: 1 },
+  { line: "Your call.", ms: 6500, states: set("cleared", { 3: "contained" }), at: 2.4, mood: "idle", tag: "TrustGate · waiting for you", working: false, left: 1 },
+  { line: "The gate opens.", ms: 1900, states: set("cleared", { 3: "writing" }), at: 2.4, mood: "idle", tag: "Gate · writing the change", working: true, focus: 3, left: 1 },
   { line: "Fixed. The rest stay.", ms: 4600, states: set("kept", { 3: "fixed" }), at: 3, mood: "happy", tag: "Flagsmith · serving the fix", working: true, left: 4, unit: "kept" },
 ];
 const ASK = 7;
@@ -78,7 +78,7 @@ function gameBeat(g: Game): Beat {
   });
   const base = { ms: 0, states, left: tries, unit: tries === 1 ? "guess" : "guesses" };
   if (g.approved) return { ...base, line: "Fixed. The rest stay.", at: 3, mood: "happy", tag: "Flagsmith · serving the fix", working: true };
-  if (g.found) return { ...base, line: `Found it in ${tries}.`, at: CULPRIT, mood: "alert", tag: "TrustGate · waiting for you", working: false, focus: CULPRIT };
+  if (g.found) return { ...base, line: `Found it in ${tries}.`, at: CULPRIT - 0.6, mood: "alert", tag: "TrustGate · waiting for you", working: false, focus: CULPRIT };
   if (g.scanning !== null) return { ...base, line: "Checking…", at: g.scanning, mood: "search", tag: "TrustGate · checking the record", working: true };
   if (tries === 0) return { ...base, line: "Your turn. Pick one.", at: 2, mood: "idle", tag: "TrustGate · your move", working: false };
   return { ...base, line: "Not that one.", at: g.cleared[g.cleared.length - 1], mood: "idle", tag: "TrustGate · your move", working: false };

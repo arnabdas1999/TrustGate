@@ -14,7 +14,7 @@ export const STATUS_TONE: Record<InvestigationStatus, "amber" | "blue" | "green"
   expired: "grey",
   failed: "red",
   rejected: "grey",
-  inconclusive: "amber",
+  inconclusive: "grey",
   not_reproducible: "grey",
 };
 

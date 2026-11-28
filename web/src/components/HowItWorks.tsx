@@ -18,11 +18,11 @@ const TRACE: { tool: string; note: string; bad?: boolean }[] = [
 ];
 
 const CHANGES = [
-  { flag: "context_mode", from: "summary", to: "full_history" },
-  { flag: "max_steps", from: "6", to: "12" },
-  { flag: "model", from: "flagship", to: "cheap" },
-  { flag: "prompt_version", from: "v1_strict", to: "v2_fast" },
-  { flag: "tool_policy", from: "restricted", to: "expanded" },
+  { flag: "agent_context_mode", from: "summary", to: "full_history" },
+  { flag: "agent_max_steps", from: "6", to: "12" },
+  { flag: "agent_model", from: "flagship", to: "cheap" },
+  { flag: "agent_prompt_version", from: "v1_strict", to: "v2_fast" },
+  { flag: "agent_tool_policy", from: "restricted", to: "expanded" },
 ];
 
 /** Three of the run's replays: which of the five changes each applied, and how many runs failed. */
@@ -121,7 +121,7 @@ export function HowItWorks() {
           <p>TrustGate holds no key that can write. A separate gate sends one call through Flagsmith&apos;s MCP server, then reads back what Flagsmith serves.</p>
           <div className="how-art how-call">
             <code>create_environment_feature_version</code>
-            <span>prompt_version = v1_strict</span>
+            <span>agent_prompt_version = v1_strict</span>
             <span>segment tier0_production</span>
             <span className="how-ok">
               <Icon name="checkCircle" size={14} />

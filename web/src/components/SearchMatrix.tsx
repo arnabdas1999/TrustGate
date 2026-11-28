@@ -1,4 +1,5 @@
 import type { FlagChange, TestOutcome, TestResult } from "@/lib/types";
+import { suspectsLeft } from "./SearchLattice";
 
 const PHASE_LABEL: Record<TestResult["phase"], string> = {
   reproduce: "Reproduce",
@@ -31,6 +32,8 @@ export function SearchMatrix({
     .reduce((sum, s) => sum + s.runs, 0);
   const exhaustive = 2 ** suspects.length * 3;
   const done = culprits.length > 0;
+  // the same reading as the search panel: a failing replay narrows the suspects to what it applied
+  const left = suspectsLeft(suspects, steps);
 
   return (
     <>
@@ -42,7 +45,7 @@ export function SearchMatrix({
               <th scope="col">Step</th>
               {suspects.map((s) => (
                 <th key={s.flag} scope="col" className={`flag-col${culpritFlags.has(s.flag) ? " culprit" : ""}`}>
-                  <code>{s.flag.replace(/^agent_/, "")}</code>
+                  <code>{s.flag}</code>
                   {culpritFlags.has(s.flag) && <span className="sr-only"> (culprit)</span>}
                 </th>
               ))}
@@ -68,7 +71,7 @@ export function SearchMatrix({
                     <td key={s.flag} className={`dot-cell${culpritFlags.has(s.flag) ? " culprit-col" : ""}`}>
                       {applied.has(s.flag) && (
                         <>
-                          <span className={`dot${culpritFlags.has(s.flag) ? " dot-culprit" : ""}`} aria-hidden />
+                          <span className={`pip pip-${culpritFlags.has(s.flag) ? "culprit" : done || !left.has(s.flag) ? "cleared" : "open"}`} aria-hidden />
                           <span className="sr-only">applied</span>
                         </>
                       )}
@@ -87,12 +90,17 @@ export function SearchMatrix({
       </div>
       {suspects.length > 0 && (
         <p className="footnote">
+          {!done && (
+            <span className="legend">
+              <span className="pip pip-open" aria-hidden /> applied, still a suspect
+            </span>
+          )}
           <span className="legend">
-            <span className="dot" aria-hidden /> change applied
+            <span className="pip pip-cleared" aria-hidden /> applied, ruled out
           </span>
           {done && (
             <span className="legend">
-              <span className="dot dot-culprit" aria-hidden /> culprit
+              <span className="pip pip-culprit" aria-hidden /> applied, the culprit
             </span>
           )}
           {searchRuns} search runs{done ? "" : " so far"}. Trying every combination would take {2 ** suspects.length}{" "}
