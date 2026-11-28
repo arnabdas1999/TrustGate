@@ -3543,3 +3543,73 @@ button.film-pause .icon {
     font-size: 24px;
   }
 }
+
+/* ---------- The investigation tells its story on open ---------- */
+
+.story-headline.telling,
+.story-headline.landed {
+  animation: beat-in 420ms var(--ease-out) both;
+}
+
+.story-headline.telling {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+/* each line of the story rises into focus as the replay reaches it */
+@keyframes beat-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(5px);
+  }
+}
+
+.story-fix,
+.story .notice {
+  animation: beat-in 460ms var(--ease-out) 80ms both;
+}
+
+.facts li {
+  animation: beat-in 380ms var(--ease-out) both;
+}
+
+/* while the search replays, the ask waits out of focus; it stays usable throughout */
+.approve {
+  transition:
+    opacity 420ms ease,
+    filter 420ms ease;
+}
+
+.is-replaying .approve {
+  opacity: 0.5;
+  filter: saturate(0.4);
+}
+
+.is-replaying .approve:hover,
+.is-replaying .approve:focus-within {
+  opacity: 1;
+  filter: none;
+}
+
+button.replay-chip {
+  min-height: 22px;
+  gap: 8px;
+  background: none;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button.replay-chip b {
+  padding-left: 8px;
+  border-left: 1px solid rgba(169, 208, 255, 0.4);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.replay-chip:hover:not(:disabled) {
+    background: var(--sky-bg);
+    border-color: rgba(169, 208, 255, 0.6);
+  }
+}

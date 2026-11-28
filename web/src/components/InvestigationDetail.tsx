@@ -12,7 +12,7 @@ import type { GateState, PodStep } from "./arena/Arena";
 import type { Mood } from "./arena/Robot";
 import { ApprovePanel } from "./ApprovePanel";
 import { EvidenceDrawer } from "./EvidenceDrawer";
-import { SearchLattice } from "./SearchLattice";
+import { SearchLattice, suspectsLeft } from "./SearchLattice";
 import { Icon } from "./Icon";
 import { StatusBadge } from "./StatusBadge";
 import { StatusBanner } from "./StatusBanner";
@@ -93,19 +93,56 @@ function headline(inv: Investigation) {
   return <>{agent} incident</>;
 }
 
-function checks(inv: Investigation, proposal: Proposal | null): string[] {
+/** The evidence lines. While the search is being replayed, a line appears once the replay that
+ * produced it is on show, so the panel fills in as the story goes. */
+function checks(inv: Investigation, proposal: Proposal | null, shown: number): string[] {
   const out: string[] = [];
-  const repro = inv.steps.find((s) => s.phase === "reproduce" && s.outcome === "FAIL");
-  if (repro) out.push(`Reproduced: ${repro.failures} of ${repro.runs} runs failed`);
-  const confirm = inv.steps.find((s) => s.phase === "confirm" && s.outcome === "FAIL");
-  if (confirm && inv.culprit_set.length)
+  const done = shown >= inv.steps.length;
+  const reproAt = inv.steps.findIndex((s) => s.phase === "reproduce" && s.outcome === "FAIL");
+  const repro = inv.steps[reproAt];
+  if (repro && shown > reproAt) out.push(`Reproduced: ${repro.failures} of ${repro.runs} runs failed`);
+  const confirmAt = inv.steps.findIndex((s) => s.phase === "confirm" && s.outcome === "FAIL");
+  const confirm = inv.steps[confirmAt];
+  if (confirm && inv.culprit_set.length && shown > confirmAt)
     out.push(`Alone, ${inv.culprit_set.map((c) => c.flag).join(" + ")} fails ${confirm.failures} of ${confirm.runs}`);
+  if (!done) return out;
   const c = proposal?.candidate;
   if (c?.validation) out.push(`With the fix: ${c.validation.failures} of ${c.validation.runs} runs failed`);
   if (c && c.heldout_passes !== null && c.heldout_runs !== null)
     out.push(`${c.heldout_passes} of ${c.heldout_runs} other cases still pass`);
   if (c?.cost_kept !== null && c?.cost_kept !== undefined) out.push(`Keeps ${percent(c.cost_kept)} of the release's saving`);
   return out;
+}
+
+/** What the replay is doing right now, as the story panel's headline. */
+function narration(inv: Investigation, shown: number): string {
+  if (shown === 0) return `${inv.suspects.length} flags changed in this release`;
+  const step = inv.steps[shown - 1];
+  const left = suspectsLeft(inv.suspects, inv.steps.slice(0, shown)).size;
+  switch (step.phase) {
+    case "reproduce":
+      return step.changes.length > 0
+        ? `With the release, ${step.failures} of ${step.runs} runs fail`
+        : `Without it, ${step.runs - step.failures} of ${step.runs} runs pass`;
+    case "confirm":
+      return "Confirming the suspect on its own";
+    case "validate":
+    case "post_write":
+      return "Testing the fix in the sandbox";
+    default:
+      return left === 1 ? "One suspect left" : `${left} suspects left`;
+  }
+}
+
+const INTRO_KEY = "trustgate.intro.";
+
+/** The walkthrough plays by itself the first time an investigation is opened in this tab. */
+function introPending(id: string): boolean {
+  try {
+    return sessionStorage.getItem(INTRO_KEY + id) === null;
+  } catch {
+    return false;
+  }
 }
 
 function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }) {
@@ -123,9 +160,20 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   }, []);
 
   // The scrubber: null follows the investigation (every replay on show); a number shows that many.
-  const [cursor, setCursor] = useState<number | null>(null);
-  const [playing, setPlaying] = useState(false);
+  // A finished investigation opens by replaying its search once: nothing is hidden or blocked
+  // meanwhile, and Skip (or the scrubber) ends it. Not under reduced motion, not while it runs.
+  const [intro] = useState(() => !reduced && !RUNNING.has(inv.status) && inv.steps.length > 1 && introPending(inv.id));
+  const [cursor, setCursor] = useState<number | null>(intro ? 0 : null);
+  const [playing, setPlaying] = useState(intro);
   const total = inv.steps.length;
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(INTRO_KEY + inv.id, "1");
+    } catch {
+      // private mode: the walkthrough just plays again next time
+    }
+  }, [inv.id]);
   const shown = cursor === null ? total : Math.min(cursor, total);
   const replaying = shown < total;
   const live = RUNNING.has(inv.status);
@@ -141,7 +189,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         }
         return next;
       });
-    }, 850);
+    }, 780);
     return () => clearInterval(timer);
   }, [playing, total]);
 
@@ -180,13 +228,13 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   const gate = gateFor(proposal, approvedFor === proposal?.id);
   const op = proposal?.candidate.ops[0];
   const step = selected !== null ? inv.steps[selected] : null;
-  const facts = checks(inv, proposal);
+  const facts = checks(inv, proposal, shown);
   const candidate = proposal?.candidate ?? null;
   const ops = candidate?.ops ?? [];
   const runShare = Math.min(1, inv.runs_used / inv.budget_runs);
 
   return (
-    <div className="stage-page">
+    <div className={`stage-page${replaying ? " is-replaying" : ""}`}>
       <Arena
         team={TEAM[inv.domain]}
         agentName={AGENT[inv.domain]}
@@ -213,7 +261,12 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         </div>
         <StatusBadge status={inv.status} />
         {demo && <span className="demo-chip">Demo data</span>}
-        {replaying && <span className="replay-chip">Replaying the recorded run</span>}
+        {replaying && (
+          <button type="button" className="replay-chip" onClick={() => scrub(total)}>
+            Replaying the recorded run
+            <b>Skip</b>
+          </button>
+        )}
         <div className="hud-runs">
           <span className="num" title={`Model spend so far, of a ${formatUsd(inv.budget_usd)} budget`}>
             {formatUsd(inv.usd_used)} spent
@@ -253,8 +306,11 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
       )}
 
       <section className="hud-card story" aria-label="What happened">
-        <h1 className="story-headline">{headline(inv)}</h1>
-        {op && candidate && (
+        {/* the key restarts the entrance each time the line changes, so the story reads as beats */}
+        <h1 key={replaying ? `step-${shown}` : "finding"} className={`story-headline${replaying ? " telling" : " landed"}`}>
+          {replaying ? narration(inv, shown) : headline(inv)}
+        </h1>
+        {!replaying && op && candidate && (
           <p className="story-fix">
             <span className={`scope scope-${op.segment ? "segment" : "everyone"}`}>{KIND_LABEL[candidate.kind]}</span>
             <span className="story-scope">{op.segment ? <><b>{op.segment}</b> only</> : <>for <b>everyone</b></>}</span>
@@ -267,7 +323,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
             )}
           </p>
         )}
-        <StatusBanner status={inv.status} hasRollback={rollback_of !== null} />
+        {!replaying && <StatusBanner status={inv.status} hasRollback={rollback_of !== null} />}
         {facts.length > 0 && (
           <>
             <h2 className="eyebrow">
@@ -283,7 +339,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
             </ul>
           </>
         )}
-        <Timeline timestamps={inv.timestamps} />
+        {!replaying && <Timeline timestamps={inv.timestamps} />}
       </section>
 
       {inv.suspects.length > 0 && (
