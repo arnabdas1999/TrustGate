@@ -2,10 +2,12 @@
 
 import { useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
-import { DoubleSide } from "three";
+import { DoubleSide, Vector3 } from "three";
 import type { Group, Mesh } from "three";
 
 export type Mood = "idle" | "search" | "alert" | "happy" | "sad";
+
+const here = new Vector3();
 
 const SHELL = "#8b90a0"; // graphite: the rim lights draw its outline against the dark scene
 const VISOR = "#050506";
@@ -37,6 +39,7 @@ export function Robot({
   shield = false,
   seed = 0,
   hand,
+  gaze = false,
 }: {
   team: string;
   mood?: Mood;
@@ -46,6 +49,8 @@ export function Robot({
   seed?: number;
   /** Something the robot holds in its right hand (the culprit token). */
   hand?: ReactNode;
+  /** The robot turns its head to watch the visitor's pointer (unless it is busy scanning). */
+  gaze?: boolean;
 }) {
   const root = useRef<Group>(null);
   const head = useRef<Group>(null);
@@ -55,15 +60,21 @@ export function Robot({
   const antenna = useRef<Mesh>(null);
   const light = MOOD_LIGHT[mood];
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, pointer, camera }) => {
     if (!root.current || !head.current || !armL.current || !armR.current || !eyes.current) return;
     const t = clock.getElapsedTime() + seed * 1.7;
     if (!motion) return;
     const bob = mood === "happy" ? Math.abs(Math.sin(t * 5)) * 0.12 : Math.sin(t * 2) * 0.03;
     root.current.position.y = bob;
     // head: search scans left/right, alert tilts toward the token, sad droops
-    const yaw = mood === "search" ? Math.sin(t * 1.6) * 0.6 : mood === "alert" ? -0.35 : Math.sin(t * 0.7) * 0.15;
-    const pitch = mood === "sad" ? 0.35 : mood === "alert" ? -0.12 : Math.sin(t * 0.9) * 0.05;
+    let yaw = mood === "search" ? Math.sin(t * 1.6) * 0.6 : mood === "alert" ? -0.35 : Math.sin(t * 0.7) * 0.15;
+    let pitch = mood === "sad" ? 0.35 : mood === "alert" ? -0.12 : Math.sin(t * 0.9) * 0.05;
+    if (gaze && mood !== "search") {
+      // where the pointer is, measured from where this robot stands on screen
+      head.current.getWorldPosition(here).project(camera);
+      yaw = Math.max(-0.75, Math.min(0.75, (pointer.x - here.x) * 1.5));
+      pitch = Math.max(-0.4, Math.min(0.4, (here.y - pointer.y) * 0.7)) + (mood === "sad" ? 0.15 : 0);
+    }
     head.current.rotation.y += (yaw - head.current.rotation.y) * 0.08;
     head.current.rotation.x += (pitch - head.current.rotation.x) * 0.08;
     // arms: happy waves, alert raises the right hand (holding the token), otherwise swing gently

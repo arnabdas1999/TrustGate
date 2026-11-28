@@ -168,7 +168,7 @@ function SuspectFigure({
           <meshStandardMaterial ref={ring} color={suspect.color} emissive={suspect.color} emissiveIntensity={2.2} toneMapped={false} />
         </mesh>
         <group ref={lift} position={[0, 0.15, 0]}>
-          <Robot team={suspect.color} mood={MOOD[state]} scale={1.08} motion={motion} seed={index * 3 + 1} />
+          <Robot team={suspect.color} mood={MOOD[state]} scale={1.08} motion={motion} seed={index * 3 + 1} gaze />
         </group>
         {/* the scan: a soft column of light over whoever is being replayed */}
         <mesh position={[0, 2.6, 0]}>
@@ -216,7 +216,7 @@ function Inspector({ at, count, mood, motion, anchors }: { at: number; count: nu
         <meshStandardMaterial color={SCAN} emissive={SCAN} emissiveIntensity={2} toneMapped={false} />
       </mesh>
       <group position={[0, 1.0, 0]}>
-        <Robot team="#5ee6ff" mood={mood} scale={1.5} motion={motion} shield seed={11} />
+        <Robot team="#5ee6ff" mood={mood} scale={1.5} motion={motion} shield seed={11} gaze />
       </group>
       <Anchor id="inspector" anchors={anchors} position={[0, 4.35, 0]} />
     </group>

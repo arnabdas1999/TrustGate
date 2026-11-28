@@ -150,6 +150,11 @@ export function LandingMovie({ watchHref, incidents }: { watchHref: string | nul
         motion={!reduced}
       />
 
+      <div className="movie-head">
+        <p>For teams running AI agents behind Flagsmith feature flags</p>
+        <h1>Find the flag that broke your AI agent. Fix only that one.</h1>
+      </div>
+
       <div className="movie-count" aria-hidden>
         <b key={`${game ? "g" : "f"}${b.left}`}>{b.left}</b>
         <span>{b.unit ?? (b.left === 1 ? "suspect" : "suspects")}</span>
@@ -157,9 +162,9 @@ export function LandingMovie({ watchHref, incidents }: { watchHref: string | nul
 
       <div className="movie-foot">
         {/* the key restarts the entrance, so each line arrives like a subtitle */}
-        <h1 key={b.line} className="movie-line" aria-live="polite">
+        <p key={b.line} className="movie-line" aria-live="polite">
           {b.line}
-        </h1>
+        </p>
 
         <div className="movie-actions">
           {asking ? (

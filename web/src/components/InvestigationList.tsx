@@ -88,7 +88,7 @@ export function InvestigationList() {
           </span>
           TrustGate
         </Link>
-        <span className="chip">Approval-gated repairs for Flagsmith-controlled AI agents</span>
+        <span className="chip">Nothing changes in Flagsmith until a person approves</span>
         {demo && <span className="demo-chip">Demo data</span>}
       </nav>
 
