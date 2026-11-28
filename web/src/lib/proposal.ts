@@ -34,6 +34,40 @@ export function chosenCandidateIndex(candidates: RepairCandidate[], chosen: Repa
   return bare >= 0 ? bare : candidates.findIndex((c) => c.kind === chosen.kind);
 }
 
+/** Mirrors LLM_SUMMARY_LABEL in orchestrator/lifecycle.py: everything after it is LLM wording. */
+const LLM_SUMMARY_LABEL = "Investigator's summary:";
+const EVIDENCE_LABEL = "Evidence:";
+
+export interface CardText {
+  /** Written by code from the search result: which flags, and what the repair reverts. */
+  cause: string | null;
+  /** Written by code: the evidence line for the validated repair. */
+  evidence: string | null;
+  /** Written by the LLM; shown after the code-written parts and labelled. */
+  llm: string | null;
+  /** Text with neither label (fixtures, rollbacks): shown as is, with no claim about its author. */
+  plain: string | null;
+}
+
+/** Splits a proposal's explanation into its code-written and LLM-written parts, by the labels
+ * the orchestrator puts in. Text is never reworded or reordered within a part. */
+export function splitExplanation(text: string | null | undefined): CardText {
+  const empty: CardText = { cause: null, evidence: null, llm: null, plain: null };
+  const whole = (text ?? "").trim();
+  if (!whole) return empty;
+  const llmAt = whole.indexOf(LLM_SUMMARY_LABEL);
+  const code = (llmAt >= 0 ? whole.slice(0, llmAt) : whole).trim();
+  const llm = llmAt >= 0 ? whole.slice(llmAt + LLM_SUMMARY_LABEL.length).trim() || null : null;
+  const evidenceAt = code.indexOf(EVIDENCE_LABEL);
+  if (evidenceAt < 0) return llm ? { ...empty, cause: code || null, llm } : { ...empty, plain: code };
+  return {
+    cause: code.slice(0, evidenceAt).trim() || null,
+    evidence: code.slice(evidenceAt + EVIDENCE_LABEL.length).trim() || null,
+    llm,
+    plain: null,
+  };
+}
+
 /** The value a flag has in the release (what the repair replaces), when the diff knows it. */
 export function releaseValue(inv: Investigation, flag: string): FlagValue | undefined {
   return inv.suspects.find((s) => s.flag === flag)?.new ?? undefined;

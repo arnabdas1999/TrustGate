@@ -85,7 +85,7 @@ export default function Hangar({ items, onOpen, motion }: { items: HangarItem[];
           <Lightformer intensity={1.2} position={[6, 2, 3]} scale={[4, 4, 1]} color="#a5f3fc" />
         </Environment>
         <PresentationControls global snap polar={[-0.06, 0.12]} azimuth={[-0.4, 0.4]}>
-          <group position={[1.2, -1.1, 0]}>
+          <group position={[items.length >= 4 ? 1.7 : 1.2, -1.1, 0]}>
             <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
               <circleGeometry args={[40, 64]} />
               <meshStandardMaterial color="#15243a" roughness={0.9} />

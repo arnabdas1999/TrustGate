@@ -1,8 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { KIND_LABEL, durationMs, evidenceLine, formatDuration, formatValue, percent } from "@/lib/format";
-import { chosenCandidateIndex, describeCandidate } from "@/lib/proposal";
+import {
+  KIND_LABEL,
+  MODE_HINT,
+  MODE_LABEL,
+  durationMs,
+  evidenceLine,
+  formatDuration,
+  formatUsd,
+  formatValue,
+  percent,
+} from "@/lib/format";
+import { chosenCandidateIndex, describeCandidate, splitExplanation } from "@/lib/proposal";
 import type { AuditEntry, Investigation, McpCall, Proposal } from "@/lib/types";
 import { Icon } from "./Icon";
 import { SearchMatrix } from "./SearchMatrix";
@@ -40,6 +50,8 @@ export function EvidenceDrawer({
   const chosen = proposal?.candidate;
   const chosenIndex = chosen ? chosenCandidateIndex(inv.candidates, chosen) : -1;
   const validation = chosen?.validation;
+  const card = splitExplanation(proposal?.explanation);
+  const verified = proposal?.state === "verified";
 
   return (
     <>
@@ -47,6 +59,8 @@ export function EvidenceDrawer({
       <aside
         ref={panel}
         className={`drawer${open ? " drawer-open" : ""}`}
+        role="dialog"
+        aria-modal="true"
         aria-label="Evidence"
         aria-hidden={!open}
         tabIndex={-1}
@@ -60,15 +74,39 @@ export function EvidenceDrawer({
         </header>
 
         <div className="drawer-body">
-          {validation && (
-            <p className="evidence-line">
-              <Icon name="checkCircle" />
-              {evidenceLine(validation.runs, validation.failures, validation.distinct_behaviours)}
-            </p>
+          {(card.cause || validation || card.llm || card.plain) && (
+            <section className="why">
+              <h3>Why this repair</h3>
+              {card.cause && (
+                <p className="why-cause">
+                  <span className="src-tag">Written by code</span>
+                  {card.cause.replace(/\.$/, "")}.
+                </p>
+              )}
+              {validation && (
+                <p className="evidence-line">
+                  <Icon name="checkCircle" />
+                  {evidenceLine(validation.runs, validation.failures, validation.distinct_behaviours)}
+                </p>
+              )}
+              {(card.llm || card.plain) && (
+                <p className="why-llm">
+                  <span className={`src-tag${card.llm ? " llm-tag" : ""}`}>
+                    {card.llm ? "Investigator's summary · LLM-written" : "Explanation"}
+                  </span>
+                  {card.llm ?? card.plain}
+                </p>
+              )}
+            </section>
           )}
 
           <section>
-            <h3>How the search narrowed it down</h3>
+            <h3>
+              How the search narrowed it down
+              <span className="mode-tag" title={MODE_HINT[inv.mode]}>
+                {MODE_LABEL[inv.mode]}
+              </span>
+            </h3>
             <SearchMatrix suspects={inv.suspects} steps={inv.steps} culprits={inv.culprit_set} />
           </section>
 
@@ -107,7 +145,7 @@ export function EvidenceDrawer({
 
           {calls.length > 0 && (
             <section>
-              <h3>The exact call the gate sends</h3>
+              <h3>The exact call the gate sends to Flagsmith&apos;s MCP server</h3>
               <div className="call">
                 <button
                   className="ghost copy"
@@ -128,6 +166,10 @@ export function EvidenceDrawer({
           {proposal && proposal.readback.length > 0 && (
             <section>
               <h3>What Flagsmith serves now</h3>
+              <p className="section-note">
+                Read back from Flagsmith after the write{verified ? "; the change is also in the environment document" : ""}.
+                The agent is not re-run after the write.
+              </p>
               <ul className="readback">
                 {proposal.readback.map((r, i) => (
                   <li key={i}>
@@ -162,6 +204,13 @@ export function EvidenceDrawer({
               <dt>Runs</dt>
               <dd className="num">
                 {inv.runs_used}/{inv.budget_runs}
+              </dd>
+            </div>
+            <div>
+              <dt>Spent</dt>
+              <dd className="num">
+                {formatUsd(inv.usd_used)}
+                <span className="of"> of {formatUsd(inv.budget_usd)}</span>
               </dd>
             </div>
           </dl>

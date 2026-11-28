@@ -17,11 +17,13 @@ export function Timeline({ timestamps }: { timestamps: Timestamps }) {
         const at = timestamps[key];
         return (
           <li key={key} className={at ? "done" : undefined}>
-            <span className="node" aria-hidden />
-            {label}
-            {key !== "alert" && at && (
-              <span className="when">+{formatDuration(durationMs(timestamps.alert, at))}</span>
-            )}
+            <span className="step">
+              <span className="node" aria-hidden />
+              {label}
+            </span>
+            <span className="when">
+              {key === "alert" ? (at ? "0s" : "") : at ? `+${formatDuration(durationMs(timestamps.alert, at))}` : "—"}
+            </span>
             {!at && <span className="sr-only">(not yet)</span>}
           </li>
         );

@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import { api } from "@/lib/api";
-import { formatValue } from "@/lib/format";
+import { KIND_LABEL, formatValue } from "@/lib/format";
 import { useApproverSession, useNow } from "@/lib/hooks";
-import { releaseValue } from "@/lib/proposal";
+import { releaseValue, splitExplanation } from "@/lib/proposal";
 import type { Investigation, Proposal } from "@/lib/types";
 import { Icon } from "./Icon";
 
 const DONE_COPY: Record<string, string> = {
   approved: "Approved. The gate is writing the change.",
-  applied: "Written. Reading back what Flagsmith serves.",
-  verified: "Verified. Flagsmith serves the fix.",
+  applied: "Written. Reading back what Flagsmith serves…",
+  verified: "Verified by read-back: Flagsmith serves this change.",
   rejected: "Rejected. Nothing was written.",
   expired: "Expired. Nothing was written.",
   stale: "Refused: Flagsmith changed since the proposal.",
@@ -45,6 +45,9 @@ export function ApprovePanel({
   const now = useNow();
   const waiting = proposal.state === "proposed";
   const left = new Date(proposal.expires_at).getTime() - now;
+  // the rollback note below already says what a rollback's explanation says
+  const card = splitExplanation(rollbackOf ? null : proposal.explanation);
+  const summary = card.llm ?? card.plain;
 
   async function run(kind: "login" | "approve" | "reject", action: () => Promise<unknown>) {
     setBusy(kind);
@@ -97,7 +100,19 @@ export function ApprovePanel({
             <div key={i} className="diff-card">
               <div className="diff-meta">
                 <strong>{op.feature}</strong>
-                <span>{op.segment ? `segment ${op.segment}` : "everyone"} · {op.environment}</span>
+                <span className="diff-scope">
+                  <span className={`scope scope-${op.segment ? "segment" : "everyone"}`}>
+                    {KIND_LABEL[proposal.candidate.kind]}
+                  </span>
+                  {op.segment ? (
+                    <>
+                      <b>{op.segment}</b> only
+                    </>
+                  ) : (
+                    <b>everyone</b>
+                  )}
+                  <span className="diff-env">in {op.environment}</span>
+                </span>
               </div>
               <pre className="diff">
                 {before !== undefined && (
@@ -115,6 +130,28 @@ export function ApprovePanel({
           );
         })}
       </div>
+
+      {summary && (
+        <div className="summary">
+          <h3 className="story-label">
+            {card.llm ? (
+              <>
+                Investigator&apos;s summary <span className="llm-tag">LLM-written</span>
+              </>
+            ) : (
+              "Explanation"
+            )}
+          </h3>
+          <p title={summary}>{summary}</p>
+        </div>
+      )}
+
+      {waiting && (
+        <p className="approve-pledge">
+          <Icon name="lock" size={14} />
+          Nothing is written to Flagsmith until you approve. The gate then sends exactly this change, once.
+        </p>
+      )}
 
       {waiting && !session && (
         <form

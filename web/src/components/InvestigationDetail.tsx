@@ -2,10 +2,10 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
-import { formatValue, percent } from "@/lib/format";
+import { KIND_LABEL, MODE_HINT, MODE_LABEL, formatUsd, formatValue, percent } from "@/lib/format";
 import { useActiveTime, useDemoMode, usePolling, useReducedMotion } from "@/lib/hooks";
 import type { Investigation, InvestigationView, Proposal, TestResult } from "@/lib/types";
 import type { GateState, PodStep } from "./arena/Arena";
@@ -113,7 +113,11 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   const [selected, setSelected] = useState<number | null>(null);
   const [drawer, setDrawer] = useState(false);
   const [approvedFor, setApprovedFor] = useState<string | null>(null);
-  const closeDrawer = useCallback(() => setDrawer(false), []);
+  const evidenceBtn = useRef<HTMLButtonElement>(null);
+  const closeDrawer = useCallback(() => {
+    setDrawer(false);
+    evidenceBtn.current?.focus(); // focus goes back to where it came from
+  }, []);
 
   const culpritFlags = useMemo(() => new Set(inv.culprit_set.map((c) => c.flag)), [inv.culprit_set]);
   const pods: PodStep[] = useMemo(
@@ -132,6 +136,8 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   const op = proposal?.candidate.ops[0];
   const step = selected !== null ? inv.steps[selected] : null;
   const facts = checks(inv, proposal);
+  const candidate = proposal?.candidate ?? null;
+  const ops = candidate?.ops ?? [];
   const runShare = Math.min(1, inv.runs_used / inv.budget_runs);
 
   return (
@@ -162,15 +168,23 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         </div>
         <StatusBadge status={inv.status} />
         {demo && <span className="demo-chip">Demo data</span>}
-        <div className="hud-runs" title={`${inv.runs_used} of ${inv.budget_runs} runs used`}>
-          <span className="num">
+        <div className="hud-runs">
+          <span className="mode-tag" title={MODE_HINT[inv.mode]}>
+            <span className="sr-only">Search mode: </span>
+            {MODE_LABEL[inv.mode]}
+          </span>
+          <span className="num" title={`Model spend so far, of a ${formatUsd(inv.budget_usd)} budget`}>
+            {formatUsd(inv.usd_used)} spent
+          </span>
+          <span className="num" title={`${inv.runs_used} of ${inv.budget_runs} runs used`}>
             {inv.runs_used}/{inv.budget_runs} runs
           </span>
           <span className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={inv.budget_runs} aria-valuenow={inv.runs_used} aria-label="Run budget used">
             <span style={{ transform: `scaleX(${runShare})` }} />
           </span>
         </div>
-        <button className="hud-btn" onClick={() => setDrawer(true)}>
+        <button ref={evidenceBtn} className="hud-btn" onClick={() => setDrawer(true)} aria-haspopup="dialog">
+          <Icon name="chevron" size={14} />
           Evidence
         </button>
       </div>
@@ -198,22 +212,34 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
 
       <section className="hud-card story" aria-label="What happened">
         <h1 className="story-headline">{headline(inv)}</h1>
-        {op && (
+        {op && candidate && (
           <p className="story-fix">
-            Fix: <code>{op.feature}</code> → <strong>{formatValue(op.value)}</strong>{" "}
-            {op.segment ? <>for {op.segment} only</> : <>for everyone</>}
+            <span className={`scope scope-${op.segment ? "segment" : "everyone"}`}>{KIND_LABEL[candidate.kind]}</span>
+            <span className="story-scope">{op.segment ? <><b>{op.segment}</b> only</> : <>for <b>everyone</b></>}</span>
+            {ops.length === 1 ? (
+              <span className="story-change">
+                <code>{op.feature}</code> → <strong>{formatValue(op.value)}</strong>
+              </span>
+            ) : (
+              <span className="story-change">{ops.length} flags back to baseline</span>
+            )}
           </p>
         )}
         <StatusBanner status={inv.status} hasRollback={rollback_of !== null} />
         {facts.length > 0 && (
-          <ul className="facts">
-            {facts.map((f) => (
-              <li key={f}>
-                <Icon name="check" size={14} />
-                {f}
-              </li>
-            ))}
-          </ul>
+          <>
+            <h2 className="story-label">
+              Evidence <span>replays graded by code</span>
+            </h2>
+            <ul className="facts">
+              {facts.map((f) => (
+                <li key={f}>
+                  <Icon name="check" size={14} />
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
         <Timeline timestamps={inv.timestamps} />
       </section>
@@ -229,7 +255,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
       )}
 
       <p className="hud-hint" aria-hidden>
-        Drag to look around · click a pod
+        Drag to look around · click a pod to see what it replayed
       </p>
 
       <EvidenceDrawer
@@ -255,7 +281,21 @@ export function InvestigationDetail() {
     return (
       <div className="stage-page">
         <div className="arena arena-loading" aria-hidden />
-        <p className={`hud-loading${error ? " error" : ""}`}>{error ? `Could not load: ${error}` : "Loading the investigation…"}</p>
+        {error ? (
+          <div className="hud-card state-card" role="alert">
+            <Icon name="alert" size={18} />
+            <div>
+              <strong>Could not load this investigation</strong>
+              <p>{error}. Retrying every second.</p>
+              <Link href="/">Back to the inbox</Link>
+            </div>
+          </div>
+        ) : (
+          <p className="hud-loading" role="status">
+            <span className="spinner" aria-hidden />
+            Loading the investigation…
+          </p>
+        )}
       </div>
     );
   }

@@ -1,4 +1,20 @@
-import type { FlagValue, InvestigationStatus, RepairKind, WriteOp } from "./types";
+import type { FlagValue, Investigation, InvestigationStatus, RepairKind, WriteOp } from "./types";
+
+/** The two search setups, named as in bench/results.md and the README. */
+export const MODE_LABEL: Record<Investigation["mode"], string> = {
+  plain: "Plain ddmin",
+  guided: "LLM ranking",
+};
+
+export const MODE_HINT: Record<Investigation["mode"], string> = {
+  plain: "Delta debugging with the LLM's suspect ordering switched off.",
+  guided: "Delta debugging, with an LLM ordering the suspects first. Replays decide the result, not the LLM.",
+};
+
+export function formatUsd(usd: number | null | undefined): string {
+  if (usd === null || usd === undefined || Number.isNaN(usd)) return "—";
+  return `$${usd.toFixed(2)}`;
+}
 
 export function durationMs(fromIso: string | null, toIso: string | null): number | null {
   if (!fromIso || !toIso) return null;
