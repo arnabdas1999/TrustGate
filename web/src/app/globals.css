@@ -1056,7 +1056,7 @@ input:focus-visible {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(800px, 100vw);
+  width: min(900px, 100vw);
   background: var(--panel-solid);
   border-left: 1px solid var(--panel-line);
   box-shadow: -24px 0 60px rgba(0, 0, 0, 0.6);
@@ -3463,10 +3463,6 @@ button.movie-approve i {
     min-height: 56px;
   }
 
-  .movie-source {
-    display: none;
-  }
-
   .tag-cast {
     padding: 4px 7px;
   }
@@ -3481,5 +3477,548 @@ button.movie-approve i {
   .lineup-hud .tag-good,
   .lineup-hud .tag-plain {
     display: none;
+  }
+}
+
+/* ====================================================================================
+ * Reading: fewer, larger words. Labels are no longer tiny capitals, panels use a 15px body,
+ * and the long parts of Evidence fold away behind one-line summaries.
+ * ==================================================================================== */
+
+.eyebrow,
+.story-label {
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+
+.pill,
+.demo-chip,
+.replay-chip {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+}
+
+.scope {
+  height: 24px;
+  font-size: 11.5px;
+}
+
+.mode-tag,
+.eyebrow .mode-tag,
+.llm-tag,
+.story-label .llm-tag {
+  font-size: 11px;
+}
+
+.hud-id,
+.hud-runs {
+  font-size: 13px;
+}
+
+.story {
+  width: min(500px, calc(100vw - 32px));
+}
+
+.story-headline {
+  font-size: 27px;
+}
+
+.story-fix {
+  font-size: 15px;
+}
+
+.facts {
+  gap: 7px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.notice {
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.progress {
+  font-size: 13px;
+}
+
+.progress .when {
+  font-size: 12.5px;
+}
+
+.approve {
+  width: min(440px, calc(100vw - 32px));
+}
+
+.approve-head h2 {
+  font-size: 17px;
+}
+
+.diff-meta strong {
+  font-size: 15px;
+}
+
+.diff-scope {
+  font-size: 14px;
+}
+
+.diff {
+  font-size: 15px;
+}
+
+.summary p {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.approve-pledge {
+  font-size: 14px;
+}
+
+.countdown,
+.countdown-label {
+  font-size: 12.5px;
+}
+
+.lattice {
+  left: calc(500px + 32px);
+  right: calc(440px + 32px);
+}
+
+.lattice-flags .flag {
+  font-size: 12px;
+}
+
+.lattice-step .phase,
+.tally,
+.lattice-more {
+  font-size: 12px;
+}
+
+button.lattice-step {
+  min-height: 25px;
+}
+
+.lattice-row {
+  grid-template-columns: 88px repeat(var(--cols), minmax(0, 1fr)) 44px;
+}
+
+.lattice-count {
+  font-size: 15px;
+}
+
+.lattice-count .now {
+  font-size: 22px;
+}
+
+.lattice-count em,
+.recorded,
+.lattice-live {
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+}
+
+.tag-cast span {
+  font-size: 13.5px;
+}
+
+.tag-lead span {
+  font-size: 14.5px;
+}
+
+/* ---------- Evidence ---------- */
+
+.drawer-body {
+  gap: 22px;
+  font-size: 15px;
+}
+
+.drawer-body h3 {
+  font-size: 17px;
+}
+
+.drawer-head h2 {
+  font-size: 20px;
+}
+
+table {
+  font-size: 14.5px;
+}
+
+th {
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+}
+
+.matrix td {
+  font-size: 14.5px;
+}
+
+.matrix th.flag-col code {
+  font-size: 12.5px;
+}
+
+.result {
+  height: 24px;
+  font-size: 11.5px;
+}
+
+.why-cause,
+.why-llm,
+.evidence-line {
+  font-size: 15px;
+}
+
+.footnote,
+.section-note {
+  font-size: 13.5px;
+}
+
+.log {
+  font-size: 14.5px;
+}
+
+.log li {
+  grid-template-columns: 104px 84px 1fr;
+}
+
+.log-time {
+  font-size: 12.5px;
+}
+
+.drawer-stats dt {
+  font-size: 13px;
+}
+
+.drawer-stats dd {
+  font-size: 20px;
+}
+
+/* a folded section: its heading, one line saying what is inside, and a chevron */
+.fold {
+  border-top: 1px solid var(--panel-line);
+  padding-top: 14px;
+}
+
+.fold summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary h3 {
+  margin: 0;
+}
+
+.fold summary span {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fold summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2);
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 200ms var(--ease-out);
+}
+
+.fold[open] summary::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+.fold[open] summary {
+  margin-bottom: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fold summary:hover h3 {
+    color: var(--sky);
+  }
+}
+
+/* ---------- The film, played by the visitor ---------- */
+
+.movie-game .lineup canvas {
+  cursor: default;
+}
+
+.movie-play {
+  position: relative;
+}
+
+/* the invitation: the button breathes a ring so the eye finds it without a word */
+.movie-play::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 rgba(246, 248, 255, 0.45);
+  animation: beckon-light 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes beckon-light {
+  to {
+    box-shadow: 0 0 0 16px rgba(246, 248, 255, 0);
+  }
+}
+
+.movie-actions .btn {
+  min-height: 52px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+
+.movie-hint {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.movie-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 11px;
+}
+
+.movie-source a {
+  font-family: var(--sans);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+/* ---------- Incident cards ---------- */
+
+.list {
+  max-width: 1320px;
+  padding: 48px 32px 80px;
+}
+
+.list-head {
+  border: 0;
+  margin-bottom: 20px;
+  padding: 0;
+}
+
+.list-head h2.eyebrow {
+  font-family: var(--sans);
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  text-transform: none;
+}
+
+.list-head span.eyebrow {
+  font-size: 13px;
+}
+
+.cases {
+  gap: 16px;
+}
+
+.case {
+  position: relative;
+  gap: 18px;
+  padding: 22px 24px 20px;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse 70% 90% at 100% 0%, color-mix(in srgb, var(--team) 14%, transparent), transparent 70%),
+    rgba(190, 210, 255, 0.04);
+  overflow: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .case:hover {
+    transform: translateY(-4px);
+    background:
+      radial-gradient(ellipse 70% 90% at 100% 0%, color-mix(in srgb, var(--team) 22%, transparent), transparent 70%),
+      rgba(190, 210, 255, 0.07);
+  }
+
+  /* the row of faces looks up when the card is hovered */
+  .case:hover .face {
+    transform: translateY(-5px);
+  }
+
+  .case:hover .face-culprit {
+    transform: translateY(-13px) scale(1.08);
+  }
+}
+
+.case-agent {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.case-agent::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.faces {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 58px;
+}
+
+/* a small robot face: grey shell, coloured ear pads, dark visor, two lit eyes */
+.face {
+  position: relative;
+  width: 44px;
+  height: 40px;
+  border-radius: 15px;
+  background: linear-gradient(160deg, #a9afc2, #6f7590);
+  border-left: 5px solid var(--c);
+  border-right: 5px solid var(--c);
+  transition:
+    transform 260ms var(--ease-out),
+    opacity 260ms ease,
+    filter 260ms ease;
+}
+
+.face:nth-child(2n) {
+  transition-delay: 40ms;
+}
+
+.face:nth-child(3n) {
+  transition-delay: 80ms;
+}
+
+.face::before {
+  content: "";
+  position: absolute;
+  inset: 9px 3px 10px;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 30% 50%, #9af3ff 0 3px, transparent 3.6px),
+    radial-gradient(circle at 70% 50%, #9af3ff 0 3px, transparent 3.6px),
+    #070a16;
+}
+
+.face-cleared {
+  opacity: 0.4;
+  filter: saturate(0.5);
+}
+
+.face-culprit {
+  transform: translateY(-8px);
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.9), 0 8px 26px rgba(248, 113, 113, 0.45);
+}
+
+.face-culprit::before {
+  background:
+    radial-gradient(circle at 30% 50%, #ff9c9c 0 3px, transparent 3.6px),
+    radial-gradient(circle at 70% 50%, #ff9c9c 0 3px, transparent 3.6px),
+    #070a16;
+}
+
+.case-title {
+  font-size: clamp(20px, 1.9vw, 26px);
+  line-height: 1.2;
+}
+
+.case-foot {
+  border: 0;
+  padding: 0;
+  font-family: var(--sans);
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+.case-go {
+  gap: 6px;
+  align-items: center;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.case-skeleton {
+  height: 220px;
+  border-radius: 14px;
+}
+
+@media (max-width: 900px) {
+  .lattice {
+    left: auto;
+    right: auto;
+  }
+
+  .story,
+  .approve {
+    width: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .movie-actions .btn {
+    min-height: 48px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+
+  .movie-hint {
+    font-size: 13px;
+  }
+
+  .movie-source {
+    display: inline-flex;
+  }
+
+  .movie-source a {
+    font-size: 13px;
+  }
+
+  .list {
+    padding: 32px 16px 56px;
+  }
+
+  .face {
+    width: 38px;
+    height: 35px;
+  }
+
+  .log li {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .movie-actions .btn {
+    min-width: 0;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .movie-credit,
+  .movie-hint {
+    display: none;
+  }
+
+  .movie-track {
+    flex-wrap: wrap;
   }
 }

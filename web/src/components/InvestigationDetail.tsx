@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
+import { castColor } from "@/lib/cast";
 import { KIND_LABEL, formatUsd, formatValue, percent } from "@/lib/format";
 import { useActiveTime, useDemoMode, usePolling, useReducedMotion } from "@/lib/hooks";
 import type { Investigation, InvestigationView, Proposal, TestResult } from "@/lib/types";
@@ -37,9 +38,6 @@ const PHASE: Record<TestResult["phase"], string> = {
   validate: "Validate repair",
   post_write: "After write",
 };
-
-/** One colour per changed flag, in the order Flagsmith lists them. */
-const CAST_COLORS = ["#f472b6", "#fbbf24", "#a3e635", "#ff8a4c", "#38bdf8", "#e879f9", "#2dd4bf", "#fb7185"];
 
 const SETTLED = new Set<Proposal["state"]>(["proposed", "approved", "applied"]);
 
@@ -241,7 +239,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
 
   const culpritFlags = useMemo(() => new Set(inv.culprit_set.map((c) => c.flag)), [inv.culprit_set]);
   const suspects: Suspect[] = useMemo(
-    () => inv.suspects.map((f, i) => ({ name: f.flag.replace(/^agent_/, ""), color: CAST_COLORS[i % CAST_COLORS.length] })),
+    () => inv.suspects.map((f, i) => ({ name: f.flag.replace(/^agent_/, ""), color: castColor(i) })),
     [inv.suspects],
   );
   const scene = cast(inv, proposal, shown, selected, replaying || live, approvedFor === proposal?.id);

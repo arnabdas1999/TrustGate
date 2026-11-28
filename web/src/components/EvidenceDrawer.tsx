@@ -144,8 +144,11 @@ export function EvidenceDrawer({
           )}
 
           {calls.length > 0 && (
-            <section>
-              <h3>The exact call the gate sends to Flagsmith&apos;s MCP server</h3>
+            <details className="fold">
+              <summary>
+                <h3>The exact call the gate sends to Flagsmith&apos;s MCP server</h3>
+                <span>{calls.length === 1 ? calls[0].tool : `${calls.length} calls`}</span>
+              </summary>
               <div className="call">
                 <button
                   className="ghost copy"
@@ -160,12 +163,15 @@ export function EvidenceDrawer({
                 </button>
                 <pre>{JSON.stringify(calls, null, 2)}</pre>
               </div>
-            </section>
+            </details>
           )}
 
           {proposal && proposal.readback.length > 0 && (
-            <section>
-              <h3>What Flagsmith serves now</h3>
+            <details className="fold">
+              <summary>
+                <h3>What Flagsmith serves now</h3>
+                <span>{proposal.readback.length} read back</span>
+              </summary>
               <p className="section-note">
                 Read back from Flagsmith after the write{verified ? "; the change is also in the environment document" : ""}.
                 The agent is not re-run after the write.
@@ -183,13 +189,16 @@ export function EvidenceDrawer({
                   </li>
                 ))}
               </ul>
-            </section>
+            </details>
           )}
 
-          <section>
-            <h3>Gate activity</h3>
+          <details className="fold">
+              <summary>
+                <h3>Gate activity</h3>
+                <span>{audit.length} entries, {audit.filter((e) => e.action === "refused").length} refused</span>
+              </summary>
             <ToolCallLog entries={audit} />
-          </section>
+          </details>
 
           <dl className="drawer-stats">
             <div>

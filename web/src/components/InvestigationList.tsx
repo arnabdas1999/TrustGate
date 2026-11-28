@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { MODE_LABEL, formatClock } from "@/lib/format";
+import { castColor } from "@/lib/cast";
 import { useDemoMode, usePolling } from "@/lib/hooks";
 import type { Investigation } from "@/lib/types";
 import { LandingMovie } from "./LandingMovie";
@@ -38,27 +38,30 @@ function title(inv: Investigation) {
   return <>{agent} incident: no flag change isolated</>;
 }
 
-/** One dot per flag the release changed; the culprits are red. */
-function Strip({ inv }: { inv: Investigation }) {
+/** The release's flags as a row of small faces in their line-up colours: the culprit turns red
+ * and steps out of the row, the cleared ones dim. */
+function Faces({ inv }: { inv: Investigation }) {
   const culprits = new Set(inv.culprit_set.map((c) => c.flag));
   const found = culprits.size > 0;
   return (
-    <div className="case-strip">
-      {inv.suspects.map((s) => (
+    <span className="faces" aria-hidden>
+      {inv.suspects.map((s, i) => (
         <span
           key={s.flag}
-          className={`pip pip-${culprits.has(s.flag) ? "culprit" : found ? "cleared" : "open"}`}
+          className={`face${culprits.has(s.flag) ? " face-culprit" : found ? " face-cleared" : ""}`}
+          style={{ "--c": castColor(i) } as React.CSSProperties}
           title={s.flag}
-          aria-hidden
         />
       ))}
-      <em>
-        {inv.suspects.length} {inv.suspects.length === 1 ? "flag" : "flags"} changed
-        {found ? ` → ${culprits.size} to blame` : ""}
-        {inv.segment && found ? ` · ${inv.segment}` : ""}
-      </em>
-    </div>
+    </span>
   );
+}
+
+function verdict(inv: Investigation): string {
+  const n = inv.suspects.length;
+  const flags = `${n} ${n === 1 ? "flag" : "flags"} changed`;
+  if (inv.culprit_set.length === 0) return SEARCHING.includes(inv.status) ? `${flags}, replaying` : flags;
+  return `${flags}, ${inv.culprit_set.length} to blame`;
 }
 
 /** Measured results, copied from bench/results.md and the README table (plain ddmin, n = 6).
@@ -165,15 +168,12 @@ export function InvestigationList() {
                     <span className="case-agent">{AGENT[inv.domain]}</span>
                     <StatusBadge status={inv.status} />
                   </span>
+                  <Faces inv={inv} />
                   <span className="case-title">{title(inv)}</span>
-                  <Strip inv={inv} />
                   <span className="case-foot">
-                    <span>
-                      {inv.runs_used}/{inv.budget_runs} runs
-                    </span>
-                    <span>{MODE_LABEL[inv.mode]}</span>
-                    <span>{formatClock(inv.timestamps.alert)}</span>
+                    <span>{verdict(inv)}</span>
                     <span className="case-go">
+                      Open
                       <Icon name="arrowRight" size={15} />
                     </span>
                   </span>

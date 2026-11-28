@@ -59,28 +59,83 @@ const BEATS: Beat[] = [
 const ASK = 7;
 const DONE = BEATS.length - 1;
 
+const CULPRIT = 3;
+/** The recorded run found it in three search replays (bench/exports/opspilot-eval-1.json). */
+const RECORDED_SEARCH_REPLAYS = 3;
+
+interface Game {
+  cleared: number[];
+  scanning: number | null;
+  found: boolean;
+  approved: boolean;
+}
+const NEW_GAME: Game = { cleared: [], scanning: null, found: false, approved: false };
+
+/** The same scene, played by the visitor: every pick replays one suspect on its own. */
+function gameBeat(g: Game): Beat {
+  const tries = g.cleared.length + (g.found ? 1 : 0);
+  const states = CAST.map((_, i): SuspectState => {
+    if (g.scanning === i) return "scanning";
+    if (i === CULPRIT && g.found) return g.approved ? "fixed" : "contained";
+    if (g.approved) return "kept";
+    return g.cleared.includes(i) ? "cleared" : "changed";
+  });
+  const base = { ms: 0, states, left: tries, unit: tries === 1 ? "replay" : "replays" };
+  if (g.approved) return { ...base, line: "Fixed. The rest stay.", at: 1.5, mood: "happy", tag: "Flagsmith · serving the fix", working: true };
+  if (g.found) return { ...base, line: `Found it in ${tries}.`, at: CULPRIT, mood: "alert", tag: "TrustGate · waiting for you", working: false, focus: CULPRIT };
+  if (g.scanning !== null) return { ...base, line: "Replaying…", at: g.scanning, mood: "search", tag: "TrustGate · replaying", working: true };
+  if (tries === 0) return { ...base, line: "Your turn. Pick one.", at: 2, mood: "idle", tag: "TrustGate · your move", working: false };
+  return { ...base, line: "Not that one.", at: g.cleared[g.cleared.length - 1], mood: "idle", tag: "TrustGate · your move", working: false };
+}
+
 export function LandingMovie({ watchHref, incidents }: { watchHref: string | null; incidents: number | null }) {
   const reduced = useReducedMotion();
   const [beat, setBeat] = useState(0);
   const [paused, setPaused] = useState(false);
   // under reduced motion the film rests on its ending; the dots still step through it
   const [stepped, setStepped] = useState(false);
+  // null while the film plays; a game once the visitor picks a suspect
+  const [game, setGame] = useState<Game | null>(null);
   const at = reduced && !stepped ? DONE : beat;
-  const b = BEATS[at];
+  const b = game ? gameBeat(game) : BEATS[at];
 
   useEffect(() => {
-    if (paused || reduced) return;
+    if (paused || reduced || game) return;
     const timer = setTimeout(() => setBeat((n) => (n >= DONE ? 0 : n + 1)), BEATS[beat].ms);
     return () => clearTimeout(timer);
-  }, [beat, paused, reduced]);
+  }, [beat, paused, reduced, game]);
+
+  // a pick is one replay: the light stays on the suspect for a moment, then the verdict lands
+  const scanning = game?.scanning ?? null;
+  useEffect(() => {
+    if (scanning === null) return;
+    const timer = setTimeout(() => {
+      setGame((g) => {
+        if (!g || g.scanning === null) return g;
+        return g.scanning === CULPRIT ? { ...g, scanning: null, found: true } : { ...g, scanning: null, cleared: [...g.cleared, g.scanning] };
+      });
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [scanning]);
 
   const go = (n: number) => {
     setStepped(true);
+    setGame(null);
     setBeat(n);
   };
 
+  const pick = (i: number) => {
+    setGame((g) => {
+      const now = g ?? NEW_GAME;
+      if (now.scanning !== null || now.found || now.cleared.includes(i)) return now;
+      return { ...now, scanning: i };
+    });
+  };
+
+  const asking = game ? game.found && !game.approved : at === ASK;
+
   return (
-    <section className={`movie${b.alarm ? " movie-alarm" : ""}`} aria-label="How TrustGate works">
+    <section className={`movie${b.alarm ? " movie-alarm" : ""}${game ? " movie-game" : ""}`} aria-label="How TrustGate works">
       <Lineup
         suspects={CAST}
         states={b.states}
@@ -91,57 +146,88 @@ export function LandingMovie({ watchHref, incidents }: { watchHref: string | nul
         alarm={b.alarm === true}
         focus={b.focus ?? null}
         fixNote="fix: tier 0 only"
+        onPick={pick}
         motion={!reduced}
       />
 
       <div className="movie-count" aria-hidden>
-        <b key={b.left}>{b.left}</b>
+        <b key={`${game ? "g" : "f"}${b.left}`}>{b.left}</b>
         <span>{b.unit ?? (b.left === 1 ? "suspect" : "suspects")}</span>
       </div>
 
       <div className="movie-foot">
         {/* the key restarts the entrance, so each line arrives like a subtitle */}
-        <h1 key={at} className="movie-line">
+        <h1 key={b.line} className="movie-line" aria-live="polite">
           {b.line}
         </h1>
 
         <div className="movie-actions">
-          {at === ASK ? (
-            <button type="button" className="movie-approve" onClick={() => go(DONE)}>
+          {asking ? (
+            <button type="button" className="movie-approve" onClick={() => (game ? setGame({ ...game, approved: true }) : go(DONE))}>
               <Icon name="check" size={18} />
               Approve
-              {!reduced && !paused && <i aria-hidden />}
+              {!game && !reduced && !paused && <i aria-hidden />}
+            </button>
+          ) : game ? (
+            <button type="button" className="btn btn-primary" onClick={() => setGame(NEW_GAME)}>
+              <Icon name="undo" size={14} />
+              Again
+            </button>
+          ) : (
+            <button type="button" className="btn btn-primary movie-play" onClick={() => setGame(NEW_GAME)}>
+              Find it yourself
+            </button>
+          )}
+          {game ? (
+            <button type="button" className="btn" onClick={() => go(0)}>
+              <Icon name="play" size={12} />
+              Watch it solve
             </button>
           ) : (
             watchHref && (
-              <Link href={watchHref} className="btn btn-primary">
-                <Icon name="play" size={13} />
+              <Link href={watchHref} className="btn">
                 Open a real one
               </Link>
             )
           )}
-          <a href="#incidents" className="btn">
-            Incidents{incidents !== null ? ` · ${incidents}` : ""}
-          </a>
         </div>
 
         <div className="movie-track">
-          {!reduced && (
-            <button type="button" className="movie-pause" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play" : "Pause"}>
-              <Icon name={paused ? "play" : "pause"} size={11} />
-            </button>
+          {game ? (
+            <span className="movie-hint">
+              {game.approved
+                ? `TrustGate needed ${RECORDED_SEARCH_REPLAYS} search replays here: it tests groups, not one flag at a time`
+                : game.found
+                  ? "One flag, one segment. Nothing changes until you approve"
+                  : "Click a character to replay the agent with only that flag changed"}
+            </span>
+          ) : (
+            <>
+              {!reduced && (
+                <button type="button" className="movie-pause" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play" : "Pause"}>
+                  <Icon name={paused ? "play" : "pause"} size={11} />
+                </button>
+              )}
+              {BEATS.map((x, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={i === at ? "on" : i < at ? "past" : undefined}
+                  onClick={() => go(i)}
+                  aria-label={`Scene ${i + 1}: ${x.line}`}
+                  aria-current={i === at ? "step" : undefined}
+                />
+              ))}
+            </>
           )}
-          {BEATS.map((x, i) => (
-            <button
-              key={i}
-              type="button"
-              className={i === at ? "on" : i < at ? "past" : undefined}
-              onClick={() => go(i)}
-              aria-label={`Scene ${i + 1}: ${x.line}`}
-              aria-current={i === at ? "step" : undefined}
-            />
-          ))}
-          <span className="movie-source">Recorded run opspilot-eval-1, dramatised</span>
+          <span className="movie-source">
+            {incidents !== null && (
+              <a href="#incidents">
+                {incidents} incidents ↓
+              </a>
+            )}
+            <span className="movie-credit">Recorded run opspilot-eval-1, dramatised</span>
+          </span>
         </div>
       </div>
     </section>

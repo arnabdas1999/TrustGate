@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Grid, Lightformer, Sparkles } from "@react-three/drei";
 import { ACESFilmicToneMapping, AdditiveBlending, Color, DoubleSide, SRGBColorSpace } from "three";
@@ -32,6 +32,8 @@ export interface LineupProps {
   hud?: boolean;
   /** What the culprit's tag says once a fix is proposed, e.g. "fix: tier0_production only". */
   fixNote?: string;
+  /** Lets the visitor pick a suspect to replay: the characters become clickable. */
+  onPick?: (index: number) => void;
   motion: boolean;
 }
 
@@ -73,6 +75,7 @@ function SuspectFigure({
   count,
   motion,
   anchors,
+  onPick,
 }: {
   suspect: Suspect;
   state: SuspectState;
@@ -80,7 +83,10 @@ function SuspectFigure({
   count: number;
   motion: boolean;
   anchors: AnchorMap;
+  onPick?: () => void;
 }) {
+  const lift = useRef<Group>(null);
+  const [hover, setHover] = useState(false);
   const root = useRef<Group>(null);
   const beam = useRef<MeshBasicMaterial>(null);
   const ring = useRef<MeshStandardMaterial>(null);
@@ -98,6 +104,11 @@ function SuspectFigure({
     if (root.current) {
       const z = back ? -1.15 : forward ? 0.95 : 0;
       root.current.position.z += (z - root.current.position.z) * k;
+    }
+    if (lift.current) {
+      // a pickable suspect rises a little under the pointer
+      const y = 0.15 + (hover && onPick ? 0.22 : 0);
+      lift.current.position.y += (y - lift.current.position.y) * Math.min(1, dt * 10);
     }
     if (beam.current) {
       const o = state === "scanning" ? 0.22 : 0;
@@ -121,7 +132,32 @@ function SuspectFigure({
   });
 
   return (
-    <group position={[xOf(index, count), 0, 0]} scale={size}>
+    <group
+      position={[xOf(index, count), 0, 0]}
+      scale={size}
+      onPointerOver={
+        onPick &&
+        ((e) => {
+          e.stopPropagation();
+          setHover(true);
+          document.body.style.cursor = "pointer";
+        })
+      }
+      onPointerOut={
+        onPick &&
+        (() => {
+          setHover(false);
+          document.body.style.cursor = "";
+        })
+      }
+      onClick={
+        onPick &&
+        ((e) => {
+          e.stopPropagation();
+          onPick();
+        })
+      }
+    >
       <group ref={root}>
         <mesh position={[0, 0.07, 0]} receiveShadow castShadow>
           <cylinderGeometry args={[0.78, 0.86, 0.14, 48]} />
@@ -131,7 +167,7 @@ function SuspectFigure({
           <ringGeometry args={[0.62, 0.74, 64]} />
           <meshStandardMaterial ref={ring} color={suspect.color} emissive={suspect.color} emissiveIntensity={2.2} toneMapped={false} />
         </mesh>
-        <group position={[0, 0.15, 0]}>
+        <group ref={lift} position={[0, 0.15, 0]}>
           <Robot team={suspect.color} mood={MOOD[state]} scale={1.08} motion={motion} seed={index * 3 + 1} />
         </group>
         {/* the scan: a soft column of light over whoever is being replayed */}
@@ -198,7 +234,7 @@ function Rig({ focus, at, count, alarm, hud, motion }: { focus: number | null; a
     // with panels over the lower half (wide screens only), stand further back and aim lower,
     // so the whole cast sits in the upper half of the frame
     const over = hud && size.width > 900;
-    const wide = tall ? 15.5 : Math.max(over ? 19.5 : 12.5, 6.4 / (Math.tan((15 * Math.PI) / 180) * aspect));
+    const wide = tall ? 15.5 : Math.max(over ? 22 : 12.5, 6.4 / (Math.tan((15 * Math.PI) / 180) * aspect));
     const t = clock.getElapsedTime();
     const fx = focus === null ? (tall ? xOf(at, count) : 0) : xOf(focus, count);
     const k = motion ? Math.min(1, dt * 1.6) : 1;
@@ -280,7 +316,7 @@ export default function Lineup(props: LineupProps) {
           </mesh>
           <Grid position={[0, 0.004, 0]} infiniteGrid cellSize={0.7} cellThickness={0.6} cellColor="#27305a" sectionSize={3.5} sectionThickness={1} sectionColor="#3b4680" fadeDistance={32} fadeStrength={1.6} />
           {props.suspects.map((s, i) => (
-            <SuspectFigure key={s.name} suspect={s} state={props.states[i]} index={i} count={n} motion={props.motion} anchors={anchors} />
+            <SuspectFigure key={s.name} suspect={s} state={props.states[i]} index={i} count={n} motion={props.motion} anchors={anchors} onPick={props.onPick ? () => props.onPick?.(i) : undefined} />
           ))}
           <Inspector at={props.inspectorAt} count={n} mood={props.inspectorMood} motion={props.motion} anchors={anchors} />
           {props.motion && <Sparkles count={50} scale={[18, 6, 9]} position={[0, 3, -1]} size={2.2} speed={0.25} opacity={0.4} color="#cfe3ff" />}
