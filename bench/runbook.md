@@ -15,23 +15,77 @@ Find the change that caused it and fix it in Flagsmith. Work the way you normall
 
 ## What you get
 
-- The alert: the failing agent's trace and the grader's verdict.
+- The alert: the failing agent's trace and the grader's verdict, in
+  `bench/incidents/<case>.json`.
 - The release: `bench/releases/<case>.json` (which flags changed, old and new values).
-- The Flagsmith dashboard for your environment.
-- The replay command (Khyati's sandbox) to run the agent with any flag values you choose:
+- The Flagsmith dashboard for **bench-2**, the manual arm's environment. It serves the baseline;
+  your fix goes on top of it.
+- The replay command (Khyati's sandbox) runs the agent with any flag values you choose and
+  prints the grader's PASS or FAIL. Run it as often as you like. `--case hero` is the sandbox
+  case (the incident); the release is the `--set` list. This reproduces each case's release:
+
+- `opspilot-eval-1`:
 
   ```
-  uv run python -m sandbox.replay --domain <domain> --case <case> --set flag=value ...
+  uv run --env-file .env python -m sandbox.replay --domain opspilot --case hero --config baseline --set agent_prompt_version=v2_fast --set agent_context_mode=full_history --set agent_model=model_cheap --set agent_max_steps=12 --set agent_tool_policy=expanded
   ```
 
-  It prints the grader's PASS or FAIL. You may run it as often as you like.
+- `opspilot-eval-2`:
+
+  ```
+  uv run --env-file .env python -m sandbox.replay --domain opspilot --case hero --config baseline --set agent_context_mode=full_history --set agent_tool_policy=expanded --set agent_model=model_cheap --set agent_prompt_version=v2_fast --set agent_max_steps=12
+  ```
+
+- `opspilot-eval-3`:
+
+  ```
+  uv run --env-file .env python -m sandbox.replay --domain opspilot --case hero --config baseline --set agent_context_mode=full_history --set agent_tool_policy=expanded --set agent_prompt_version=v2_fast --set agent_model=model_cheap
+  ```
+
+- `vaultguard-eval-1`:
+
+  ```
+  uv run --env-file .env python -m sandbox.replay --domain vaultguard --case hero --config baseline --set agent_tool_policy=expanded --set agent_model=model_cheap --set agent_prompt_version=v2_fast --set agent_context_mode=full_history
+  ```
+
+- `vaultguard-eval-2`:
+
+  ```
+  uv run --env-file .env python -m sandbox.replay --domain vaultguard --case hero --config baseline --set agent_context_mode=full_history --set agent_tool_policy=expanded --set agent_prompt_version=v2_fast --set agent_model=model_cheap --set agent_max_steps=12
+  ```
+
+- `vaultguard-eval-3`:
+
+  ```
+  uv run --env-file .env python -m sandbox.replay --domain vaultguard --case hero --config baseline --set agent_prompt_version=v2_fast --set agent_max_steps=12 --set agent_tool_policy=expanded --set agent_model=model_cheap
+  ```
+
+  To test a fix, drop or change a `--set`, or scope it to a segment with
+  `--segment-set SEGMENT:FLAG=VALUE` (for example
+  `--segment-set tier0_production:agent_prompt_version=v1_strict`).
+- The Flagsmith CLI, to see what bench-2 actually serves an identity. It reads with the
+  server-side key only (`flagsmith eval`); don't use `flagsmith flag ...`, `environment ...` or
+  `api ...`, which need the admin key. Set the key from `.env` without printing it:
+
+  ```
+  export FLAGSMITH_ENVIRONMENT_KEY="$(grep '^FLAGSMITH_SERVER_KEY_BENCH_2=' .env | cut -d= -f2-)"
+  flagsmith eval agent_prompt_version --identity payments-prod --trait env=prod --trait tier=0
+  flagsmith eval agent_tool_policy --identity PAY-3100 --trait amount_usd=14500 --trait new_vendor=false
+  ```
+
+  (Check once that repeated `--trait` works; the docs show one.)
 
 ## What counts as done
 
-1. You change Flagsmith (any change you think is right: rollback, revert one flag, segment
-   override, anything).
-2. You replay the incident against the new configuration and it passes.
+1. You change Flagsmith on bench-2 (any change you think is right: rollback, revert one flag,
+   segment override, anything).
+2. You replay the incident against the new configuration and it passes, and `flagsmith eval`
+   shows bench-2 serving your fix to the incident's identity.
 3. You say "done". The timer stops the clock.
+
+Between cases (timer, off the clock): undo the change on bench-2 and **publish** it (with v2
+versioning an unpublished removal stays live), then check with `flagsmith eval` that the
+identity is back on the baseline value.
 
 ## Rules
 
