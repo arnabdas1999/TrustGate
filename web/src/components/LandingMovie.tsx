@@ -90,6 +90,7 @@ export function LandingMovie({ watchHref, incidents }: { watchHref: string | nul
         inspectorWorking={b.working}
         alarm={b.alarm === true}
         focus={b.focus ?? null}
+        fixNote="fix: tier 0 only"
         motion={!reduced}
       />
 

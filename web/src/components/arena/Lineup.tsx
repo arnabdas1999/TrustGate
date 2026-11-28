@@ -28,10 +28,15 @@ export interface LineupProps {
   alarm: boolean;
   /** Index the camera closes in on, or null for the whole row. */
   focus: number | null;
+  /** The page floats panels over the lower half: frame the row in the upper half instead. */
+  hud?: boolean;
+  /** What the culprit's tag says once a fix is proposed, e.g. "fix: tier0_production only". */
+  fixNote?: string;
   motion: boolean;
 }
 
 const GAP = 2.05;
+const ROW = 8.4; // the widest a row gets: more suspects stand closer together and smaller
 const GOOD = "#4ade80";
 const BAD = "#f87171";
 const SCAN = "#5ee6ff";
@@ -56,7 +61,8 @@ const MOOD: Record<SuspectState, Mood> = {
   fixed: "idle",
 };
 
-const xOf = (i: number, n: number) => (i - (n - 1) / 2) * GAP;
+const gapOf = (n: number) => Math.min(GAP, ROW / Math.max(1, n - 1));
+const xOf = (i: number, n: number) => (i - (n - 1) / 2) * gapOf(n);
 
 /** One changed flag as a character on its pad. Cleared ones step back out of the line, the
  * culprit steps forward, and a glass cell comes down over it alone. */
@@ -82,6 +88,7 @@ function SuspectFigure({
   const glass = useRef<MeshPhysicalMaterial>(null);
   const target = useMemo(() => new Color(), []);
 
+  const size = gapOf(count) / GAP;
   const back = state === "cleared" || state === "kept";
   const forward = state === "culprit" || state === "contained" || state === "fixed";
   const caged = state === "contained" || state === "fixed";
@@ -114,7 +121,7 @@ function SuspectFigure({
   });
 
   return (
-    <group position={[xOf(index, count), 0, 0]}>
+    <group position={[xOf(index, count), 0, 0]} scale={size}>
       <group ref={root}>
         <mesh position={[0, 0.07, 0]} receiveShadow castShadow>
           <cylinderGeometry args={[0.78, 0.86, 0.14, 48]} />
@@ -180,7 +187,7 @@ function Inspector({ at, count, mood, motion, anchors }: { at: number; count: nu
   );
 }
 
-function Rig({ focus, at, count, alarm, motion }: { focus: number | null; at: number; count: number; alarm: boolean; motion: boolean }) {
+function Rig({ focus, at, count, alarm, hud, motion }: { focus: number | null; at: number; count: number; alarm: boolean; hud: boolean; motion: boolean }) {
   const lamp = useRef<PointLight>(null);
   const look = useRef({ x: 0, y: 0.8 });
   useFrame(({ camera, size, clock }, dt) => {
@@ -188,20 +195,23 @@ function Rig({ focus, at, count, alarm, motion }: { focus: number | null; at: nu
     // wide screens hold the whole row; a tall phone screen cannot, so there the camera stays
     // close and travels along the row with the investigator
     const tall = aspect < 1.05;
-    const wide = tall ? 15.5 : Math.max(12.5, 6.4 / (Math.tan((15 * Math.PI) / 180) * aspect));
+    // with panels over the lower half (wide screens only), stand further back and aim lower,
+    // so the whole cast sits in the upper half of the frame
+    const over = hud && size.width > 900;
+    const wide = tall ? 15.5 : Math.max(over ? 19.5 : 12.5, 6.4 / (Math.tan((15 * Math.PI) / 180) * aspect));
     const t = clock.getElapsedTime();
     const fx = focus === null ? (tall ? xOf(at, count) : 0) : xOf(focus, count);
     const k = motion ? Math.min(1, dt * 1.6) : 1;
     const drift = motion ? Math.sin(t * 0.22) * 0.5 : 0;
     const px = focus === null ? (tall ? fx : drift) : fx * 0.72;
     const pz = focus === null ? wide : wide * 0.66;
-    const py = focus === null ? 3.0 : 2.5;
+    const py = over ? 3.9 : focus === null ? 3.0 : 2.5;
     camera.position.x += (px - camera.position.x) * k;
     camera.position.y += (py - camera.position.y) * k;
     camera.position.z += (pz - camera.position.z) * k;
     look.current.x += ((focus === null ? (tall ? fx : 0) : fx * 0.8) - look.current.x) * k;
     // aim low, so the row stands in the upper two thirds and the subtitle has the floor
-    look.current.y += ((focus === null ? 0.8 : 1.05) - look.current.y) * k;
+    look.current.y += ((over ? -1.2 : focus === null ? 0.8 : 1.05) - look.current.y) * k;
     camera.lookAt(look.current.x, look.current.y, -0.4);
     if (lamp.current) {
       const want = alarm ? 60 + (motion ? Math.sin(t * 12) * 30 : 0) : 0;
@@ -216,17 +226,23 @@ export default function Lineup(props: LineupProps) {
   const anchors = useMemo<AnchorMap>(() => new Map(), []);
   const n = props.suspects.length;
 
-  const labels: LabelSpec[] = props.suspects.map((s, i) => {
+  const crowded = n > 7;
+  const labels: LabelSpec[] = props.suspects.flatMap((s, i) => {
+    if (crowded && (props.states[i] === "changed" || props.states[i] === "cleared" || props.states[i] === "kept")) return [];
     const state = props.states[i];
     const tone = state === "culprit" || state === "contained" ? "bad" : state === "cleared" || state === "kept" || state === "fixed" ? "good" : state === "scanning" ? "scan" : "plain";
-    const note =
-      state === "culprit" ? "broke it" : state === "contained" ? "fix: tier 0 only" : state === "fixed" ? "fixed" : state === "kept" ? "kept" : state === "cleared" ? "cleared" : state === "scanning" ? "replaying" : "";
-    return {
-      id: `suspect-${i}`,
-      text: note ? `${s.name} · ${note}` : s.name,
-      dot: tone === "bad" ? BAD : tone === "good" ? GOOD : tone === "scan" ? SCAN : s.color,
-      className: `tag-cast tag-${tone}`,
-    };
+    const quiet = props.hud === true && (state === "cleared" || state === "kept");
+    const note = quiet
+      ? ""
+      : state === "culprit" ? "broke it" : state === "contained" ? (props.fixNote ?? "fix proposed") : state === "fixed" ? "fixed" : state === "kept" ? "kept" : state === "cleared" ? "cleared" : state === "scanning" ? "replaying" : "";
+    return [
+      {
+        id: `suspect-${i}`,
+        text: note ? `${s.name} · ${note}` : s.name,
+        dot: tone === "bad" ? BAD : tone === "good" ? GOOD : tone === "scan" ? SCAN : s.color,
+        className: `tag-cast tag-${tone}`,
+      },
+    ];
   });
   labels.push({
     id: "inspector",
@@ -236,14 +252,14 @@ export default function Lineup(props: LineupProps) {
   });
 
   return (
-    <div className="arena lineup">
+    <div className={`arena lineup${props.hud ? " lineup-hud" : ""}`}>
       <Canvas
         shadows
         dpr={[1, 2]}
         camera={{ position: [0, 3, 13], fov: 30 }}
         gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, outputColorSpace: SRGBColorSpace }}
       >
-        <Rig focus={props.focus} at={props.inspectorAt} count={n} alarm={props.alarm} motion={props.motion} />
+        <Rig focus={props.focus} at={props.inspectorAt} count={n} alarm={props.alarm} hud={props.hud === true} motion={props.motion} />
         <color attach="background" args={["#0a1024"]} />
         <fog attach="fog" args={["#0a1024", 15, 40]} />
         <ambientLight intensity={0.6} />

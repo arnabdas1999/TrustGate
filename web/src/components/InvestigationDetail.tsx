@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { KIND_LABEL, formatUsd, formatValue, percent } from "@/lib/format";
 import { useActiveTime, useDemoMode, usePolling, useReducedMotion } from "@/lib/hooks";
 import type { Investigation, InvestigationView, Proposal, TestResult } from "@/lib/types";
-import type { GateState, PodStep } from "./arena/Arena";
+import type { Suspect, SuspectState } from "./arena/Lineup";
 import type { Mood } from "./arena/Robot";
 import { ApprovePanel } from "./ApprovePanel";
 import { EvidenceDrawer } from "./EvidenceDrawer";
@@ -19,7 +19,7 @@ import { StatusBanner } from "./StatusBanner";
 import { Timeline } from "./Timeline";
 
 // WebGL only exists in the browser: the scene is client-only and loads after the page.
-const Arena = dynamic(() => import("./arena/Arena"), {
+const Lineup = dynamic(() => import("./arena/Lineup"), {
   ssr: false,
   loading: () => <div className="arena arena-loading" aria-hidden />,
 });
@@ -38,43 +38,64 @@ const PHASE: Record<TestResult["phase"], string> = {
   post_write: "After write",
 };
 
-function moodFor(inv: Investigation): Mood {
-  switch (inv.status) {
-    case "capturing":
-    case "reproducing":
-    case "searching":
-    case "validating":
-      return "search";
-    case "proposed":
-    case "approved":
-    case "applied":
-      return "alert";
-    case "verified":
-      return "happy";
-    case "failed":
-    case "stale":
-    case "inconclusive":
-    case "not_reproducible":
-      return "sad";
-    default:
-      return "idle";
-  }
-}
+/** One colour per changed flag, in the order Flagsmith lists them. */
+const CAST_COLORS = ["#f472b6", "#fbbf24", "#a3e635", "#ff8a4c", "#38bdf8", "#e879f9", "#2dd4bf", "#fb7185"];
 
-function gateFor(proposal: Proposal | null, approvedLocally: boolean): GateState {
-  if (!proposal) return "none";
-  switch (proposal.state) {
+const SETTLED = new Set<Proposal["state"]>(["proposed", "approved", "applied"]);
+
+/**
+ * What the line-up shows, from the investigation itself: who is under the scan light (the
+ * replay on show, or the one picked in the lattice), who the replays have ruled out, and what
+ * has become of the culprit.
+ */
+function cast(
+  inv: Investigation,
+  proposal: Proposal | null,
+  shown: number,
+  selected: number | null,
+  watching: boolean,
+  approvedLocally: boolean,
+): { states: SuspectState[]; at: number; mood: Mood; tag: string; working: boolean; alarm: boolean } {
+  const steps = inv.steps;
+  const done = shown >= steps.length;
+  const left = suspectsLeft(inv.suspects, steps.slice(0, shown));
+  const culprits = new Set(done ? inv.culprit_set.map((c) => c.flag) : []);
+  const found = culprits.size > 0;
+  const verified = proposal?.state === "verified";
+  const step = selected !== null ? steps[selected] : watching && shown > 0 ? steps[shown - 1] : null;
+  const applied = new Set(step?.phase === "validate" || step?.phase === "post_write" ? [] : step?.changes.map((c) => c.flag));
+
+  const states = inv.suspects.map((s): SuspectState => {
+    if (selected !== null && applied.has(s.flag)) return "scanning";
+    if (culprits.has(s.flag)) return verified ? "fixed" : proposal && SETTLED.has(proposal.state) ? "contained" : "culprit";
+    if (applied.has(s.flag) && left.has(s.flag)) return "scanning";
+    if (found) return verified ? "kept" : "cleared";
+    return left.has(s.flag) ? "changed" : "cleared";
+  });
+
+  const lit = states.flatMap((st, i) => (st === "scanning" ? [i] : []));
+  const marked = states.flatMap((st, i) => (st === "culprit" || st === "contained" || st === "fixed" ? [i] : []));
+  const spot = lit.length > 0 ? lit : marked;
+  const at = spot.length > 0 ? spot.reduce((sum, i) => sum + i, 0) / spot.length : (inv.suspects.length - 1) / 2;
+
+  const alarm = watching && step?.phase === "reproduce" && step.outcome === "FAIL";
+  if (!done || RUNNING.has(inv.status))
+    return { states, at, mood: "search", tag: done ? "TrustGate · replaying" : "TrustGate · replaying a recorded run", working: true, alarm };
+  if (inv.status === "validating") return { states, at, mood: "search", tag: "TrustGate · testing the fix", working: true, alarm };
+  switch (proposal?.state) {
     case "proposed":
-      return approvedLocally ? "opening" : "locked";
+      return approvedLocally
+        ? { states, at, mood: "idle", tag: "Gate · writing the change", working: true, alarm }
+        : { states, at, mood: "alert", tag: "TrustGate · waiting for you", working: false, alarm };
     case "approved":
     case "applied":
-      return "opening";
+      return { states, at, mood: "idle", tag: "Gate · writing the change", working: true, alarm };
     case "verified":
-      return "open";
+      return { states, at, mood: "happy", tag: "Flagsmith · serving the fix", working: true, alarm };
     case "failed":
-      return "breached";
+      return { states, at, mood: "sad", tag: "Read-back did not confirm", working: false, alarm };
     default:
-      return "sealed";
+      return { states, at, mood: found ? "idle" : "sad", tag: found ? "TrustGate · nothing written" : "TrustGate · no culprit isolated", working: false, alarm };
   }
 }
 
@@ -213,19 +234,11 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   );
 
   const culpritFlags = useMemo(() => new Set(inv.culprit_set.map((c) => c.flag)), [inv.culprit_set]);
-  const pods: PodStep[] = useMemo(
-    () =>
-      inv.steps.map((s) => ({
-        label: PHASE[s.phase],
-        runs: s.runs,
-        failures: s.failures,
-        outcome: s.outcome,
-        flags: s.changes.map((c) => c.flag),
-        hasCulprit: s.changes.some((c) => culpritFlags.has(c.flag)),
-      })),
-    [inv.steps, culpritFlags],
+  const suspects: Suspect[] = useMemo(
+    () => inv.suspects.map((f, i) => ({ name: f.flag.replace(/^agent_/, ""), color: CAST_COLORS[i % CAST_COLORS.length] })),
+    [inv.suspects],
   );
-  const gate = gateFor(proposal, approvedFor === proposal?.id);
+  const scene = cast(inv, proposal, shown, selected, replaying || live, approvedFor === proposal?.id);
   const op = proposal?.candidate.ops[0];
   const step = selected !== null ? inv.steps[selected] : null;
   const facts = checks(inv, proposal, shown);
@@ -235,16 +248,17 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
 
   return (
     <div className={`stage-page${replaying ? " is-replaying" : ""}`}>
-      <Arena
-        team={TEAM[inv.domain]}
-        agentName={AGENT[inv.domain]}
-        environment={op?.environment ?? `${AGENT[inv.domain]} Prod`}
-        steps={replaying ? pods.slice(0, shown) : pods}
-        culprit={replaying ? null : (inv.culprit_set[0]?.flag ?? null)}
-        mood={replaying ? "search" : gate === "open" ? "happy" : moodFor(inv)}
-        gate={gate}
-        selected={selected}
-        onSelect={setSelected}
+      <Lineup
+        suspects={suspects}
+        states={scene.states}
+        inspectorAt={scene.at}
+        inspectorMood={scene.mood}
+        inspectorTag={scene.tag}
+        inspectorWorking={scene.working}
+        alarm={scene.alarm}
+        focus={null}
+        fixNote={op ? (op.segment ? `fix: ${op.segment} only` : "fix: for everyone") : undefined}
+        hud
         motion={!reduced}
       />
 

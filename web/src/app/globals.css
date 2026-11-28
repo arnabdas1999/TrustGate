@@ -3475,3 +3475,11 @@ button.movie-approve i {
     font-size: 10px;
   }
 }
+
+/* on a phone the investigation's scene is a short strip: only the tags with news stay */
+@media (max-width: 640px) {
+  .lineup-hud .tag-good,
+  .lineup-hud .tag-plain {
+    display: none;
+  }
+}

@@ -46,7 +46,7 @@ function narrowing(suspects: FlagChange[], steps: TestResult[]): number[] {
  * The search as a dot lattice: one column per changed flag, one row per sandbox replay. A lit
  * dot means that replay applied the change. Columns go dark as failing replays rule flags out,
  * so the eye lands on the one that is left. The scrubber steps back through the recorded
- * replays; the 3D pods follow it.
+ * replays; the line-up in the scene follows it.
  */
 export function SearchLattice({
   investigation: inv,
