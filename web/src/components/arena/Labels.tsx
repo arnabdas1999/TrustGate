@@ -77,14 +77,21 @@ export function LabelLayer({
           const w = el.offsetWidth;
           const h = el.offsetHeight;
           const x = Math.min(Math.max(a.x, w / 2 + 8), Math.max(w / 2 + 8, width - w / 2 - 8));
-          let y = Math.max(a.y, top + h + 6);
-          // a label that would sit on the title drops just below it
-          if (zone && x + w / 2 > zone.left && x - w / 2 < zone.right && y - h < zone.bottom + 8) y = zone.bottom + h + 10;
-          for (let tries = 0; tries < 6; tries++) {
+          // the highest a label may sit: under the bar, and under the title when it is below one
+          const under = zone && x + w / 2 > zone.left && x - w / 2 < zone.right ? zone.bottom + h + 10 : 0;
+          const floor = Math.max(top + h + 6, under);
+          let y = Math.max(a.y, floor);
+          let down = false;
+          for (let tries = 0; tries < 10; tries++) {
             const hit = placed.find((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 6 && Math.abs(p.y - y) < Math.max(p.h, h) + 4);
             if (!hit) break;
-            // move clear of it: up if there is room under the bar, otherwise down
-            y = hit.y - hit.h - 6 >= top + h + 6 ? hit.y - hit.h - 6 : hit.y + h + 6;
+            // move clear of it: up if there is room under the bar and the title, otherwise down.
+            // Once a label has had to go down it keeps going down, so it cannot bounce between two.
+            if (!down && hit.y - hit.h - 6 >= floor) y = hit.y - hit.h - 6;
+            else {
+              down = true;
+              y = hit.y + h + 6;
+            }
           }
           placed.push({ x, y, w, h });
           el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
