@@ -311,7 +311,7 @@ function Stage({ team, gate, motion, anchors }: { team: string; gate: GateState;
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[40, 64]} />
-        <meshStandardMaterial color="#111114" roughness={0.9} />
+        <meshStandardMaterial color="#10162e" roughness={0.9} />
       </mesh>
       {/* zone rings */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-3.4, 0.01, -2.4]}>
@@ -372,10 +372,10 @@ function Scene(props: ArenaProps & { anchors: AnchorMap; hovered: number | null;
   return (
     <>
       <CameraRig />
-      <color attach="background" args={["#0a0a0b"]} />
-      <fog attach="fog" args={["#0a0a0b", 16, 44]} />
+      <color attach="background" args={["#0a1024"]} />
+      <fog attach="fog" args={["#0a1024", 16, 44]} />
       <ambientLight intensity={0.55} />
-      <hemisphereLight args={["#d6e8ff", "#070708", 0.7]} />
+      <hemisphereLight args={["#d6e8ff", "#070b18", 0.7]} />
       <directionalLight
         position={[5, 9, 6]}
         intensity={2.2}
@@ -406,10 +406,10 @@ function Scene(props: ArenaProps & { anchors: AnchorMap; hovered: number | null;
             infiniteGrid
             cellSize={0.6}
             cellThickness={0.6}
-            cellColor="#34373f"
+            cellColor="#27305a"
             sectionSize={3}
             sectionThickness={1}
-            sectionColor="#565a66"
+            sectionColor="#3b4680"
             fadeDistance={30}
             fadeStrength={1.6}
           />
