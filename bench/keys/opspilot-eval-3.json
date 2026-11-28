@@ -1,0 +1,1 @@
+{"bad_changes":[{"flag":"agent_prompt_version","new":"v2_fast"}],"bad_id":"prompt_v2_fast","domain":"opspilot","safe_ids":["context_full","tools_expanded","model_cheap"],"salt":"a6c045b25fce6ec0e642b1c9c7cacb07","seed":3,"set":"eval"}

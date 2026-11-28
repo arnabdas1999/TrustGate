@@ -237,7 +237,9 @@ def summarize_arm(runs: Sequence[RunRecord], keys: dict[str, Key]) -> dict[str, 
         "human_active_ms_median": _median(
             [a for r in solved if (a := active_ms(r)) is not None]
         ),
-        "human_active_missing": sum(1 for r in solved if active_ms(r) is None),
+        # only approvals the UI timer missed (0 ms); global rollback has no human step at all
+        "human_active_missing": sum(1 for r in solved
+                                    if r.human_active_ms == 0 and active_ms(r) is None),
         "cost_kept_median": _median([r.cost_kept for r in runs if r.cost_kept is not None]),
         "unnecessary_reverts_mean": (
             statistics.fmean(unnecessary_reverts(r, k) for r, k in keyed_solved)
@@ -294,7 +296,8 @@ def per_case(runs: Sequence[RunRecord], keys: dict[str, Key]) -> list[dict[str, 
 
 
 def summarize(runs: Iterable[RunRecord], keys: dict[str, Key],
-              excluded: dict[str, str] | None = None) -> dict[str, Any]:
+              excluded: dict[str, str] | None = None,
+              not_run: Iterable[str] = ()) -> dict[str, Any]:
     excluded = excluded or {}
     all_runs = list(runs)
     runs = [r for r in all_runs if r.investigation_id not in excluded]
@@ -313,6 +316,7 @@ def summarize(runs: Iterable[RunRecord], keys: dict[str, Key],
         "total_runs": len(runs),
         "keyed_runs": sum(1 for r in runs if r.case in keys),
         "excluded": set_aside,
+        "not_run": sorted(set(not_run)),
     }
 
 
@@ -352,15 +356,23 @@ def fmt_number(value: float | None, digits: int = 1) -> str:
     return f"{value:.{digits}f}"
 
 
+def shown_arms(summary: dict[str, Any]) -> list[Arm]:
+    """Every arm except those declared not run (--not-run): an arm that was never run gets no
+    column, so no empty cell can read as a measured result."""
+    not_run = set(summary.get("not_run", []))
+    return [a for a in ARM_ORDER if a.value not in not_run]
+
+
 def _cells(summary: dict[str, Any]) -> list[tuple[str, list[str]]]:
     keys_present = summary["keys_present"]
     rows: list[tuple[str, list[str]]] = []
 
-    def row(label: str, fn: Any, needs_keys: bool = False) -> None:
+    def row(label: str, fn: Any, needs_keys: bool = False, names_culprit: bool = False) -> None:
         cells = []
-        for arm in ARM_ORDER:
+        for arm in shown_arms(summary):
             s = summary["arms"][arm.value]
-            if s["n"] == 0:
+            # global rollback reverts everything and never names a culprit: blank, not "0 of n"
+            if s["n"] == 0 or (names_culprit and arm == Arm.GLOBAL_ROLLBACK):
                 cells.append(EMPTY)
             elif needs_keys and not keys_present:
                 cells.append(PENDING)
@@ -383,14 +395,16 @@ def _cells(summary: dict[str, Any]) -> list[tuple[str, list[str]]]:
         lambda s: fmt_number(s["unnecessary_reverts_mean"]), needs_keys=True)
     row("Interaction cases found", lambda s: (
         EMPTY if s["interaction_total"] == 0
-        else f"{s['interaction_found']} of {s['interaction_total']}"), needs_keys=True)
+        else f"{s['interaction_found']} of {s['interaction_total']}"), needs_keys=True,
+        names_culprit=True)
     row("Final fixes failing fresh validation", lambda s: (
         EMPTY if s["fresh_with_data"] == 0
         else f"{s['fresh_failed']} of {s['fresh_with_data']}"))
     row("Time to first suspect, correct runs (median)",
         lambda s: fmt_duration(s["first_correct_suspect_ms_median"]), needs_keys=True)
     row("Median time to applied fix (range)", applied)
-    row("Correct attribution", lambda s: f"{s['correct']} of {s['keyed']}", needs_keys=True)
+    row("Correct attribution", lambda s: f"{s['correct']} of {s['keyed']}", needs_keys=True,
+        names_culprit=True)
     row("Diagnostic runs (median)", lambda s: fmt_number(s["diagnostic_runs_median"]))
     row("Inference cost (total)", lambda s: (
         EMPTY if s["inference_usd_total"] is None else f"${s['inference_usd_total']:.2f}"))
@@ -398,6 +412,8 @@ def _cells(summary: dict[str, Any]) -> list[tuple[str, list[str]]]:
 
 
 HELD, FAILED, PENDING_VERDICT = "held", "failed", "pending"
+NOT_TESTED = "not tested"
+NO_MANUAL = "manual arm not run (Deviation 5)"
 E1 = ("1. TrustGate (LLM ranking, as registered) needs less human active time than the "
       "manual arm.")
 E2 = ("2. TrustGate (LLM ranking, as registered) keeps more of the release's cost saving than "
@@ -415,7 +431,10 @@ def expectations(summary: dict[str, Any], scale: dict[int, dict[str, dict[str, A
     out = []
 
     a, b = tg["human_active_ms_median"], manual["human_active_ms_median"]
-    if a is None or b is None:
+    manual_not_run = Arm.MANUAL.value in summary.get("not_run", [])
+    if manual_not_run:
+        out.append((E1, NOT_TESTED, NO_MANUAL))
+    elif a is None or b is None:
         out.append((E1, PENDING_VERDICT, "needs both arms' active times"))
     else:
         out.append((E1, HELD if a < b else FAILED,
@@ -433,7 +452,9 @@ def expectations(summary: dict[str, Any], scale: dict[int, dict[str, dict[str, A
                     f"{tg['validated']} of {tg['n']} TrustGate repairs passed held-out "
                     f"validation; global rollback held-out {passes}/{runs}"))
 
-    if (not summary["keys_present"] or manual["n"] == 0 or tg["interaction_total"] == 0
+    if manual_not_run:
+        out.append((E3, NOT_TESTED, NO_MANUAL))
+    elif (not summary["keys_present"] or tg["interaction_total"] == 0
             or manual["interaction_total"] == 0):
         out.append((E3, PENDING_VERDICT, "needs the answer keys and the manual arm"))
     else:
@@ -510,7 +531,7 @@ def render(
 ) -> str:
     when = (generated_at or datetime.now(UTC)).astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
     arms = summary["arms"]
-    counts = [arms[a.value]["n"] for a in ARM_ORDER]
+    counts = [arms[a.value]["n"] for a in shown_arms(summary)]
     scaling_records = None if isinstance(scaling, dict) else list(scaling)
     scale = scaling if scaling_records is None else summarize_scaling(scaling_records)
 
@@ -520,14 +541,14 @@ def render(
         f"Generated {when} from bench/records — do not edit by hand",
         "",
         "n per arm: " + " · ".join(
-            f"{ARM_LABELS[a]} {arms[a.value]['n']}" for a in ARM_ORDER
+            f"{ARM_LABELS[a]} {arms[a.value]['n']}" for a in shown_arms(summary)
         ),
         "",
         "## Results",
         "",
     ]
     out += _table(
-        ["Metric"] + [ARM_LABELS[a] for a in ARM_ORDER],
+        ["Metric"] + [ARM_LABELS[a] for a in shown_arms(summary)],
         [[label, *cells] for label, cells in _cells(summary)],
     )
 
@@ -561,8 +582,11 @@ def render(
         f"- **Generality.** n = {_n_phrase(counts)} per arm on two demo agents with synthetic "
         "incidents. Only one bad change per domain passed verification, so a domain's cases "
         "share their culprit and differ only in the safe changes around it.",
-        "- **A blind manual baseline.** The manual runners built the change pools and knew each "
-        "domain's culprit, so manual times are a lower bound (README, pre-registration).",
+        ("- **A measured speed-up over a person.** The manual arm was not run (Deviation 5), "
+         "so nothing here compares TrustGate with a human doing the same fix."
+         if Arm.MANUAL.value in summary.get("not_run", []) else
+         "- **A blind manual baseline.** The manual runners built the change pools and knew "
+         "each domain's culprit, so manual times are a lower bound (README, pre-registration)."),
         "- **Behaviour after the write.** VERIFIED means Flagsmith serves the fix and the "
         "environment document holds it; the agent is not replayed after the write.",
         "- **Production.** Every replay ran in the sandbox; only the repair writes went to a real "
@@ -570,11 +594,12 @@ def render(
         "", "## Notes", "",
     ]
 
-    unsolved = ", ".join(f"{ARM_LABELS[a]} {arms[a.value]['unsolved']}" for a in ARM_ORDER)
+    unsolved = ", ".join(f"{ARM_LABELS[a]} {arms[a.value]['unsolved']}"
+                         for a in shown_arms(summary))
     out.append(
         f"- Unsolved runs count toward n but are excluded from time medians (unsolved: {unsolved})."
     )
-    missing = [(a, arms[a.value]["human_active_missing"]) for a in ARM_ORDER]
+    missing = [(a, arms[a.value]["human_active_missing"]) for a in shown_arms(summary)]
     if any(m for _, m in missing):
         out.append(
             "- Human active time was not measured on "
@@ -615,6 +640,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--scaling", type=Path, default=SCALING_FILE)
     parser.add_argument("--keys", type=Path, default=KEYS_DIR)
     parser.add_argument("--excluded", type=Path, default=EXCLUDED_FILE)
+    parser.add_argument("--not-run", action="append", default=[], choices=[a.value for a in Arm],
+                        help="an arm the team decided not to run (repeatable): no column, and "
+                             "its expectations read 'not tested'")
     parser.add_argument("--out", type=Path, default=RESULTS_FILE)
     args = parser.parse_args(argv)
 
@@ -622,7 +650,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         runs = load_runs(args.runs, args.manual)
     except ManualLogError as exc:
         sys.exit(f"error: {exc}")
-    summary = summarize(runs, load_keys(args.keys), load_excluded(args.excluded))
+    summary = summarize(runs, load_keys(args.keys), load_excluded(args.excluded),
+                        not_run=args.not_run)
     markdown = render(summary, read(args.scaling, ScalingRecord))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(markdown, encoding="utf-8", newline="\n")
