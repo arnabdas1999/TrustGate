@@ -100,6 +100,7 @@ diagnose and no way to apply a fix.
 | Admin API environment document | Typed flag values for the release snapshots | `scripts/release.py` |
 | Edge identities (remote evaluation) | After the write, what Flagsmith actually serves a tier-0 and a non-tier-0 identity | `verifier/readback.py` |
 | Feature version history | When each write landed, matched to the gate's audit row by version uuid | `gate/service.py` |
+| Flagsmith CLI (`flagsmith eval`) | An independent read of what an identity is served, after a write and in the manual arm | `bench/runbook.md` |
 
 **Flags drive the agents.** OpsPilot and VaultGuard read their model, prompt version, tool
 policy, step limit and context mode from Flagsmith per request, with trusted traits (`env`,
@@ -150,6 +151,25 @@ polls for up to 60 s. Values from a default handler never count. It also checks 
 override (or the new default) is in the environment document, because on a test environment the
 repaired value can equal what was already served. That is the whole of "VERIFIED": there is no
 fresh agent replay after the write.
+
+**Flagsmith's CLI as an independent check.** After a write, `flagsmith eval <flag> --identity
+<id> --trait key=value` (with the environment's server-side key in `FLAGSMITH_ENVIRONMENT_KEY`)
+shows what Flagsmith serves, through Flagsmith's own tool rather than TrustGate's. The manual
+benchmark arm uses it too (`bench/runbook.md`). Only `eval` is used: the CLI's management
+commands need the organisation key, which stays in the gate.
+
+**Flagsmith features we chose not to use, and why:**
+- **Change Requests** (Flagsmith's four-eyes approval) would be the natural home for TrustGate's
+  approval step, but they need the Scale-Up plan. The gate's signed, single-use approval is our
+  free-plan equivalent; on a paid plan, the gate would open a change request instead of writing.
+- **Scheduled flags, Release Pipelines, Stale Flags:** paid or closed beta.
+- **Experimentation and multivariate A/B tests:** paid and need a warehouse; not needed to
+  repair a release.
+- **Third-party integrations** (Slack, Datadog, Grafana): paid plans.
+- **Identity overrides:** not exposed by the MCP server, and a segment override is the honest
+  repair (it protects every high-risk identity, not just the one that failed).
+- **Environment webhooks:** they would let Flagsmith tell TrustGate a release was published,
+  but they need a public URL to the API; the demo starts from a captured incident instead.
 
 **Audit trail.** On our plan, Flagsmith's audit endpoint returned HTTP 500 or no entries, and
 v2 versions record no author for API-key writes. So the gate keeps its own append-only,
