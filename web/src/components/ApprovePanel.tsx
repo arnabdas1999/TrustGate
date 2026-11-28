@@ -215,9 +215,22 @@ export function ApprovePanel({
         </p>
       )}
 
-      {!waiting && (
+      {!waiting && proposal.state === "verified" && (
+        <p className="approve-result" role="status">
+          <Icon name="checkCircle" size={26} />
+          <span>
+            <b>Fixed.</b>{" "}
+            {proposal.candidate.ops.length === 1 && proposal.candidate.ops[0].tool !== "delete_feature_segment"
+              ? `Flagsmith serves ${formatValue(proposal.candidate.ops[0].value)} ${proposal.candidate.ops[0].segment ? `to ${proposal.candidate.ops[0].segment}` : "to everyone"}.`
+              : "Flagsmith serves this change."}
+            <small>Verified by read-back. The agent was not re-run after the write.</small>
+          </span>
+        </p>
+      )}
+
+      {!waiting && proposal.state !== "verified" && (
         <p className={`approve-done approve-done-${proposal.state}`} role="status">
-          <Icon name={proposal.state === "verified" ? "checkCircle" : proposal.state === "failed" || proposal.state === "stale" ? "x" : "info"} />
+          <Icon name={proposal.state === "failed" || proposal.state === "stale" ? "x" : "info"} />
           {DONE_COPY[proposal.state] ?? proposal.state}
         </p>
       )}

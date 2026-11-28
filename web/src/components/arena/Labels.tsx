@@ -39,28 +39,45 @@ export interface LabelSpec {
   className?: string;
 }
 
-export function LabelLayer({ anchors, labels }: { anchors: AnchorMap; labels: LabelSpec[] }) {
+/** `top` is the height of whatever floats over the top of the scene (a bar): labels stay below it.
+ * Labels are also kept inside the sides, and one that would cover another moves up a row. The
+ * first label in the list is placed first, so it keeps its spot. */
+export function LabelLayer({ anchors, labels, top = 8, right = 0 }: { anchors: AnchorMap; labels: LabelSpec[]; top?: number; right?: number }) {
   const layer = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let frame = 0;
     const tick = () => {
       const root = layer.current;
       if (root) {
+        // on a wide screen a panel may cover the right of the scene: labels stay left of it
+        const width = root.clientWidth - (root.clientWidth > 900 ? right : 0);
+        const placed: { x: number; y: number; w: number; h: number }[] = [];
         for (const el of root.children as HTMLCollectionOf<HTMLElement>) {
           const a = anchors.get(el.dataset.anchor ?? "");
-          if (a && a.visible) {
-            el.style.transform = `translate(${a.x}px, ${a.y}px) translate(-50%, -100%)`;
-            el.style.opacity = "1";
-          } else {
+          if (!a || !a.visible) {
             el.style.opacity = "0";
+            continue;
           }
+          const w = el.offsetWidth;
+          const h = el.offsetHeight;
+          const x = Math.min(Math.max(a.x, w / 2 + 8), Math.max(w / 2 + 8, width - w / 2 - 8));
+          let y = Math.max(a.y, top + h + 6);
+          for (let tries = 0; tries < 6; tries++) {
+            const hit = placed.find((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 6 && Math.abs(p.y - y) < Math.max(p.h, h) + 4);
+            if (!hit) break;
+            // move clear of it: up if there is room under the bar, otherwise down
+            y = hit.y - hit.h - 6 >= top + h + 6 ? hit.y - hit.h - 6 : hit.y + h + 6;
+          }
+          placed.push({ x, y, w, h });
+          el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+          el.style.opacity = "1";
         }
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [anchors]);
+  }, [anchors, top, right]);
 
   return (
     <div className="label-layer" ref={layer} aria-hidden>

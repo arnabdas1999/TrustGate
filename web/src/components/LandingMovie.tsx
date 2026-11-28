@@ -54,7 +54,8 @@ const BEATS: Beat[] = [
   { line: "Found it.", ms: 2400, states: set("cleared", { 3: "culprit" }), at: 3, mood: "alert", tag: "TrustGate · found it", working: true, focus: 3, left: 1 },
   { line: "Fix only that one.", ms: 2600, states: set("cleared", { 3: "contained" }), at: 3, mood: "idle", tag: "TrustGate · proposing", working: true, focus: 3, left: 1 },
   { line: "Your call.", ms: 6500, states: set("cleared", { 3: "contained" }), at: 3, mood: "idle", tag: "TrustGate · waiting for you", working: false, left: 1 },
-  { line: "Fixed. The rest stay.", ms: 4600, states: set("kept", { 3: "fixed" }), at: 1.5, mood: "happy", tag: "Flagsmith · serving the fix", working: true, left: 4, unit: "kept" },
+  { line: "The gate opens.", ms: 1900, states: set("cleared", { 3: "writing" }), at: 3, mood: "idle", tag: "Gate · writing the change", working: true, focus: 3, left: 1 },
+  { line: "Fixed. The rest stay.", ms: 4600, states: set("kept", { 3: "fixed" }), at: 3, mood: "happy", tag: "Flagsmith · serving the fix", working: true, left: 4, unit: "kept" },
 ];
 const ASK = 7;
 const DONE = BEATS.length - 1;
@@ -81,7 +82,7 @@ function gameBeat(g: Game): Beat {
     return g.cleared.includes(i) ? "cleared" : "changed";
   });
   const base = { ms: 0, states, left: tries, unit: tries === 1 ? "replay" : "replays" };
-  if (g.approved) return { ...base, line: "Fixed. The rest stay.", at: 1.5, mood: "happy", tag: "Flagsmith · serving the fix", working: true };
+  if (g.approved) return { ...base, line: "Fixed. The rest stay.", at: 3, mood: "happy", tag: "Flagsmith · serving the fix", working: true };
   if (g.found) return { ...base, line: `Found it in ${tries}.`, at: CULPRIT, mood: "alert", tag: "TrustGate · waiting for you", working: false, focus: CULPRIT };
   if (g.scanning !== null) return { ...base, line: "Replaying…", at: g.scanning, mood: "search", tag: "TrustGate · replaying", working: true };
   if (tries === 0) return { ...base, line: "Your turn. Pick one.", at: 2, mood: "idle", tag: "TrustGate · your move", working: false };
@@ -168,7 +169,7 @@ export function LandingMovie({ watchHref, incidents }: { watchHref: string | nul
 
         <div className="movie-actions">
           {asking ? (
-            <button type="button" className="movie-approve" onClick={() => (game ? setGame({ ...game, approved: true }) : go(DONE))}>
+            <button type="button" className="movie-approve" onClick={() => (game ? setGame({ ...game, approved: true }) : go(ASK + 1))}>
               <Icon name="check" size={18} />
               Approve
               {!game && !reduced && !paused && <i aria-hidden />}

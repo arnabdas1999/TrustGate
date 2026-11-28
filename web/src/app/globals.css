@@ -4301,3 +4301,225 @@ th {
     display: grid;
   }
 }
+
+/* ====================================================================================
+ * The approve moment and the search, as the recording needs them: a green button, a gate that
+ * says it is a gate, a held result, and a grid that can be read in two seconds.
+ * ==================================================================================== */
+
+button.approve-btn,
+button.primary.approve-btn {
+  background: var(--green);
+  border-color: var(--green);
+  color: #052e16;
+}
+
+.approve-btn .icon {
+  color: #052e16;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.primary.approve-btn:hover:not(:disabled) {
+    background: #86efac;
+    border-color: #86efac;
+  }
+}
+
+.approve-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--green-bg);
+  color: var(--green);
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  animation: beat-in 420ms var(--ease-out) both;
+}
+
+.approve-result .icon {
+  margin-top: 1px;
+}
+
+.approve-result b {
+  font-weight: 600;
+}
+
+.approve-result small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+.fixed-line,
+.story-headline .fixed-line code {
+  color: var(--green);
+}
+
+.story-headline .fixed-line code {
+  background: var(--green-bg);
+}
+
+.tag-gate {
+  border-color: rgba(251, 191, 36, 0.75);
+  background: rgba(46, 33, 6, 0.94);
+}
+
+/* the dock keeps its height while rows arrive, so it does not climb up the scene */
+@media (min-width: 901px) {
+  .dock {
+    min-height: 408px;
+  }
+}
+
+.lattice-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.lattice-key .pip {
+  margin-right: 0;
+}
+
+.lattice-key .key-fail,
+.lattice-key .key-pass {
+  margin-left: 14px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.lattice-key .key-fail {
+  color: var(--red);
+}
+
+.lattice-key .key-pass {
+  color: var(--green);
+}
+
+.pip {
+  width: 12px;
+  height: 12px;
+}
+
+.pip-off {
+  width: 4px;
+  height: 4px;
+}
+
+.lattice-count,
+.dock .lattice-count {
+  font-size: 20px;
+}
+
+.lattice-count .now {
+  font-size: 30px;
+}
+
+/* a ruled-out flag stays readable: struck through and grey, not faded */
+.flag-cleared {
+  opacity: 1;
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.lattice-flags .flag,
+.dock .lattice-flags .flag {
+  font-size: 12.5px;
+}
+
+.lattice-few .lattice-flags .flag {
+  white-space: nowrap;
+}
+
+.dock .lattice-row {
+  grid-template-columns: 96px repeat(var(--cols), minmax(0, 1fr)) 52px;
+}
+
+@media (max-width: 900px) {
+  .lattice-few .lattice-flags .flag {
+    white-space: normal;
+  }
+
+  .dock .lattice-row {
+    grid-template-columns: 66px repeat(var(--cols), minmax(0, 1fr)) 38px;
+  }
+
+  .dock .lattice-flags .flag {
+    font-size: 12px;
+  }
+
+  .approve-result {
+    font-size: 19px;
+  }
+}
+
+/* ---------- The dock stands down the right side on a wide screen ---------- */
+
+@media (min-width: 901px) {
+  .dock {
+    left: auto;
+    right: 16px;
+    top: 90px;
+    bottom: 16px;
+    width: 520px;
+    min-height: 0;
+    transform: none;
+    overflow-y: auto;
+    padding: 8px 22px 20px;
+  }
+
+  .dock .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .dock .progress {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px 18px;
+  }
+
+  .dock .story-headline {
+    font-size: 27px;
+  }
+
+  .dock .lattice-row {
+    grid-template-columns: 92px repeat(var(--cols), minmax(0, 1fr)) 50px;
+  }
+
+  /* flag names stand at an angle over their columns: whole words, no wrapping */
+  .dock .lattice-flags {
+    height: 78px;
+    align-items: end;
+  }
+
+  .dock .lattice-flags .flag {
+    justify-self: center;
+    width: 0;
+    white-space: nowrap;
+    text-align: left;
+    transform: translateX(-4px) rotate(-34deg);
+    transform-origin: left bottom;
+    overflow: visible;
+  }
+
+  .dock .lattice-flags .flag wbr {
+    display: none;
+  }
+
+  .step-card {
+    top: auto;
+    bottom: 16px;
+  }
+}

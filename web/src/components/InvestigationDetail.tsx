@@ -41,8 +41,6 @@ const PHASE: Record<TestResult["phase"], string> = {
   post_write: "After write",
 };
 
-const SETTLED = new Set<Proposal["state"]>(["proposed", "approved", "applied"]);
-
 /**
  * What the line-up shows, from the investigation itself: who is under the scan light (the
  * replay on show, or the one picked in the lattice), who the replays have ruled out, and what
@@ -54,7 +52,6 @@ function cast(
   shown: number,
   selected: number | null,
   watching: boolean,
-  approvedLocally: boolean,
 ): { states: SuspectState[]; at: number; mood: Mood; tag: string; working: boolean; alarm: boolean } {
   const steps = inv.steps;
   const done = shown >= steps.length;
@@ -72,7 +69,9 @@ function cast(
     if (culprits.has(s.flag)) {
       // a two-flag cause can be fixed by reverting one of the pair: only that one gets the cell
       if (touched.size > 0 && !touched.has(s.flag)) return verified ? "kept" : "culprit";
-      return verified ? "fixed" : proposal && SETTLED.has(proposal.state) ? "contained" : "culprit";
+      if (verified) return "fixed";
+      if (proposal?.state === "approved" || proposal?.state === "applied") return "writing";
+      return proposal?.state === "proposed" ? "contained" : "culprit";
     }
     if (applied.has(s.flag) && left.has(s.flag)) return "scanning";
     if (found) return verified ? "kept" : "cleared";
@@ -80,7 +79,7 @@ function cast(
   });
 
   const lit = states.flatMap((st, i) => (st === "scanning" ? [i] : []));
-  const marked = states.flatMap((st, i) => (st === "culprit" || st === "contained" || st === "fixed" ? [i] : []));
+  const marked = states.flatMap((st, i) => (st === "culprit" || st === "contained" || st === "writing" || st === "fixed" ? [i] : []));
   const spot = lit.length > 0 ? lit : marked;
   const at = spot.length > 0 ? spot.reduce((sum, i) => sum + i, 0) / spot.length : (inv.suspects.length - 1) / 2;
 
@@ -90,9 +89,7 @@ function cast(
   if (inv.status === "validating") return { states, at, mood: "search", tag: "TrustGate · testing the fix", working: true, alarm };
   switch (proposal?.state) {
     case "proposed":
-      return approvedLocally
-        ? { states, at, mood: "idle", tag: "Gate · writing the change", working: true, alarm }
-        : { states, at, mood: "alert", tag: "TrustGate · waiting for you", working: false, alarm };
+      return { states, at, mood: "alert", tag: "TrustGate · waiting for you", working: false, alarm };
     case "approved":
     case "applied":
       return { states, at, mood: "idle", tag: "Gate · writing the change", working: true, alarm };
@@ -105,9 +102,17 @@ function cast(
   }
 }
 
-function headline(inv: Investigation) {
+function headline(inv: Investigation, proposal: Proposal | null) {
   const agent = AGENT[inv.domain];
   const culprit = inv.culprit_set[0];
+  const ops = proposal?.candidate.ops ?? [];
+  if (proposal?.state === "verified" && ops.length === 1)
+    return (
+      <span className="fixed-line">
+        Fixed: <code>{ops[0].feature}</code> → {formatValue(ops[0].value)} {ops[0].segment ? `for ${ops[0].segment}` : "for everyone"}
+      </span>
+    );
+  if (proposal?.state === "verified") return <span className="fixed-line">Fixed: {ops.length} flags back to baseline</span>;
   if (culprit && inv.culprit_set.length === 1)
     return (
       <>
@@ -172,14 +177,24 @@ function introPending(id: string): boolean {
   }
 }
 
+/** How long the page stays on "the gate is writing" after an approval, even when the answer
+ * (verified) is already back: long enough to see the gate open. */
+const GATE_BEAT_MS = 1600;
+
 function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }) {
-  const { investigation: inv, proposal, calls, rollback_of, active_ms } = view;
+  const { investigation: served, proposal: servedProposal, calls, rollback_of, active_ms } = view;
+  // During the gate beat the page shows the approval as still being written.
+  const [gateFor, setGateFor] = useState<string | null>(null);
+  const gateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (gateTimer.current && clearTimeout(gateTimer.current)), []);
+  const beat = servedProposal !== null && gateFor === servedProposal.id && (servedProposal.state === "proposed" || servedProposal.state === "verified");
+  const proposal = useMemo(() => (beat && servedProposal ? { ...servedProposal, state: "approved" as const } : servedProposal), [beat, servedProposal]);
+  const inv = useMemo(() => (beat ? { ...served, status: "approved" as const } : served), [beat, served]);
   const { data: audit } = usePolling(api.audit, 2000);
   const reduced = useReducedMotion();
   const demo = useDemoMode();
   const [selected, setSelected] = useState<number | null>(null);
   const [drawer, setDrawer] = useState(false);
-  const [approvedFor, setApprovedFor] = useState<string | null>(null);
   const evidenceBtn = useRef<HTMLButtonElement>(null);
   const closeDrawer = useCallback(() => {
     setDrawer(false);
@@ -192,8 +207,16 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   const [intro] = useState(() => !reduced && !RUNNING.has(inv.status) && inv.steps.length > 1 && introPending(inv.id));
   const [cursor, setCursor] = useState<number | null>(intro ? 0 : null);
   const [playing, setPlaying] = useState(intro);
-  const [picked, setPicked] = useState<Tab | null>(null);
+  // the first-open replay holds the search panel, so its last frame stays up when it ends
+  const [picked, setPicked] = useState<Tab | null>(intro ? "search" : null);
+  const [ready, setReady] = useState(false);
   const total = inv.steps.length;
+
+  // the replay waits for the scene: if the canvas never draws, it starts anyway after a while
+  useEffect(() => {
+    const fallback = setTimeout(() => setReady(true), 8000);
+    return () => clearTimeout(fallback);
+  }, []);
 
   useEffect(() => {
     try {
@@ -207,7 +230,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   const live = RUNNING.has(inv.status);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !ready) return;
     const timer = setInterval(() => {
       setCursor((c) => {
         const next = (c ?? 0) + 1;
@@ -219,7 +242,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
       });
     }, 780);
     return () => clearInterval(timer);
-  }, [playing, total]);
+  }, [playing, ready, total]);
 
   const play = useCallback(() => {
     if (playing) {
@@ -227,7 +250,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
       return;
     }
     setSelected(null);
-    setPicked(null); // the replay brings its own panel forward
+    setPicked("search"); // the replay is watched in the search panel, and stays there when it ends
     setCursor((c) => (c === null || c >= total ? 0 : c));
     setPlaying(true);
   }, [playing, total]);
@@ -260,7 +283,14 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
     () => inv.suspects.map((f, i) => ({ name: f.flag.replace(/^agent_/, ""), color: castColor(i) })),
     [inv.suspects],
   );
-  const scene = cast(inv, proposal, shown, selected, replaying || live, approvedFor === proposal?.id);
+  const scene = cast(inv, proposal, shown, selected, replaying || live);
+  const approved = () => {
+    if (!servedProposal) return;
+    setPicked("fix"); // the result lands where the button was
+    setGateFor(servedProposal.id);
+    if (gateTimer.current) clearTimeout(gateTimer.current);
+    gateTimer.current = setTimeout(() => setGateFor(null), GATE_BEAT_MS);
+  };
   const op = proposal?.candidate.ops[0];
   const step = selected !== null ? inv.steps[selected] : null;
   const facts = checks(inv, proposal, shown);
@@ -280,6 +310,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         focus={null}
         fixNote={op ? (op.segment ? `fix: ${op.segment} only` : "fix: for everyone") : undefined}
         hud
+        onReady={() => setReady(true)}
         motion={!reduced}
       />
 
@@ -360,7 +391,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
       <section className="hud-card story" aria-label="What happened">
         {/* the key restarts the entrance each time the line changes, so the story reads as beats */}
         <h1 key={replaying ? `step-${shown}` : "finding"} className={`story-headline${replaying ? " telling" : " landed"}`}>
-          {replaying ? narration(inv, shown) : headline(inv)}
+          {replaying ? narration(inv, shown) : headline(inv, proposal)}
         </h1>
         {!replaying && op && candidate && (
           <p className="story-fix">
@@ -413,7 +444,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
           investigation={inv}
           proposal={proposal}
           rollbackOf={rollback_of ?? null}
-          onApproved={() => setApprovedFor(proposal.id)}
+          onApproved={approved}
           onChanged={refresh}
         />
       )}

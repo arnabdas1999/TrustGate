@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Grid, Lightformer, Sparkles } from "@react-three/drei";
 import { ACESFilmicToneMapping, AdditiveBlending, Color, DoubleSide, SRGBColorSpace } from "three";
-import type { Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PointLight } from "three";
+import type { Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PointLight } from "three";
 import { Anchor, LabelLayer, type AnchorMap, type LabelSpec } from "./Labels";
 import { Robot, type Mood } from "./Robot";
 
-export type SuspectState = "changed" | "scanning" | "cleared" | "culprit" | "contained" | "kept" | "fixed";
+/** "contained": a fix is proposed and the gate over the culprit is shut. "writing": the gate has
+ * opened for the one approved change. "fixed": Flagsmith serves it. */
+export type SuspectState = "changed" | "scanning" | "cleared" | "culprit" | "contained" | "writing" | "kept" | "fixed";
 
 export interface Suspect {
   name: string;
@@ -34,6 +36,8 @@ export interface LineupProps {
   fixNote?: string;
   /** Lets the visitor pick a suspect to replay: the characters become clickable. */
   onPick?: (index: number) => void;
+  /** Called once the scene has drawn its first frames (or after a few seconds if it cannot). */
+  onReady?: () => void;
   motion: boolean;
 }
 
@@ -42,13 +46,17 @@ const ROW = 8.4; // the widest a row gets: more suspects stand closer together a
 const GOOD = "#4ade80";
 const BAD = "#f87171";
 const SCAN = "#5ee6ff";
+const ASK = "#fbbf24"; // amber: waiting for a person
+const REST = "#7f8bb3"; // a pad with nothing decided yet
 
-const RING: Record<SuspectState, string | null> = {
-  changed: null, // the suspect's own colour
+/** A pad's ring carries state only: nothing decided, under the scan, cleared, culprit, fixed. */
+const RING: Record<SuspectState, string> = {
+  changed: REST,
   scanning: SCAN,
   cleared: GOOD,
   culprit: BAD,
   contained: BAD,
+  writing: SCAN,
   kept: GOOD,
   fixed: GOOD,
 };
@@ -59,6 +67,7 @@ const MOOD: Record<SuspectState, Mood> = {
   cleared: "idle",
   culprit: "sad",
   contained: "sad",
+  writing: "idle",
   kept: "happy",
   fixed: "idle",
 };
@@ -67,7 +76,8 @@ const gapOf = (n: number) => Math.min(GAP, ROW / Math.max(1, n - 1));
 const xOf = (i: number, n: number) => (i - (n - 1) / 2) * gapOf(n);
 
 /** One changed flag as a character on its pad. Cleared ones step back out of the line, the
- * culprit steps forward, and a glass cell comes down over it alone. */
+ * culprit steps forward, and the gate (a glass cell) shuts over it alone. On approval the gate
+ * lifts open for the one change, and it is gone once Flagsmith serves the fix. */
 function SuspectFigure({
   suspect,
   state,
@@ -96,8 +106,7 @@ function SuspectFigure({
 
   const size = gapOf(count) / GAP;
   const back = state === "cleared" || state === "kept";
-  const forward = state === "culprit" || state === "contained" || state === "fixed";
-  const caged = state === "contained" || state === "fixed";
+  const forward = state === "culprit" || state === "contained" || state === "writing" || state === "fixed";
 
   useFrame((_, dt) => {
     const k = motion ? Math.min(1, dt * 3.2) : 1;
@@ -115,17 +124,18 @@ function SuspectFigure({
       beam.current.opacity += (o - beam.current.opacity) * Math.min(1, dt * 6);
     }
     if (ring.current) {
-      target.set(RING[state] ?? suspect.color);
+      target.set(RING[state]);
       ring.current.color.lerp(target, k);
       ring.current.emissive.lerp(target, k);
     }
     if (cell.current) {
-      const y = caged ? 1.02 : 6.5;
-      cell.current.position.y += (y - cell.current.position.y) * (motion ? Math.min(1, dt * 4) : 1);
-      cell.current.visible = cell.current.position.y < 6.2;
+      // shut over the culprit, lifted clear while the change is written, away otherwise
+      const y = state === "contained" ? 1.02 : state === "writing" ? 3.3 : 7;
+      cell.current.position.y += (y - cell.current.position.y) * (motion ? Math.min(1, dt * 3.4) : 1);
+      cell.current.visible = cell.current.position.y < 6.6;
     }
     if (glass.current) {
-      target.set(state === "fixed" ? GOOD : BAD);
+      target.set(state === "writing" ? SCAN : ASK);
       glass.current.color.lerp(target, k);
       glass.current.attenuationColor.lerp(target, k);
     }
@@ -165,7 +175,7 @@ function SuspectFigure({
         </mesh>
         <mesh position={[0, 0.145, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.62, 0.74, 64]} />
-          <meshStandardMaterial ref={ring} color={suspect.color} emissive={suspect.color} emissiveIntensity={2.2} toneMapped={false} />
+          <meshStandardMaterial ref={ring} color={REST} emissive={REST} emissiveIntensity={2.2} toneMapped={false} />
         </mesh>
         <group ref={lift} position={[0, 0.15, 0]}>
           <Robot team={suspect.color} mood={MOOD[state]} scale={1.08} motion={motion} seed={index * 3 + 1} gaze />
@@ -180,18 +190,19 @@ function SuspectFigure({
           <capsuleGeometry args={[0.82, 1.15, 8, 40]} />
           <meshPhysicalMaterial
             ref={glass}
-            color={BAD}
+            color={ASK}
             transmission={0.9}
             thickness={0.3}
             roughness={0.05}
             ior={1.3}
             transparent
             opacity={0.92}
-            attenuationColor={BAD}
+            attenuationColor={ASK}
             attenuationDistance={2.4}
           />
         </mesh>
         <Anchor id={`suspect-${index}`} anchors={anchors} position={[0, 2.5, 0]} />
+        <Anchor id={`gate-${index}`} anchors={anchors} position={[0, 3.35, 0]} />
       </group>
     </group>
   );
@@ -223,10 +234,18 @@ function Inspector({ at, count, mood, motion, anchors }: { at: number; count: nu
   );
 }
 
+/** Width the page's dock takes down the right of a wide screen (with its margins), and the
+ * height of the bar at the top. */
+const DOCK = 552;
+const BAR = 74;
+const HALF = Math.tan((15 * Math.PI) / 180);
+
 function Rig({ focus, at, count, alarm, hud, motion }: { focus: number | null; at: number; count: number; alarm: boolean; hud: boolean; motion: boolean }) {
   const lamp = useRef<PointLight>(null);
   const look = useRef({ x: 0, y: 0.8 });
-  useFrame(({ camera, size, clock }, dt) => {
+  useFrame((state, dt) => {
+    const { size, clock } = state;
+    const camera = state.camera as PerspectiveCamera;
     const aspect = size.width / Math.max(1, size.height);
     // wide screens hold the whole row; a tall phone screen cannot, so there the camera stays
     // close and travels along the row with the investigator
@@ -234,20 +253,33 @@ function Rig({ focus, at, count, alarm, hud, motion }: { focus: number | null; a
     // with panels over the lower half (wide screens only), stand further back and aim lower,
     // so the whole cast sits in the upper half of the frame
     const over = hud && size.width > 900;
-    const wide = tall ? 15.5 : Math.max(over ? 17.5 : 12.5, 6.4 / (Math.tan((15 * Math.PI) / 180) * aspect));
+    // Beside a dock: the cast has the screen to the left of it. From the pads up to the
+    // investigator's tag it has to fit under the top bar, and the row has to fit the width
+    // that is left. Stand as far back as the tighter of the two takes, and aim at the middle.
+    const bandTop = 1 - (2 * (BAR + 70)) / size.height;
+    const bandBottom = 1 - (2 * (size.height - 56)) / size.height;
+    const band = Math.max(0.3, bandTop - bandBottom);
+    const room = Math.max(0.3, (size.width - DOCK) / size.width);
+    const row = (count - 1) * gapOf(count) + 3.4;
+    const back = Math.min(40, Math.max(13, 5.2 / (band * HALF), row / (2 * HALF * aspect * room)));
+    const aim = 1.0 - ((bandTop + bandBottom) / 2) * HALF * back;
+    // slide the picture left by half the dock, so the row is centred in the space beside it
+    if (over) camera.setViewOffset(size.width, size.height, DOCK / 2, 0, size.width, size.height);
+    else if (camera.view) camera.clearViewOffset();
+    const wide = tall ? 15.5 : over ? back : Math.max(12.5, 6.4 / (HALF * aspect));
     const t = clock.getElapsedTime();
     const fx = focus === null ? (tall ? xOf(at, count) : 0) : xOf(focus, count);
     const k = motion ? Math.min(1, dt * 1.6) : 1;
     const drift = motion ? Math.sin(t * 0.22) * 0.5 : 0;
     const px = focus === null ? (tall ? fx : drift) : fx * 0.72;
     const pz = focus === null ? wide : wide * 0.66;
-    const py = over ? 3.5 : focus === null ? 3.0 : 2.5;
+    const py = over ? aim + 1.6 : focus === null ? 3.0 : 2.5;
     camera.position.x += (px - camera.position.x) * k;
     camera.position.y += (py - camera.position.y) * k;
     camera.position.z += (pz - camera.position.z) * k;
     look.current.x += ((focus === null ? (tall ? fx : 0) : fx * 0.8) - look.current.x) * k;
     // aim low, so the row stands in the upper two thirds and the subtitle has the floor
-    look.current.y += ((over ? -1.75 : focus === null ? 0.8 : 1.05) - look.current.y) * k;
+    look.current.y += ((over ? aim : focus === null ? 0.8 : 1.05) - look.current.y) * k;
     camera.lookAt(look.current.x, look.current.y, -0.4);
     if (lamp.current) {
       const want = alarm ? 60 + (motion ? Math.sin(t * 12) * 30 : 0) : 0;
@@ -255,6 +287,25 @@ function Rig({ focus, at, count, alarm, hud, motion }: { focus: number | null; a
     }
   });
   return <pointLight ref={lamp} position={[0, 5, 3]} color={BAD} intensity={0} distance={22} />;
+}
+
+/** Tells the page when the scene is really on screen, so nothing plays to an empty canvas. */
+function Ready({ onReady }: { onReady?: () => void }) {
+  const frames = useRef(0);
+  const done = useRef(false);
+  const fire = useRef(onReady);
+  useEffect(() => {
+    fire.current = onReady;
+  }, [onReady]);
+  useFrame(() => {
+    if (done.current) return;
+    frames.current += 1;
+    if (frames.current > 12) {
+      done.current = true;
+      fire.current?.();
+    }
+  });
+  return null;
 }
 
 /** The line-up: every changed flag is a suspect, and the investigator works along the row. */
@@ -266,11 +317,11 @@ export default function Lineup(props: LineupProps) {
   const labels: LabelSpec[] = props.suspects.flatMap((s, i) => {
     if (crowded && (props.states[i] === "changed" || props.states[i] === "cleared" || props.states[i] === "kept")) return [];
     const state = props.states[i];
-    const tone = state === "culprit" || state === "contained" ? "bad" : state === "cleared" || state === "kept" || state === "fixed" ? "good" : state === "scanning" ? "scan" : "plain";
+    const tone = state === "culprit" || state === "contained" ? "bad" : state === "cleared" || state === "kept" || state === "fixed" ? "good" : state === "scanning" || state === "writing" ? "scan" : "plain";
     const quiet = props.hud === true && (state === "cleared" || state === "kept");
     const note = quiet
       ? ""
-      : state === "culprit" ? "broke it" : state === "contained" ? (props.fixNote ?? "fix proposed") : state === "fixed" ? "fixed" : state === "kept" ? "kept" : state === "cleared" ? "cleared" : state === "scanning" ? "replaying" : "";
+      : state === "culprit" ? "broke it" : state === "contained" ? (props.fixNote ?? "fix proposed") : state === "writing" ? "writing the fix" : state === "fixed" ? "fixed" : state === "kept" ? "kept" : state === "cleared" ? "cleared" : state === "scanning" ? "replaying" : "";
     return [
       {
         id: `suspect-${i}`,
@@ -280,11 +331,17 @@ export default function Lineup(props: LineupProps) {
       },
     ];
   });
-  labels.push({
+  // the investigator's tag goes first: it keeps its place and the others move around it
+  labels.unshift({
     id: "inspector",
     text: props.inspectorTag,
     dot: SCAN,
     className: `tag-cast tag-lead${props.inspectorWorking ? " tag-working" : ""}`,
+  });
+  // the glass cell is the gate: say so, and say whether it is shut or open
+  props.states.forEach((state, i) => {
+    if (state === "contained") labels.push({ id: `gate-${i}`, text: "Gate · shut until you approve", dot: ASK, className: "tag-cast tag-gate" });
+    if (state === "writing") labels.push({ id: `gate-${i}`, text: "Gate · open for this one change", dot: SCAN, className: "tag-cast tag-scan" });
   });
 
   return (
@@ -295,9 +352,10 @@ export default function Lineup(props: LineupProps) {
         camera={{ position: [0, 3, 13], fov: 30 }}
         gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, outputColorSpace: SRGBColorSpace }}
       >
+        <Ready onReady={props.onReady} />
         <Rig focus={props.focus} at={props.inspectorAt} count={n} alarm={props.alarm} hud={props.hud === true} motion={props.motion} />
         <color attach="background" args={["#0a1024"]} />
-        <fog attach="fog" args={["#0a1024", 15, 40]} />
+        <fog attach="fog" args={["#0a1024", 22, 62]} />
         <ambientLight intensity={0.6} />
         <hemisphereLight args={["#cfe3ff", "#070b18", 0.75]} />
         <directionalLight position={[5, 9, 7]} intensity={2.3} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} />
@@ -323,7 +381,7 @@ export default function Lineup(props: LineupProps) {
           <ContactShadows position={[0, 0.006, 0]} opacity={0.5} scale={24} blur={2.4} far={5} />
         </group>
       </Canvas>
-      <LabelLayer anchors={anchors} labels={labels} />
+      <LabelLayer anchors={anchors} labels={labels} top={props.hud ? BAR : 62} right={props.hud ? DOCK : 0} />
     </div>
   );
 }

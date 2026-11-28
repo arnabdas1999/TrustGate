@@ -13,7 +13,7 @@ const PHASE: Record<TestResult["phase"], string> = {
   post_write: "After write",
 };
 
-const MAX_ROWS = 10;
+const MAX_ROWS = 14;
 
 const short = (flag: string) => flag.replace(/^agent_/, "");
 
@@ -81,7 +81,7 @@ export function SearchLattice({
   const columns = { "--cols": suspects.length } as React.CSSProperties;
 
   return (
-    <section className="hud-card lattice" aria-label="The search" style={columns}>
+    <section className={`hud-card lattice${suspects.length <= 5 ? " lattice-few" : ""}`} aria-label="The search" style={columns}>
       <header className="lattice-head">
         <h2 className="eyebrow">
           The search
@@ -99,6 +99,12 @@ export function SearchLattice({
           <em>{counts[counts.length - 1] === 1 ? "suspect" : "suspects"}</em>
         </p>
       </header>
+
+      <p className="lattice-key">
+        <span className="pip pip-open" aria-hidden /> this replay applied the change
+        <span className="key-fail">3/3</span> runs failed
+        <span className="key-pass">0/3</span> none failed
+      </p>
 
       <div className="lattice-grid">
         <div className="lattice-row lattice-flags">
