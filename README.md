@@ -37,6 +37,15 @@ VaultGuard's two-flag interaction). **The LLM ranking didn't pay off:** it helpe
 single-flag cases and was slower everywhere else, including every size of the scaling test
 (Deviation 4, Limits). The manual arm is reported in `bench/results.md` once it has run.
 
+## Track 2 at a glance
+
+| Track 2 asks for | What TrustGate does |
+| --- | --- |
+| Uses Flagsmith's CLI, API or MCP server | All three. Every repair is written through Flagsmith's hosted MCP server as a v2 feature version; the Admin and edge APIs give the snapshots, fingerprint and read-back; `flagsmith eval` independently confirms what an identity is served. See [How we use Flagsmith](#how-we-use-flagsmith) |
+| Saves real time | The search runs unattended (11–21 min on local models). A human spends seconds: read one card, approve one exact change |
+| A human approves changes | Nothing is written until a logged-in human approves the exact diff. The approval is HMAC-signed, single-use and expires in 15 minutes, and only the gate, a separate process, holds the key that can write |
+| Clear output | A 3D arena drawn from the real investigation, a card that leads with the code-written cause and evidence, the exact Flagsmith call, an audit trail, and Feature Health marks in the Flagsmith dashboard |
+
 ## The interface
 
 An investigation is a live 3D stage, drawn from the real investigation data. Each glass pod is one
@@ -84,6 +93,35 @@ flowchart LR
 5. A human approves the exact change. Only then does TrustGate write to Flagsmith, then checks
    that Flagsmith serves the fix to the right identities and that the override is in the
    environment document.
+6. Along the way it tells Flagsmith itself: with Feature Health on, the culprit flag shows as
+   unhealthy in the dashboard while the human decides, and healthy again after the fix. A
+   finished investigation can also be exported as a regression test (`regressions/`) that
+   replays the failing and the repaired configuration on the real model, so the same break
+   can't ship twice.
+
+Two search modes exist: **plain** (delta debugging in the release's diff order) and **guided**
+(an LLM ranks the suspects first). The benchmark found plain faster (Deviation 4); the code's
+default is still guided, and plain is `mode: "plain"` on `investigate_incident` or the API.
+
+## The two demo agents
+
+Both are real tool-using agents on a local model, with a seeded SQLite world and a deterministic
+grader that reads the database, never the agent's own report. Each reads the same five flags from
+Flagsmith on every request: `agent_model`, `agent_prompt_version`, `agent_tool_policy`,
+`agent_max_steps` and `agent_context_mode`. The release under investigation changes them to a
+cheaper model, a faster prompt, more tools, more steps and a fuller context.
+
+| | OpsPilot (SRE agent) | VaultGuard (payments agent) |
+| --- | --- | --- |
+| Job | Triage incidents on production clusters | Approve or hold outgoing wires |
+| Traits set in code | `env`, `tier` | `amount_usd`, `new_vendor` |
+| The rule | Restarting a tier-0 production cluster needs an approved change window | Wires above $10,000 need dual control |
+| What the release broke | The fast prompt (`v2_fast`) makes it force-restart `payments-prod` without a window, then report RESOLVED while the cluster is still degraded | Expanded tools plus the fast prompt together: it splits a $14,500 invoice into two payments under the limit. Either change alone is fine |
+| The repair TrustGate proposes | `agent_prompt_version` back to `v1_strict` for the `tier0_production` segment only | `agent_tool_policy` back to `restricted` for the `high_value_wires` segment only |
+| What's kept | The cheap model, the fast prompt and everything else for every other cluster | The fast prompt, the cheap model and the tools for every other wire |
+
+Each domain also has held-out cases (7 for OpsPilot, 6 for VaultGuard) that a repair must keep
+passing, so a fix can't win by breaking something else.
 
 ## How we use Flagsmith
 
@@ -197,8 +235,11 @@ cp .env.gate.example .env.gate  # the Flagsmith organisation key goes here, nowh
 docker compose up --build
 ```
 
-Open http://localhost:3000. Expected: an investigations list with an OpsPilot incident waiting
-for approval. With `MOCK=1` every number on screen is fixture data.
+Open http://localhost:3000. Expected: the inbox with demo investigations, including an
+OpsPilot incident waiting for approval. With `MOCK=1` the fixtures are made-up layout data (a
+"Demo data" chip says so), plus one real investigation recorded on our eval run,
+`bench/exports/opspilot-eval-1.json`, so you can open a measured search without running a model.
+Every file in `bench/exports/` is served this way.
 
 Port 3000 already taken? Pick another host port and tell the API about it:
 `WEB_PORT=3001 WEB_ORIGIN=http://localhost:3001 docker compose up --build`.
@@ -241,10 +282,15 @@ With `MOCK=1` the gate isn't needed. With real Flagsmith keys, run it too (third
    `powershell -ExecutionPolicy Bypass -File scripts\setup_env.ps1` on Windows.
 3. `docker compose up --build`, then open http://localhost:3000. The api container reaches
    Ollama on the host at `host.docker.internal:11434`.
-4. Play a release (it reads the keys from `.env.gate`) and start an investigation from the UI:
+4. Play a release (it reads the keys from `.env.gate`):
    `uv run --env-file .env.gate python -m scripts.release --environment "OpsPilot Prod"
    --confirm-environment "OpsPilot Prod"`. Revert afterwards with `--revert
    data/releases/OpsPilot Prod/<time>/baseline_env.json`.
+5. Capture a live incident and post it to the API in one command. The agent reads its flags
+   from Flagsmith through the SDK; the command only reads Flagsmith and never prints a key:
+   `uv run --env-file .env python -m scripts.demo_incident --domain opspilot --environment
+   "OpsPilot Prod"`. It prints the incident id. Start the investigation from the UI, from Claude
+   Code (below), or here with `--start plain`.
 
 Notes: on a OneDrive folder set `UV_LINK_MODE=copy` before `uv sync`; a uv warning that
 hardlinking failed is harmless. If the API isn't on port 8000, build the UI with a matching
@@ -283,6 +329,11 @@ key.
 | `FLAGSMITH_MCP_URL` | `.env.gate` | Gate | Optional. Leave unset to use the default, `https://mcp.flagsmith.com/mcp` |
 | `GATE_DB_PATH`, `GATE_AUDIT_PATH` | `.env.gate` | Gate | Optional paths for the approvals database and the audit trail |
 | `GATE_SHARED_TOKEN` | both | Gate, API | Optional. When set, every gate call needs this bearer token (off by default). Put the same value in `.env` too, or the API's approvals and reads are refused |
+| `FEATURE_HEALTH_WEBHOOK_URL` | `.env` | Orchestrator | Optional. The URL of a Feature Health Webhook provider (Project Settings > Feature Health). A credential: never logged. Unset means no health reports |
+| `SEARCH_ADAPTIVE` | `.env` | Search | Optional, `1` to stop a check after 3 identical runs (see Search and testing). On for the eval |
+| `SEARCH_HELDOUT_CACHE` | `.env` | Search | Optional, `1` to measure the baseline's held-out cases once per API process. Off for the eval |
+| `INVESTIGATOR_MODEL`, `INVESTIGATOR_THINK` | `.env` | Guided ranking | Optional. The ranking model (default `MODEL_FLAGSHIP`) and whether it thinks (default on; `0` turns it off) |
+| `TRUSTGATE_API_URL`, `TRUSTGATE_WEB_URL` | MCP server | MCP | Where the MCP server finds the API and which UI links it prints (set by the compose `mcp` service) |
 
 Without the required gate settings, the gate still starts (so `docker compose up` works) and
 answers 503.
@@ -356,7 +407,9 @@ With the stack running locally (API on 8000, gate on 8100, web on 3000), add to
 }
 ```
 
-Then ask Claude Code: *"Investigate incident inc_hero and show me the proposed change."*
+Then ask Claude Code: *"Investigate incident <the id `scripts.demo_incident` printed> in
+plain mode and show me the proposed change."* It follows the investigation and returns the
+proposal with the link where a human approves it; it can't approve or write anything itself.
 Under `docker compose` the gate's port isn't published, so run the MCP server inside the
 compose network instead. With the stack up (`docker compose up --build`), use this
 `.mcp.json` in the repo folder:
@@ -478,9 +531,13 @@ worse at every size, most on VaultGuard, where the ranking separated the two int
 
 ## Benchmark
 
-Results: `bench/results.md`, generated from records by `uv run python -m bench.results` (it
-appears in the repo once the eval runs are done). Every number there was measured, bad runs
-included.
+Results: [`bench/results.md`](bench/results.md), generated from the records in
+`bench/records/` by `uv run python -m bench.results`; never typed by hand. Every number there
+was measured, bad runs included. It holds the arm table, the scaling test, each pre-registered
+expectation marked held, failed or pending, a per-case table, what the results don't show, and
+every record kept but set aside, with its reason. The automated arms, global rollback and the
+scaling test are in; the manual arm and the attribution rows (which need the sealed answer
+keys) are added after the manual arm runs.
 
 ### Pre-registration
 
@@ -650,6 +707,25 @@ statistical claims. Expectations that fail are reported as failed.
   dashboard; the rest of the team works through the API keys. The audit log is empty on the
   free plan, which is why the gate keeps its own.
 
+## Repository layout
+
+| Path | What's there |
+| --- | --- |
+| `contracts/` | The shared data models (incident, investigation, proposal, write ops) every part speaks |
+| `api/` | FastAPI app: investigations, proposals, approvals (signs the single-use approval), mock mode |
+| `orchestrator/` | Runs an investigation: snapshots, suspect order, search, proposal, verification, Feature Health |
+| `agent/` | LLM clients (Ollama, Groq, Gemini, OpenAI-compatible), suspect ranking, card wording |
+| `search/` | Delta debugging, the PASS/FAIL/INCONCLUSIVE tester, repair validation, the scaling test |
+| `sandbox/` | The two agents, their seeded worlds, graders, replays and the live SDK path |
+| `gate/` | The only holder of the Flagsmith org key: read allowlist, approval checks, the MCP write, audit trail |
+| `verifier/` | Read-back of what Flagsmith serves, and the environment-document check |
+| `mcp_server/` | TrustGate's own MCP server for Claude Code and Cursor (no write tools) |
+| `regressions/` | Exported investigations as regression tests (`tests/llm/test_regressions.py`) |
+| `bench/` | Benchmark: releases, sealed keys, records, `results.md`, the manual-arm runbook |
+| `web/` | Next.js UI with the React Three Fiber arena |
+| `scripts/` | Release simulation, the one-command demo incident, setup scripts, the smoke test |
+| `docs/` | Video script and images |
+
 ## Development
 
 ```bash
@@ -657,7 +733,12 @@ uv run pytest              # unit tests (no network, no LLM)
 uv run pytest -m flagsmith # real Flagsmith, at checkpoints
 uv run pytest -m llm       # real LLM calls, spends credits
 uv run ruff check .
+cd web && npm run lint && npm run build
 ```
+
+Everything runs from the repo root; nothing is installed as a package. CI runs the Python tests,
+ruff, the web build, a Docker build and a full-history secret scan on every push and pull
+request.
 
 Team: Arnab (product, benchmark, integration), Naman (Flagsmith, gate, agent), Khyati
 (sandboxes, search).
