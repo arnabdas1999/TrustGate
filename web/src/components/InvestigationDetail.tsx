@@ -2,16 +2,17 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
-import { KIND_LABEL, MODE_HINT, MODE_LABEL, formatUsd, formatValue, percent } from "@/lib/format";
+import { KIND_LABEL, formatUsd, formatValue, percent } from "@/lib/format";
 import { useActiveTime, useDemoMode, usePolling, useReducedMotion } from "@/lib/hooks";
 import type { Investigation, InvestigationView, Proposal, TestResult } from "@/lib/types";
 import type { GateState, PodStep } from "./arena/Arena";
 import type { Mood } from "./arena/Robot";
 import { ApprovePanel } from "./ApprovePanel";
 import { EvidenceDrawer } from "./EvidenceDrawer";
+import { SearchLattice } from "./SearchLattice";
 import { Icon } from "./Icon";
 import { StatusBadge } from "./StatusBadge";
 import { StatusBanner } from "./StatusBanner";
@@ -25,6 +26,8 @@ const Arena = dynamic(() => import("./arena/Arena"), {
 
 export const TEAM = { opspilot: "#f59e0b", vaultguard: "#14b8a6" } as const;
 export const AGENT = { opspilot: "OpsPilot", vaultguard: "VaultGuard" } as const;
+
+const RUNNING = new Set<Investigation["status"]>(["capturing", "reproducing", "searching"]);
 
 const PHASE: Record<TestResult["phase"], string> = {
   reproduce: "Reproduce",
@@ -119,6 +122,48 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
     evidenceBtn.current?.focus(); // focus goes back to where it came from
   }, []);
 
+  // The scrubber: null follows the investigation (every replay on show); a number shows that many.
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const total = inv.steps.length;
+  const shown = cursor === null ? total : Math.min(cursor, total);
+  const replaying = shown < total;
+  const live = RUNNING.has(inv.status);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(() => {
+      setCursor((c) => {
+        const next = (c ?? 0) + 1;
+        if (next >= total) {
+          setPlaying(false);
+          return null;
+        }
+        return next;
+      });
+    }, 850);
+    return () => clearInterval(timer);
+  }, [playing, total]);
+
+  const play = useCallback(() => {
+    if (playing) {
+      setPlaying(false);
+      return;
+    }
+    setSelected(null);
+    setCursor((c) => (c === null || c >= total ? 0 : c));
+    setPlaying(true);
+  }, [playing, total]);
+
+  const scrub = useCallback(
+    (n: number) => {
+      setPlaying(false);
+      setSelected(null);
+      setCursor(n >= total ? null : n);
+    },
+    [total],
+  );
+
   const culpritFlags = useMemo(() => new Set(inv.culprit_set.map((c) => c.flag)), [inv.culprit_set]);
   const pods: PodStep[] = useMemo(
     () =>
@@ -146,9 +191,9 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         team={TEAM[inv.domain]}
         agentName={AGENT[inv.domain]}
         environment={op?.environment ?? `${AGENT[inv.domain]} Prod`}
-        steps={pods}
-        culprit={inv.culprit_set[0]?.flag ?? null}
-        mood={gate === "open" ? "happy" : moodFor(inv)}
+        steps={replaying ? pods.slice(0, shown) : pods}
+        culprit={replaying ? null : (inv.culprit_set[0]?.flag ?? null)}
+        mood={replaying ? "search" : gate === "open" ? "happy" : moodFor(inv)}
         gate={gate}
         selected={selected}
         onSelect={setSelected}
@@ -168,11 +213,8 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         </div>
         <StatusBadge status={inv.status} />
         {demo && <span className="demo-chip">Demo data</span>}
+        {replaying && <span className="replay-chip">Replaying the recorded run</span>}
         <div className="hud-runs">
-          <span className="mode-tag" title={MODE_HINT[inv.mode]}>
-            <span className="sr-only">Search mode: </span>
-            {MODE_LABEL[inv.mode]}
-          </span>
           <span className="num" title={`Model spend so far, of a ${formatUsd(inv.budget_usd)} budget`}>
             {formatUsd(inv.usd_used)} spent
           </span>
@@ -228,7 +270,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         <StatusBanner status={inv.status} hasRollback={rollback_of !== null} />
         {facts.length > 0 && (
           <>
-            <h2 className="story-label">
+            <h2 className="eyebrow">
               Evidence <span>replays graded by code</span>
             </h2>
             <ul className="facts">
@@ -244,6 +286,19 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         <Timeline timestamps={inv.timestamps} />
       </section>
 
+      {inv.suspects.length > 0 && (
+        <SearchLattice
+          investigation={inv}
+          shown={shown}
+          playing={playing}
+          live={live}
+          selected={selected}
+          onSelect={setSelected}
+          onScrub={scrub}
+          onPlay={play}
+        />
+      )}
+
       {proposal && (
         <ApprovePanel
           investigation={inv}
@@ -254,9 +309,6 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
         />
       )}
 
-      <p className="hud-hint" aria-hidden>
-        Drag to look around · click a pod to see what it replayed
-      </p>
 
       <EvidenceDrawer
         open={drawer}

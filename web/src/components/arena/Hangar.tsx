@@ -74,10 +74,10 @@ export default function Hangar({ items, onOpen, motion }: { items: HangarItem[];
         camera={{ position: [0, 2.6, 9], fov: 36 }}
         gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, outputColorSpace: SRGBColorSpace }}
       >
-        <color attach="background" args={["#0e1a2d"]} />
-        <fog attach="fog" args={["#0e1a2d", 12, 26]} />
+        <color attach="background" args={["#0a0a0b"]} />
+        <fog attach="fog" args={["#0a0a0b", 12, 26]} />
         <ambientLight intensity={0.55} />
-        <hemisphereLight args={["#d6e8ff", "#0b1424", 0.7]} />
+        <hemisphereLight args={["#d6e8ff", "#070708", 0.7]} />
         <directionalLight position={[4, 8, 6]} intensity={2.2} castShadow shadow-mapSize={[1024, 1024]} />
         <Environment resolution={256}>
           <Lightformer intensity={2} position={[0, 5, -6]} scale={[12, 4, 1]} color="#d6e8ff" />
@@ -88,7 +88,7 @@ export default function Hangar({ items, onOpen, motion }: { items: HangarItem[];
           <group position={[items.length >= 4 ? 1.7 : 1.2, -1.1, 0]}>
             <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
               <circleGeometry args={[40, 64]} />
-              <meshStandardMaterial color="#15243a" roughness={0.9} />
+              <meshStandardMaterial color="#111114" roughness={0.9} />
             </mesh>
             {items.map((item, i) => (
               <Pad key={item.id} item={item} x={start + i * gap} index={i} onOpen={() => onOpen(item.id)} motion={motion} anchors={anchors} />

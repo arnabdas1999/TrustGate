@@ -310,7 +310,7 @@ function Stage({ team, gate, motion, anchors }: { team: string; gate: GateState;
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[40, 64]} />
-        <meshStandardMaterial color="#15243a" roughness={0.9} />
+        <meshStandardMaterial color="#111114" roughness={0.9} />
       </mesh>
       {/* zone rings */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-3.4, 0.01, -2.4]}>
@@ -347,7 +347,7 @@ function CameraRig() {
     camera.position.y = 4.6 * (dist / 13.2) * 0.85 + 0.7;
     // wide screens float the story and approval panels over the lower half, so aim lower there:
     // the cast moves up the frame and the pod arc stays clear of the story panel
-    camera.lookAt(0.3, size.width > 900 ? -1.0 : -0.2, -1.2);
+    camera.lookAt(0.3, size.width > 900 ? -1.2 : -0.2, -1.2);
   });
   return null;
 }
@@ -371,10 +371,10 @@ function Scene(props: ArenaProps & { anchors: AnchorMap; hovered: number | null;
   return (
     <>
       <CameraRig />
-      <color attach="background" args={["#0e1a2d"]} />
-      <fog attach="fog" args={["#0e1a2d", 16, 44]} />
+      <color attach="background" args={["#0a0a0b"]} />
+      <fog attach="fog" args={["#0a0a0b", 16, 44]} />
       <ambientLight intensity={0.55} />
-      <hemisphereLight args={["#d6e8ff", "#0b1424", 0.7]} />
+      <hemisphereLight args={["#d6e8ff", "#070708", 0.7]} />
       <directionalLight
         position={[5, 9, 6]}
         intensity={2.2}

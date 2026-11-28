@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import { STATUS_LABEL, formatClock } from "@/lib/format";
+import { MODE_LABEL, STATUS_LABEL, formatClock } from "@/lib/format";
 import { useDemoMode, usePolling, useReducedMotion } from "@/lib/hooks";
 import type { Investigation } from "@/lib/types";
 import type { HangarItem } from "./arena/Hangar";
@@ -28,10 +28,53 @@ function mood(inv: Investigation): Mood {
   return "idle";
 }
 
-function summary(inv: Investigation): string {
-  const culprit = inv.culprit_set.map((c) => c.flag).join(" + ");
-  if (culprit) return `${culprit} · segment ${inv.segment ?? "—"}`;
-  return `${inv.runs_used} of ${inv.budget_runs} runs · ${inv.suspects.length} flags changed`;
+const SEARCHING = ["capturing", "reproducing", "searching", "validating"];
+
+function title(inv: Investigation) {
+  const agent = AGENT[inv.domain];
+  if (inv.culprit_set.length === 1)
+    return (
+      <>
+        <code>{inv.culprit_set[0].flag}</code> broke {agent}
+      </>
+    );
+  if (inv.culprit_set.length > 1)
+    return (
+      <>
+        {inv.culprit_set.map((c, i) => (
+          <span key={c.flag}>
+            {i > 0 && " + "}
+            <code>{c.flag}</code>
+          </span>
+        ))}{" "}
+        together broke {agent}
+      </>
+    );
+  if (SEARCHING.includes(inv.status)) return <>Looking for the flag change that broke {agent}</>;
+  return <>{agent} incident: no flag change isolated</>;
+}
+
+/** One dot per flag the release changed; the culprits are red. */
+function Strip({ inv }: { inv: Investigation }) {
+  const culprits = new Set(inv.culprit_set.map((c) => c.flag));
+  const found = culprits.size > 0;
+  return (
+    <div className="case-strip">
+      {inv.suspects.map((s) => (
+        <span
+          key={s.flag}
+          className={`pip pip-${culprits.has(s.flag) ? "culprit" : found ? "cleared" : "open"}`}
+          title={s.flag}
+          aria-hidden
+        />
+      ))}
+      <em>
+        {inv.suspects.length} {inv.suspects.length === 1 ? "flag" : "flags"} changed
+        {found ? ` → ${culprits.size} to blame` : ""}
+        {inv.segment && found ? ` · ${inv.segment}` : ""}
+      </em>
+    </div>
+  );
 }
 
 export function InvestigationList() {
@@ -73,7 +116,10 @@ export function InvestigationList() {
       </div>
 
       <section className="list" aria-label="Incidents">
-        <h2>Incidents</h2>
+        <div className="list-head">
+          <h2 className="eyebrow">Incidents</h2>
+          {data && <span className="eyebrow">{data.length} open or recent</span>}
+        </div>
         {!data ? (
           error ? (
             <p className="list-state list-state-error" role="alert">
@@ -83,9 +129,9 @@ export function InvestigationList() {
               </span>
             </p>
           ) : (
-            <div style={{ display: "grid", gap: 8 }} aria-busy="true" aria-label="Loading incidents">
-              <div className="skeleton" />
-              <div className="skeleton" />
+            <div className="cases" aria-busy="true" aria-label="Loading incidents">
+              <div className="skeleton case-skeleton" />
+              <div className="skeleton case-skeleton" />
             </div>
           )
         ) : data.length === 0 ? (
@@ -94,20 +140,26 @@ export function InvestigationList() {
             <span>No incidents yet. One appears here when an agent alert starts an investigation.</span>
           </p>
         ) : (
-          <ul className="rows">
+          <ul className="cases">
             {data.map((inv) => (
               <li key={inv.id}>
-                <Link href={`/investigations/${inv.id}`} style={{ "--team": TEAM[inv.domain] } as React.CSSProperties}>
-                  <span className="row-mark" aria-hidden />
-                  <span>
-                    <span className="row-title">{AGENT[inv.domain]}</span>
-                    <span className="row-sub">
-                      {" "}
-                      · {summary(inv)}
+                <Link href={`/investigations/${inv.id}`} className="case" style={{ "--team": TEAM[inv.domain] } as React.CSSProperties}>
+                  <span className="case-head">
+                    <span className="case-agent">{AGENT[inv.domain]}</span>
+                    <StatusBadge status={inv.status} />
+                  </span>
+                  <span className="case-title">{title(inv)}</span>
+                  <Strip inv={inv} />
+                  <span className="case-foot">
+                    <span>
+                      {inv.runs_used}/{inv.budget_runs} runs
+                    </span>
+                    <span>{MODE_LABEL[inv.mode]}</span>
+                    <span>{formatClock(inv.timestamps.alert)}</span>
+                    <span className="case-go">
+                      <Icon name="arrowRight" size={15} />
                     </span>
                   </span>
-                  <StatusBadge status={inv.status} />
-                  <span className="row-time">{formatClock(inv.timestamps.alert)}</span>
                 </Link>
               </li>
             ))}
