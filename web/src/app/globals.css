@@ -458,7 +458,7 @@ input:focus-visible {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   font-size: 12.5px;
   color: var(--ink-2);
 }
@@ -487,11 +487,12 @@ input:focus-visible {
   position: absolute;
   z-index: 4;
   left: 50%;
-  top: 84px;
+  bottom: 20px;
   transform: translateX(-50%);
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--ink-3);
   pointer-events: none;
+  white-space: nowrap;
 }
 
 .hud-loading {
@@ -499,22 +500,68 @@ input:focus-visible {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: var(--ink-2);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--panel-line-strong);
+  border-top-color: var(--sky);
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Could not load: says what happened, that it keeps trying, and the way out */
+.state-card {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, calc(100vw - 32px));
+  padding: 18px 20px;
+  display: flex;
+  gap: 12px;
+  animation: none;
+  font-size: 14px;
+}
+
+.state-card > .icon {
+  color: var(--red);
+  margin-top: 2px;
+}
+
+.state-card p {
+  margin: 4px 0 10px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.state-card a {
+  text-decoration: underline;
 }
 
 /* Story panel (bottom left) */
 .story {
   left: 16px;
   bottom: 16px;
-  width: min(440px, calc(100vw - 32px));
-  padding: 18px 20px;
+  width: min(480px, calc(100vw - 32px));
+  padding: 18px 20px 16px;
   animation-delay: 80ms;
 }
 
 
 
 .story-headline {
-  font-size: 24px;
+  font-size: 23px;
   line-height: 1.2;
   font-weight: 600;
   letter-spacing: -0.025em;
@@ -529,9 +576,83 @@ input:focus-visible {
 }
 
 .story-fix {
-  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 10px;
   font-size: 14px;
   color: var(--ink-2);
+}
+
+.story-change {
+  flex-basis: 100%;
+}
+
+.story-fix b,
+.diff-scope b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* How far the change reaches, readable at a glance: green for one segment, amber for everyone */
+.scope {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.scope-segment {
+  color: var(--green);
+  background: var(--green-bg);
+}
+
+.scope-everyone {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+
+.story-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.story-label span {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.llm-tag,
+.story-label .llm-tag {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--panel-line-strong);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.summary p {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.summary .story-label {
+  margin-top: 12px;
 }
 
 .story-fix strong {
@@ -543,7 +664,7 @@ input:focus-visible {
 
 .facts {
   list-style: none;
-  margin: 14px 0 14px;
+  margin: 6px 0 12px;
   padding: 0;
   display: grid;
   gap: 6px;
@@ -614,20 +735,25 @@ input:focus-visible {
 /* Progress line */
 .progress {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
+  justify-content: space-between;
+  gap: 6px 10px;
   list-style: none;
-  margin: 0;
+  margin: 14px 0 0;
   padding: 12px 0 0;
   border-top: 1px solid var(--panel-line);
   font-size: 12px;
 }
 
 .progress li {
+  display: grid;
+  gap: 1px;
+  color: var(--ink-3);
+}
+
+.progress .step {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--ink-3);
 }
 
 .progress li {
@@ -641,8 +767,9 @@ input:focus-visible {
 }
 
 .progress .when {
+  padding-left: 13px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--ink-3);
 }
 
@@ -710,7 +837,7 @@ input:focus-visible {
 .approve {
   right: 16px;
   bottom: 16px;
-  width: min(400px, calc(100vw - 32px));
+  width: min(420px, calc(100vw - 32px));
   padding: 16px 18px;
   animation-delay: 140ms;
 }
@@ -777,16 +904,45 @@ input:focus-visible {
 .diff-meta strong {
   font-family: var(--mono);
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink);
+}
+
+.diff-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.diff-env {
+  color: var(--ink-3);
+}
+
+.approve-pledge {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.approve-pledge .icon {
+  margin-top: 2px;
+  color: var(--amber);
 }
 
 .diff {
   margin: 0;
   padding: 4px 0;
   font-family: var(--mono);
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.9;
 }
 
 .diff div {
@@ -853,7 +1009,8 @@ input:focus-visible {
 
 .approve-done {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  line-height: 1.4;
   gap: 8px;
   margin-top: 14px;
   font-size: 14px;
@@ -898,7 +1055,7 @@ input:focus-visible {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(760px, 100vw);
+  width: min(800px, 100vw);
   background: var(--panel-solid);
   border-left: 1px solid var(--panel-line);
   box-shadow: -24px 0 60px rgba(2, 8, 20, 0.5);
@@ -941,10 +1098,68 @@ input:focus-visible {
   align-content: start;
 }
 
+/* grid items shrink to the drawer, so a wide table scrolls inside its own wrapper */
+.drawer-body > * {
+  min-width: 0;
+}
+
 .drawer-body h3 {
-  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
   font-weight: 600;
   margin-bottom: 10px;
+}
+
+.mode-tag {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--sky-bg);
+  color: var(--sky);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.section-note {
+  margin: -4px 0 10px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.why {
+  display: grid;
+  gap: 10px;
+}
+
+.why h3 {
+  margin-bottom: 0;
+}
+
+.why-cause,
+.why-llm {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.why-llm {
+  color: var(--ink-2);
+  padding-left: 12px;
+  border-left: 2px solid var(--panel-line-strong);
+}
+
+.src-tag {
+  display: block;
+  width: fit-content;
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.src-tag.llm-tag {
+  color: var(--ink-2);
 }
 
 .evidence-line {
@@ -1019,7 +1234,57 @@ tr.chosen td {
 .matrix th.flag-col code {
   background: none;
   padding: 0;
-  font-size: 11px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.matrix td {
+  padding-top: 9px;
+  padding-bottom: 9px;
+  font-size: 13.5px;
+}
+
+/* the culprit column reads as one red lane down the table */
+.matrix th.culprit,
+.matrix td.culprit-col {
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.matrix tr.confirm-row td:first-child {
+  font-weight: 600;
+}
+
+.result {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.result-PASS {
+  color: var(--green);
+  background: var(--green-bg);
+}
+
+.result-FAIL {
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+.result-INCONCLUSIVE {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 14px;
   color: var(--ink-2);
 }
 
@@ -1029,8 +1294,8 @@ tr.chosen td {
 
 .dot {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--sky);
 }
@@ -1038,6 +1303,15 @@ tr.chosen td {
 .dot-culprit {
   background: var(--red);
   box-shadow: 0 0 6px var(--red);
+}
+
+td:first-child {
+  white-space: nowrap;
+}
+
+.matrix td:first-child {
+  white-space: normal;
+  min-width: 108px;
 }
 
 .phase-note {
@@ -1063,8 +1337,8 @@ tr.chosen td {
   margin: 0;
   padding: 14px;
   overflow: auto;
-  max-height: 320px;
-  font-size: 12px;
+  max-height: 560px;
+  font-size: 12.5px;
   line-height: 1.6;
   color: var(--ink-2);
 }
@@ -1102,7 +1376,7 @@ tr.chosen td {
 
 .log li {
   display: grid;
-  grid-template-columns: 70px 80px 1fr;
+  grid-template-columns: 96px 76px 1fr;
   gap: 10px;
   align-items: baseline;
   padding: 7px 0;
@@ -1117,6 +1391,7 @@ tr.chosen td {
   font-family: var(--mono);
   font-size: 11.5px;
   color: var(--ink-3);
+  white-space: nowrap;
 }
 
 .log-action {
@@ -1139,7 +1414,7 @@ tr.chosen td {
 
 .drawer-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   margin: 0;
   padding-top: 14px;
@@ -1155,6 +1430,12 @@ tr.chosen td {
   margin: 2px 0 0;
   font-size: 16px;
   font-weight: 500;
+}
+
+.drawer-stats .of {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
 }
 
 /* ---------- Inbox (hangar) ---------- */
@@ -1218,6 +1499,12 @@ tr.chosen td {
   bottom: 28px;
   max-width: 520px;
   animation: hud-in 520ms var(--ease-out) 80ms both;
+}
+
+/* the copy can sit over the first pad: a soft shadow of the scene colour keeps it readable */
+.hangar-copy h1,
+.hangar-copy p {
+  text-shadow: 0 1px 14px rgba(14, 26, 45, 0.95), 0 0 2px rgba(14, 26, 45, 0.9);
 }
 
 .hangar-copy h1 {
@@ -1309,6 +1596,36 @@ tr.chosen td {
   height: 60px;
   border-radius: var(--r);
   background: rgba(214, 232, 255, 0.05);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+.list-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--panel-line);
+  background: rgba(214, 232, 255, 0.03);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.list-state .icon {
+  margin-top: 3px;
+}
+
+.list-state-error {
+  border-color: rgba(248, 113, 113, 0.35);
+  background: var(--red-bg);
+}
+
+.list-state-error .icon {
+  color: var(--red);
+}
+
+.list-state code {
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Responsive ---------- */
@@ -1358,10 +1675,41 @@ tr.chosen td {
 
   .rows a {
     grid-template-columns: auto 1fr;
+    gap: 8px 12px;
+  }
+
+  /* the status pill drops under the text, in the text column */
+  .rows a .pill {
+    grid-column: 2;
+    justify-self: start;
   }
 
   .rows a .row-time {
     display: none;
+  }
+
+  .row-sub {
+    overflow-wrap: anywhere;
+  }
+
+  .drawer-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .progress {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px 18px;
+  }
+}
+
+@media (min-width: 901px) {
+  /* over the scene the summary stays three lines; the full text is in Evidence */
+  .summary p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
   }
 }
 
@@ -1392,6 +1740,45 @@ tr.chosen td {
 }
 
 @media (max-width: 640px) {
+  .chip {
+    display: none;
+  }
+
+  .hangar-top .demo-chip {
+    margin-left: auto;
+  }
+
+  /* the copy sits on a fade of the scene colour, so it stays readable over the robots */
+  .hangar-copy {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: none;
+    padding: 56px 16px 18px;
+    background: linear-gradient(180deg, transparent, rgba(14, 26, 45, 0.92) 42%);
+    pointer-events: none;
+  }
+
+  .hangar-copy h1 {
+    font-size: 26px;
+  }
+
+  .hangar-copy p {
+    font-size: 14.5px;
+  }
+
+  .list {
+    padding: 20px 16px 48px;
+  }
+
+  .log li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .log-detail {
+    grid-column: 1 / -1;
+  }
+
   .hud-top {
     flex-wrap: wrap;
     gap: 6px 8px;

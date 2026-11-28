@@ -345,7 +345,9 @@ function CameraRig() {
     const dist = aspect >= 1.45 ? 13.2 : 6.3 / (Math.tan((17 * Math.PI) / 180) * aspect);
     camera.position.z = dist; // snap: a resize should frame the cast at once, not drift
     camera.position.y = 4.6 * (dist / 13.2) * 0.85 + 0.7;
-    camera.lookAt(0.3, -0.2, -1.2);
+    // wide screens float the story and approval panels over the lower half, so aim lower there:
+    // the cast moves up the frame and the pod arc stays clear of the story panel
+    camera.lookAt(0.3, size.width > 900 ? -1.0 : -0.2, -1.2);
   });
   return null;
 }

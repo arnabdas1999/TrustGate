@@ -25,9 +25,12 @@ function describe(status: InvestigationStatus, hasRollback: boolean): [Tone, str
     case "approved":
       return ["blue", "Approved. The gate is writing the change to Flagsmith."];
     case "applied":
-      return ["blue", "Written to Flagsmith. Reading back what Flagsmith serves (up to 60 s)."];
+      return ["blue", "Written to Flagsmith. Reading back what Flagsmith serves for the incident identity (up to 60 s)."];
     case "verified":
-      return ["green", "Verified: Flagsmith serves the repair to the affected identities."];
+      return [
+        "green",
+        "Verified by read-back: Flagsmith serves the fix for the incident identity, and the change is in the environment document. The agent was not re-run after the write.",
+      ];
     case "failed":
       return hasRollback
         ? ["red", "The repair was written, but Flagsmith did not serve it as expected. A rollback is proposed below."]

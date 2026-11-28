@@ -76,7 +76,12 @@ export function InvestigationList() {
         <h2>Incidents</h2>
         {!data ? (
           error ? (
-            <p className="error">Could not reach the API: {error}</p>
+            <p className="list-state list-state-error" role="alert">
+              <Icon name="alert" />
+              <span>
+                Could not reach the TrustGate API: <code>{error}</code>. Retrying every 2 seconds.
+              </span>
+            </p>
           ) : (
             <div style={{ display: "grid", gap: 8 }} aria-busy="true" aria-label="Loading incidents">
               <div className="skeleton" />
@@ -84,7 +89,10 @@ export function InvestigationList() {
             </div>
           )
         ) : data.length === 0 ? (
-          <p className="muted">No incidents yet. They appear here when an agent alert starts one.</p>
+          <p className="list-state">
+            <Icon name="info" />
+            <span>No incidents yet. One appears here when an agent alert starts an investigation.</span>
+          </p>
         ) : (
           <ul className="rows">
             {data.map((inv) => (

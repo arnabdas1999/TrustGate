@@ -30,10 +30,12 @@ export function SearchMatrix({
     .filter((s) => s.phase === "search" || s.phase === "escalate")
     .reduce((sum, s) => sum + s.runs, 0);
   const exhaustive = 2 ** suspects.length * 3;
+  const done = culprits.length > 0;
 
   return (
     <>
-      <div className="table-wrap">
+      {steps.length === 0 && <p className="muted">No replays yet. Rows appear as the sandbox tests each configuration.</p>}
+      <div className="table-wrap" hidden={steps.length === 0}>
         <table className="matrix">
           <thead>
             <tr>
@@ -53,15 +55,17 @@ export function SearchMatrix({
             {steps.map((step, i) => {
               const applied = new Set(step.changes.map((c) => c.flag));
               const override = Object.keys(step.config.segment_overrides).length > 0;
+              const hit = step.changes.some((c) => culpritFlags.has(c.flag));
               return (
-                <tr key={i}>
+                <tr key={i} className={step.phase === "confirm" && hit ? "confirm-row" : undefined}>
                   <td>
                     {PHASE_LABEL[step.phase]}
+                    {step.changes.length === 0 && <span className="phase-note">baseline, no release changes</span>}
                     {override && <span className="phase-note">with segment override</span>}
                     {!step.fresh && <span className="phase-note">cached</span>}
                   </td>
                   {suspects.map((s) => (
-                    <td key={s.flag} className="dot-cell">
+                    <td key={s.flag} className={`dot-cell${culpritFlags.has(s.flag) ? " culprit-col" : ""}`}>
                       {applied.has(s.flag) && (
                         <>
                           <span className={`dot${culpritFlags.has(s.flag) ? " dot-culprit" : ""}`} aria-hidden />
@@ -72,7 +76,9 @@ export function SearchMatrix({
                   ))}
                   <td className="num">{step.runs}</td>
                   <td className="num">{step.failures}</td>
-                  <td className={`outcome outcome-${step.outcome}`}>{OUTCOME_LABEL[step.outcome]}</td>
+                  <td>
+                    <span className={`result result-${step.outcome}`}>{OUTCOME_LABEL[step.outcome]}</span>
+                  </td>
                 </tr>
               );
             })}
@@ -81,7 +87,15 @@ export function SearchMatrix({
       </div>
       {suspects.length > 0 && (
         <p className="footnote">
-          {searchRuns} search runs so far. Trying every combination would take {2 ** suspects.length}{" "}
+          <span className="legend">
+            <span className="dot" aria-hidden /> change applied
+          </span>
+          {done && (
+            <span className="legend">
+              <span className="dot dot-culprit" aria-hidden /> culprit
+            </span>
+          )}
+          {searchRuns} search runs{done ? "" : " so far"}. Trying every combination would take {2 ** suspects.length}{" "}
           configurations × 3 = {exhaustive} runs.
         </p>
       )}
