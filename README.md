@@ -101,6 +101,7 @@ diagnose and no way to apply a fix.
 | Edge identities (remote evaluation) | After the write, what Flagsmith actually serves a tier-0 and a non-tier-0 identity | `verifier/readback.py` |
 | Feature version history | When each write landed, matched to the gate's audit row by version uuid | `gate/service.py` |
 | Flagsmith CLI (`flagsmith eval`) | An independent read of what an identity is served, after a write and in the manual arm | `bench/runbook.md` |
+| Feature Health (beta, Webhook provider) | When search isolates the culprit, TrustGate marks that flag unhealthy in Flagsmith, with the incident and investigation as the reason; after the approved repair is verified, healthy again. Opt-in (`FEATURE_HEALTH_WEBHOOK_URL`); a failed report never changes the outcome | `orchestrator/health.py` |
 
 **Flags drive the agents.** OpsPilot and VaultGuard read their model, prompt version, tool
 policy, step limit and context mode from Flagsmith per request, with trusted traits (`env`,
@@ -170,6 +171,15 @@ commands need the organisation key, which stays in the gate.
   repair (it protects every high-risk identity, not just the one that failed).
 - **Environment webhooks:** they would let Flagsmith tell TrustGate a release was published,
   but they need a public URL to the API; the demo starts from a captured incident instead.
+
+**Feature Health.** With `FEATURE_HEALTH_WEBHOOK_URL` set (the URL Flagsmith generates for a
+Webhook provider under Project Settings > Feature Health; it's a credential and never logged),
+TrustGate reports to Flagsmith itself: the culprit flag is marked unhealthy in that environment
+as soon as search isolates it, with a reason naming the incident and the investigation, and
+healthy again once the approved repair is verified. So the Flagsmith dashboard shows which flag
+broke the agent while the human is still deciding. Flagsmith answers HTTP 400 to a reason
+without `url_blocks`, even though its docs mark the field optional; TrustGate always sends one.
+The eval ran with it off.
 
 **Audit trail.** On our plan, Flagsmith's audit endpoint returned HTTP 500 or no entries, and
 v2 versions record no author for API-key writes. So the gate keeps its own append-only,
