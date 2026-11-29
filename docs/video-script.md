@@ -1,5 +1,7 @@
 # Demo video: script and shot list (about 3:30)
 
+> Planning record. The final films are linked in the README: the 2:53 demo and the 6:36 walkthrough.
+
 Recorded on Naman's Mac (Ollama with the local models, the Flagsmith dashboard seat). Target
 3:30, hard cap 4:00. The rules ask only for "a short demo video of the working project" (rule 8;
 no length is set).
