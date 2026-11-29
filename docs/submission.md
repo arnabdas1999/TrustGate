@@ -1,7 +1,7 @@
 # Submission text (Toggle Wars, Track 2)
 
 Drafted for pasting into the WeMakeDevs submission form. The demo video link is filled in
-(6:36). Every number here is measured (`bench/results.md`); nothing claims a speed-up over a
+(2:53, under the form's 3-minute limit; the 6:36 walkthrough is linked beside it). Every number here is measured (`bench/results.md`); nothing claims a speed-up over a
 person, because no manual baseline was run.
 
 ## Project name
@@ -57,7 +57,8 @@ unattended, with under a minute of human attention.
 ## Links
 
 - Repository: https://github.com/arnabdas1999/TrustGate
-- Demo video: https://youtu.be/zR3ZMvXmr1Q
+- Demo video (2:53): https://youtu.be/auRecGqIVq4
+- Full walkthrough (6:36): https://youtu.be/zR3ZMvXmr1Q
 - Final report (PDF): https://github.com/arnabdas1999/TrustGate/blob/main/docs/TrustGate-final-report.pdf
 - Results: https://github.com/arnabdas1999/TrustGate/blob/main/bench/results.md
 
@@ -84,5 +85,6 @@ a WeMakeDevs account. Check all three are.
 - A 3D line-up UI that replays the recorded search, and a pre-registered benchmark with sealed
   answer keys: right culprit in 12 of 12 runs, 88.5–100% of each release kept.
 
-Demo video: https://youtu.be/zR3ZMvXmr1Q · Final report: `docs/TrustGate-final-report.pdf` (attached) ·
+Demo video (2:53): https://youtu.be/auRecGqIVq4 · Full walkthrough (6:36): https://youtu.be/zR3ZMvXmr1Q ·
+Final report: `docs/TrustGate-final-report.pdf` (attached) ·
 Results: `bench/results.md`.
