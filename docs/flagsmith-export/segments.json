@@ -1,0 +1,107 @@
+{
+  "_export": {
+    "args": {
+      "id": "<segment_id>",
+      "project_pk": 56664
+    },
+    "exported_at_utc": "2026-11-29T06:43:59Z",
+    "read_via": "TrustGate MCP server -> gate POST /gate/read (read-only)",
+    "tool": "get_project_segment"
+  },
+  "high_value_wires": {
+    "cohort": null,
+    "created_at": "2026-11-27T04:29:25.085486Z",
+    "description": "",
+    "feature": null,
+    "has_overrides": false,
+    "id": 1206341,
+    "managed_by": "",
+    "membership_counts": [],
+    "metadata": [],
+    "name": "high_value_wires",
+    "project": 56664,
+    "rules": [
+      {
+        "conditions": [],
+        "id": 4345007,
+        "rules": [
+          {
+            "conditions": [
+              {
+                "description": null,
+                "id": 84326791,
+                "operator": "GREATER_THAN_INCLUSIVE",
+                "property": "amount_usd",
+                "value": "10000"
+              },
+              {
+                "description": null,
+                "id": 84326792,
+                "operator": "EQUAL",
+                "property": "new_vendor",
+                "value": "true"
+              }
+            ],
+            "id": 4345008,
+            "type": "ANY"
+          }
+        ],
+        "type": "ALL"
+      }
+    ],
+    "updated_at": "2026-11-27T04:29:25.096433Z",
+    "uuid": "f77ce155-acb3-460b-b540-af751d1f45cf",
+    "version_of": 1206341
+  },
+  "tier0_production": {
+    "cohort": null,
+    "created_at": "2026-11-26T18:02:08.282380Z",
+    "description": "",
+    "feature": null,
+    "has_overrides": false,
+    "id": 1205876,
+    "managed_by": "",
+    "membership_counts": [],
+    "metadata": [],
+    "name": "tier0_production",
+    "project": 56664,
+    "rules": [
+      {
+        "conditions": [],
+        "id": 4344134,
+        "rules": [
+          {
+            "conditions": [
+              {
+                "description": null,
+                "id": 84325937,
+                "operator": "EQUAL",
+                "property": "env",
+                "value": "prod"
+              }
+            ],
+            "id": 4344135,
+            "type": "ANY"
+          },
+          {
+            "conditions": [
+              {
+                "description": null,
+                "id": 84325938,
+                "operator": "EQUAL",
+                "property": "tier",
+                "value": "0"
+              }
+            ],
+            "id": 4344136,
+            "type": "ANY"
+          }
+        ],
+        "type": "ALL"
+      }
+    ],
+    "updated_at": "2026-11-26T18:02:08.291808Z",
+    "uuid": "b41271ce-6419-4b49-9975-ef8c9adfda69",
+    "version_of": 1205876
+  }
+}

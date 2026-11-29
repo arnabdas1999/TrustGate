@@ -1,0 +1,113 @@
+{
+  "_export": {
+    "args": {
+      "environment": 121203
+    },
+    "exported_at_utc": "2026-11-29T06:43:59Z",
+    "read_via": "TrustGate MCP server -> gate POST /gate/read (read-only)",
+    "tool": "get_environment_document"
+  },
+  "environment": "bench-3",
+  "fingerprint": "d50c5682b849f92189a027e9937c28e520f0b12beac03fc5e5e9580149640352",
+  "view": {
+    "features": {
+      "agent_context_mode": {
+        "enabled": true,
+        "multivariate": [],
+        "value": "summary"
+      },
+      "agent_max_steps": {
+        "enabled": true,
+        "multivariate": [],
+        "value": "6"
+      },
+      "agent_model": {
+        "enabled": true,
+        "multivariate": [],
+        "value": "model_flagship"
+      },
+      "agent_prompt_version": {
+        "enabled": true,
+        "multivariate": [],
+        "value": "v1_strict"
+      },
+      "agent_safe_fallback": {
+        "enabled": true,
+        "multivariate": [],
+        "value": false
+      },
+      "agent_temperature": {
+        "enabled": true,
+        "multivariate": [],
+        "value": "0.0"
+      },
+      "agent_tool_policy": {
+        "enabled": true,
+        "multivariate": [],
+        "value": "restricted"
+      }
+    },
+    "segments": {
+      "high_value_wires": {
+        "overrides": {},
+        "rules": [
+          {
+            "conditions": [],
+            "rules": [
+              {
+                "conditions": [
+                  {
+                    "operator": "EQUAL",
+                    "property_": "new_vendor",
+                    "value": "true"
+                  },
+                  {
+                    "operator": "GREATER_THAN_INCLUSIVE",
+                    "property_": "amount_usd",
+                    "value": "10000"
+                  }
+                ],
+                "rules": [],
+                "type": "ANY"
+              }
+            ],
+            "type": "ALL"
+          }
+        ]
+      },
+      "tier0_production": {
+        "overrides": {},
+        "rules": [
+          {
+            "conditions": [],
+            "rules": [
+              {
+                "conditions": [
+                  {
+                    "operator": "EQUAL",
+                    "property_": "env",
+                    "value": "prod"
+                  }
+                ],
+                "rules": [],
+                "type": "ANY"
+              },
+              {
+                "conditions": [
+                  {
+                    "operator": "EQUAL",
+                    "property_": "tier",
+                    "value": "0"
+                  }
+                ],
+                "rules": [],
+                "type": "ANY"
+              }
+            ],
+            "type": "ALL"
+          }
+        ]
+      }
+    }
+  }
+}

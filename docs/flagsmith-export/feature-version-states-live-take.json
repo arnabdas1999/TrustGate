@@ -1,0 +1,63 @@
+{
+  "_export": {
+    "args": {
+      "environment_feature_version_pk": "6c6ece3f-720b-4794-8430-61299620d898",
+      "environment_pk": 121201,
+      "feature_pk": 306127
+    },
+    "exported_at_utc": "2026-11-29T06:43:59Z",
+    "read_via": "TrustGate MCP server -> gate POST /gate/read (read-only)",
+    "tool": "get_environment_feature_version_states"
+  },
+  "feature": "agent_prompt_version",
+  "feature_states": [
+    {
+      "change_request": null,
+      "created_at": "2026-11-29T04:59:11.343894Z",
+      "deleted_at": null,
+      "enabled": true,
+      "environment": 121201,
+      "feature": 306127,
+      "feature_segment": null,
+      "feature_state_value": {
+        "boolean_value": null,
+        "integer_value": null,
+        "string_value": "v2_fast",
+        "type": "unicode"
+      },
+      "id": 1902780,
+      "identity": null,
+      "live_from": null,
+      "multivariate_feature_state_values": [],
+      "updated_at": "2026-11-29T04:59:11.343900Z",
+      "uuid": "6ec51c23-ca77-43f0-a036-f4973716cb13"
+    },
+    {
+      "change_request": null,
+      "created_at": "2026-11-29T04:59:11.386595Z",
+      "deleted_at": null,
+      "enabled": true,
+      "environment": 121201,
+      "feature": 306127,
+      "feature_segment": {
+        "id": 353752,
+        "priority": 0,
+        "segment": 1205876,
+        "uuid": "485a3394-b2cf-4f2a-8cb4-ae4aba26d44f"
+      },
+      "feature_state_value": {
+        "boolean_value": null,
+        "integer_value": null,
+        "string_value": "v1_strict",
+        "type": "unicode"
+      },
+      "id": 1902781,
+      "identity": null,
+      "live_from": null,
+      "multivariate_feature_state_values": [],
+      "updated_at": "2026-11-29T04:59:11.386610Z",
+      "uuid": "76b2dcc1-16f7-4875-a11b-934a75376366"
+    }
+  ],
+  "version_uuid": "6c6ece3f-720b-4794-8430-61299620d898"
+}
