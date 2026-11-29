@@ -1,53 +1,71 @@
 ---
 name: TrustGate
-description: The investigation as a living 3D stage, with a frosted heads-up display floating over it.
+description: A night line-up of changed flags; the investigator works along the row, a glass gate shuts over the culprit, and one dock beside the scene tells the story a tab at a time.
 colors:
-  scene: "#0e1a2d"
-  scene-raised: "#15243a"
-  panel: "rgba(13, 22, 38, 0.72)"
-  panel-solid: "#111d31"
-  panel-line: "rgba(214, 232, 255, 0.12)"
-  panel-line-strong: "rgba(214, 232, 255, 0.22)"
-  well: "rgba(2, 8, 20, 0.45)"
-  ink: "#f2f6fc"
-  ink-2: "#c3cfdf"
-  ink-3: "#93a3b8"
+  scene: "#0a1024"
+  scene-2: "#121a38"
+  scene-floor: "#10162e"
+  panel: "rgba(12, 17, 38, 0.8)"
+  panel-solid: "#0d1329"
+  panel-line: "rgba(190, 210, 255, 0.14)"
+  panel-line-strong: "rgba(190, 210, 255, 0.26)"
+  ink: "#f6f8ff"
+  ink-2: "#bcc6e4"
+  ink-3: "#8f9bc2"
   amber: "#fbbf24"
-  sky: "#7dd3fc"
+  amber-bg: "rgba(251, 191, 36, 0.14)"
+  sky: "#5ee6ff"
+  sky-bg: "rgba(94, 230, 255, 0.12)"
   green: "#4ade80"
-  green-hover: "#6ee7a0"
+  green-bg: "rgba(74, 222, 128, 0.13)"
   on-green: "#052e16"
   red: "#f87171"
+  red-bg: "rgba(248, 113, 113, 0.13)"
+  grey-bg: "rgba(195, 207, 223, 0.1)"
+  del-bg: "rgba(248, 113, 113, 0.16)"
   del-ink: "#fda4a4"
+  ins-bg: "rgba(74, 222, 128, 0.16)"
   ins-ink: "#86efac"
-  plastic-white: "#f1f2f7"
-  prop-white: "#e8eaf2"
-  visor: "#0d1426"
-  team-opspilot: "#f59e0b"
-  team-vaultguard: "#14b8a6"
-  team-gatekeeper: "#3b82f6"
-  token-culprit: "#ef4444"
-  token-fixed: "#22c55e"
-  sealed-slate: "#64748b"
-  zone-ring: "#3d7cc9"
-  key-light: "#d6e8ff"
-  rim-light: "#9cc9ff"
+  graphite: "#8b90a0"
+  visor: "#050506"
+  pad: "#232a45"
+  pad-rest: "#7f8bb3"
+  gate-glass: "#cdd9f3"
+  fixed-ring: "#c9ffdd"
+  rim-cool: "#5ee6ff"
+  rim-warm: "#ff8a4c"
+  cast-1: "#9db4e8"
+  cast-2: "#d3dbee"
+  cast-3: "#7fa2dc"
+  cast-4: "#b6c4e2"
 typography:
+  film-line:
+    fontFamily: "Geist Sans, Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(32px, 4.6vw, 70px)"
+    fontWeight: 500
+    lineHeight: 0.98
+    letterSpacing: "-0.05em"
   display:
     fontFamily: "Geist Sans, Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "40px"
-    fontWeight: 600
-    lineHeight: 1.08
+    fontSize: "clamp(26px, 3.1vw, 46px)"
+    fontWeight: 500
+    lineHeight: 1.06
     letterSpacing: "-0.035em"
+  count:
+    fontFamily: "Geist Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    fontSize: "clamp(64px, 9vw, 132px)"
+    fontWeight: 500
+    lineHeight: 0.9
+    letterSpacing: "-0.05em"
   headline:
     fontFamily: "Geist Sans, Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "24px"
+    fontSize: "27px"
     fontWeight: 600
     lineHeight: 1.2
-    letterSpacing: "-0.025em"
+    letterSpacing: "-0.02em"
   title:
     fontFamily: "Geist Sans, Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "16px"
+    fontSize: "19px"
     fontWeight: 600
     lineHeight: 1.3
     letterSpacing: "-0.02em"
@@ -60,259 +78,275 @@ typography:
     fontFamily: "Geist Sans, Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "13.5px"
     fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.5
   label:
-    fontFamily: "Geist Sans, Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "12.5px"
+    fontFamily: "Geist Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    fontSize: "12px"
     fontWeight: 500
     lineHeight: 1.3
+    letterSpacing: "0"
   mono:
     fontFamily: "Geist Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-    fontSize: "13px"
-    fontWeight: 500
-    lineHeight: 1.6
+    fontSize: "12.5px"
+    fontWeight: 400
+    lineHeight: 1.5
     fontFeature: "tnum"
 rounded:
   xs: "4px"
   sm: "6px"
-  md: "8px"
-  pill: "999px"
+  md: "10px"
+  lg: "14px"
+  dock: "16px"
+  full: "999px"
 spacing:
-  xs: "6px"
+  hairline: "1px"
+  xs: "4px"
   sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "28px"
-  2xl: "32px"
+  md: "16px"
+  lg: "24px"
+  gutter: "32px"
+  section: "72px"
 components:
   button:
-    backgroundColor: "rgba(214, 232, 255, 0.06)"
+    backgroundColor: "rgba(255, 255, 255, 0.06)"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
     rounded: "{rounded.sm}"
     padding: "0 16px"
     height: "44px"
-  button-hover:
-    backgroundColor: "rgba(214, 232, 255, 0.12)"
   button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.scene}"
+    rounded: "{rounded.sm}"
+    padding: "0 16px"
+    height: "44px"
+  button-approve:
     backgroundColor: "{colors.green}"
     textColor: "{colors.on-green}"
     rounded: "{rounded.sm}"
     padding: "0 16px"
     height: "44px"
-  button-primary-hover:
-    backgroundColor: "{colors.green-hover}"
   button-reject:
     backgroundColor: "transparent"
     textColor: "{colors.red}"
     rounded: "{rounded.sm}"
     padding: "0 16px"
     height: "44px"
-  button-ghost:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink-3}"
-    rounded: "{rounded.sm}"
-    padding: "0 8px"
-    height: "32px"
-  input:
-    backgroundColor: "{colors.well}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
-    padding: "0 12px"
-    height: "44px"
-  hud-card:
+  dock:
     backgroundColor: "{colors.panel}"
     textColor: "{colors.ink}"
+    rounded: "{rounded.dock}"
+    padding: "8px 22px 20px"
+    width: "520px"
+  dock-tab:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink-3}"
     rounded: "{rounded.md}"
-    padding: "18px 20px"
-  status-pill:
-    rounded: "{rounded.pill}"
+    padding: "0 8px"
+    height: "44px"
+  dock-tab-on:
+    backgroundColor: "rgba(190, 210, 255, 0.1)"
+    textColor: "{colors.ink}"
+  needs-you-mark:
+    backgroundColor: "{colors.amber-bg}"
+    textColor: "{colors.amber}"
     typography: "{typography.label}"
-    padding: "0 10px"
-    height: "24px"
+    rounded: "{rounded.xs}"
+    padding: "2px 7px"
+  status-pill:
+    typography: "{typography.label}"
+    rounded: "{rounded.xs}"
+    padding: "0 8px"
+    height: "22px"
   scene-tag:
-    backgroundColor: "rgba(10, 18, 32, 0.82)"
+    backgroundColor: "rgba(10, 16, 36, 0.86)"
     textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.full}"
     padding: "6px 11px"
-  diff-card:
-    backgroundColor: "rgba(2, 8, 20, 0.35)"
-    textColor: "{colors.ink}"
-    typography: "{typography.mono}"
-    rounded: "{rounded.sm}"
-  evidence-drawer:
+  drawer:
     backgroundColor: "{colors.panel-solid}"
     textColor: "{colors.ink}"
-    width: "min(760px, 100vw)"
+    width: "min(900px, 100vw)"
+  approve-result:
+    backgroundColor: "{colors.green-bg}"
+    textColor: "{colors.green}"
+    rounded: "{rounded.md}"
+    padding: "14px 16px"
 ---
 
 # Design System: TrustGate
 
 ## Overview
 
-**Creative North Star: "The Twilight Studio"**
+**Creative North Star: "The Line-up"**
 
-An investigation is staged, not tabulated. A deep navy studio floor under soft key and rim light holds a small cast of soft white plastic robots: the agent under test in its team colour, its replays sealed in glass sandbox pods that glow by outcome, a cobalt Gatekeeper before an amber energy-field gate, and a Prod robot on a platform behind it. The search, the culprit, the gate and the fix are objects on that stage, driven by real investigation data, and the person can drag to look around and click a pod to read its step.
+Every flag a release changed stands in a row as a small graphite robot on its own lit pad, in a night-blue room lit cyan from the left and warm orange from the right. The investigator (a larger robot on a cyan-ringed pedestal) works along the row; a column of cyan light marks whoever is being replayed; the innocent step back, the culprit steps forward under a red ring, and a capsule of clear glass (the gate) comes down over it alone until a person approves. On approval the glass lifts, the culprit's ring turns pale mint, it steps out further and celebrates, and the rest are kept. The scene is a React Three Fiber canvas built from primitives, driven by the real investigation data.
 
-The interface is a heads-up display floating over the scene: frosted navy panels with hairline edges, Geist for words and Geist Mono for anything a machine produced (flags, values, ids, times, calls). Density is calm: one story panel, one approval panel, one top bar; everything else lives in the evidence drawer. Colour does jobs only, and the same four status colours carry meaning on the HUD and in the scene, so a red pod, a red pill and a red diff line all say the same thing.
+The interface does not float panels all over the scene any more. On the investigation page there is one bar across the top and one dock, standing down the right side on a wide screen (centred under the scene below 901px), with three tabs: "What broke", "How we know", "The fix" (or "The rollback", or "Fixed"). The page brings forward the tab that matters now; the others wait. Everything deep (the full search table, repairs tested, the exact call, gate activity) lives in the Evidence drawer. The landing page opens on a short film of the same line-up, with one plain caption at a time, and then reads as a page: measured numbers, incident cards, how it works, and rollback against TrustGate.
 
-Motion is strong ease-out and spent once: panels rise and fade on load, pods scale in staggered, characters idle softly, and the single dramatic moment is approval, when the gate opens and the culprit token turns green and flies to Prod. Under reduced motion every element holds a still, legible pose.
+Colour does jobs only. Amber means "needs you" and nothing else; cyan is the investigator and anything under the scan or being written; green is cleared or fixed; red is the culprit or a failure; grey is inconclusive or a plain fact. The cast wears cool neutrals. Text is Geist, anything a machine produced is Geist Mono, everything is sentence case, and nothing is smaller than 12px.
 
 **Key Characteristics:**
-- Full-viewport React Three Fiber stage; procedural characters from primitives, no downloaded assets.
-- Frosted HUD panels over the scene; a solid panel only where it covers the scene entirely (drawer).
-- Four status colours with fixed jobs shared by HUD and scene; team colours live on characters.
-- Geist Sans and Geist Mono, self-hosted; tabular numerals for every value.
-- Sharp-ish radii (6px and 8px) for a developer tool; pills only for status.
-- Dark only (`color-scheme: dark`); no violet anywhere.
+- Near-black indigo room (scene `#0a1024`) with a faint perspective grid floor and two coloured rim lights; dark only.
+- A neutral graphite cast on dark pads; state lives in pad rings, eye and antenna lights, the scan column and the glass gate, never in the robot's shell.
+- One dock, one tab at a time, beside the scene; one top bar; one drawer for depth.
+- Amber reserved for "needs you"; sky cyan for the scan; green and red for outcomes; grey for inconclusive.
+- Geist Sans and Geist Mono, self-hosted; mono labels at 12px with no tracking; sentence case throughout.
+- Strong ease-out, entrances once, hover only on hovering devices, everything at rest under reduced motion.
 
 ## Colors
 
-A twilight navy field with soft white plastic, lit by four saturated status colours that each mean one thing.
+A cold, near-black indigo field where light is spent only on state and on one person-sized decision.
 
 ### Primary
-- **Verified Green** (green): the one action colour and the "verified" state. Fills the Approve button (text in Deep Forest on-green), the brand mark, done timeline nodes, passing pods, the chosen repair row tint, evidence callouts, inserted diff lines (ins-ink), the opened gate ring and the celebration sparkles at Prod.
+- **Ice White** (ink): the primary action colour as well as the text colour. Primary buttons ("Find it yourself", "Sign in") are solid ink with scene-coloured text; the active tab's number fills with ink.
+- **Verified Green** (green, on Deep Forest on-green): cleared and fixed states, the approve button (the only green button), the result line once verified, insertion lines in the diff (ins-ink on ins-bg), passing tallies.
 
 ### Secondary
-- **Needs-You Amber** (amber): waiting on a human. The proposed status pill, the waiting approval panel's edge glow and countdown, the locked gate's energy field, inconclusive pods, the dashed demo-data chip.
-- **Running Sky** (sky): work in progress and focus. Live status pills, the run-budget meter, links, caret, selection, focus rings, the robots' idle and searching antenna and eye light, the gate while the change is being written.
-- **Failed Red** (red): broken or refused. Failed pods, culprit flags in code chips, deleted diff lines (del-ink), refused log actions, read-back failures, the "Prod not yet fixed" label dot.
+- **Needs-You Amber** (amber on amber-bg): the "Needs approval" status pill, the "needs you" mark on the tab that holds the ask, the dock's border while it asks (`rgba(251, 191, 36, 0.5)`), and the waiting countdown. Nothing else.
+- **Scan Cyan** (sky on sky-bg): the investigator (its ear pods, pedestal ring and tag), the replay column, a gate being written, live lines, links, focus rings, the open pip in the search grid.
+- **Culprit Red** (red on red-bg): the culprit's pad ring, tag and code chip, failing tallies, deletion lines (del-ink on del-bg), the alarm flash of the room on the landing film, the reject button.
+- **Inconclusive Grey** (ink-2 on grey-bg): inconclusive results and tallies, wide-scope ("everyone") changes, demo and recorded-run chips, notices that are facts rather than asks.
 
-### Tertiary (the cast)
-- **Soft Plastic White** (plastic-white, prop-white): robot bodies, pod pedestals, gate pillars and the Prod platform, as clearcoated physical material (roughness 0.35 to 0.4).
-- **Night Visor** (visor): each robot's glossy face plate, behind glowing round eyes.
-- **OpsPilot Amber** (team-opspilot), **VaultGuard Teal** (team-vaultguard), **Gatekeeper Cobalt** (team-gatekeeper): team accents on robot ear pods, belly plate and boots, and on the small team marks in the HUD (the agent square in the top bar, the row mark in the inbox).
-- **Culprit Red** (token-culprit) and **Fixed Green** (token-fixed): the octahedral culprit token, deeper than the HUD red and green so the emissive glow stays saturated in the lit scene. It is red while held, green once it leaves the hand.
+### Tertiary (the scene)
+- **Graphite** (graphite) shells with a near-black **Visor** (visor) and **Pad** (pad) bases; an undecided pad ring is **Rest Blue-grey** (pad-rest).
+- **Cast neutrals** (cast-1 to cast-4, from `web/src/lib/cast.ts`, which cycles eight cool blue-greys): the trim each flag robot wears, and the agent's square mark in the bar. Only cool neutrals.
+- **Gate Glass** (gate-glass): the capsule over the culprit; it tints toward cyan only while the change is written.
+- **Fixed Ring** (fixed-ring): the pale mint ring of the one fixed flag, the brightest thing on the floor.
+- **Rim lights**: cool cyan (rim-cool) from the left and warm orange (rim-warm) from the right; the orange is light, never a state.
+- **Floor** (scene-floor) with grid lines `#27305a` and sections `#3b4680`, fogged into the scene colour.
 
 ### Neutral
-- **Twilight Navy** (scene): page and canvas background, fog colour, theme colour.
-- **Raised Navy** (scene-raised): the studio floor disc.
-- **Frost Panel** (panel) and **Solid Panel** (panel-solid): HUD panels over the scene; the drawer.
-- **Hairline** (panel-line) and **Strong Hairline** (panel-line-strong): panel edges, dividers, button outlines, timeline connectors.
-- **Well** (well): recessed fields under text input and code (inputs, the Flagsmith call block).
-- **Ink** (ink), **Ink 2** (ink-2), **Ink 3** (ink-3): primary text, secondary text, muted metadata (Ink 3 holds 6.4:1 on the panel).
-- **Sealed Slate** (sealed-slate): the gate ring and dot when no change is pending.
-- **Zone Blue** (zone-ring): the faint ring marking the sandbox zone on the floor.
-- **Key Light** (key-light) and **Rim Light** (rim-light): the studio's cool key, hemisphere and rim light, plus the ambient dust sparkles; warm (#ffd8a8) and cyan (#a5f3fc) lightformers complete the reflections.
+- **Scene** (scene): page and canvas background, fog colour, text on primary buttons. **Scene 2** (scene-2) for raised regions.
+- **Panel** (panel): the dock, top bar and cards over the scene, with `blur(18px) saturate(120%)`. **Panel Solid** (panel-solid): the drawer and the sticky tab strip.
+- **Hairlines** (panel-line, panel-line-strong): every border; strong for buttons, chips and scene tags.
+- **Ink 2** (ink-2) for secondary copy; **Ink 3** (ink-3, 6.4:1 on the panel) for meta, hints, inactive tabs and ruled-out flags.
 
 ### Named Rules
-**The Colour Has a Job Rule.** Amber needs you, sky is running, green is verified, red failed. A status colour never decorates, and the same job keeps the same colour in the HUD and on the stage.
+**The Amber Means You Rule.** Amber appears only where a person is being asked to act: the waiting status, the tab mark, the asking dock, the countdown. Inconclusive, demo data and wide scope are grey.
 
-**The Team Colour Stays on the Cast Rule.** Team colours appear on robot plastic and on the small square team marks that name an agent. They never colour text, buttons, status or panels.
+**The Cast Wears No State Rule.** Flag robots wear graphite with cool neutral trim. State is carried by the pad ring, eye and antenna light, the scan column and the glass, so a red robot never exists; a red ring under a grey robot does.
 
-**The No Violet Rule.** The palette has no violet or purple at any step.
+**The Same Job, Same Colour Rule.** A colour means the same thing on the stage, in the dock, in the grid, in the drawer and in the pills: a red ring, a red pip, a red tally and a red diff line all say "culprit or failed".
 
 ## Typography
 
 **Display Font:** Geist Sans (with ui-sans-serif, system-ui)
+**Body Font:** Geist Sans
 **Label/Mono Font:** Geist Mono (with ui-monospace, SFMono-Regular, Menlo)
 
-**Character:** One neutral grotesque for every human sentence, its mono sibling for every machine value. Tight negative tracking on headings, plain sentence case everywhere, weights 400 to 600 only.
+**Character:** A quiet engineering sans with tight negative tracking at large sizes, paired with a mono for every flag, value, id, time, count and call. Large type is weight 500, not bold.
 
 ### Hierarchy
-- **Display** (600, 40px, 1.08, -0.035em; 30px under 900px): the inbox hangar headline only.
-- **Headline** (600, 24px, 1.2, -0.025em): the story panel's one-sentence verdict; an inline culprit flag sits in it as a red code chip at 0.8em.
-- **Title** (600, 16px; drawer heading 17px; section heads 14px to 15px): panel and drawer headings.
-- **Body** (400, 15px, 1.55): base text; 13.5px for story facts, step cards and evidence lines; 14px for the fix sentence and buttons. Hangar body copy caps at 46ch.
-- **Label** (500, 12.5px): status pills, meta lines, form labels, scene tags; table headers at 11.5px in Ink 3.
-- **Mono** (500, 13px, tabular numerals): flags, diff lines, ids, run counts, timestamps (11px to 12px), the Flagsmith call (12px, 1.6).
+- **Film line** (500, clamp 32px to 70px, 0.98): the landing film's one caption ("Five flags changed.", "Your call.").
+- **Count** (Geist Mono 500, clamp 64px to 132px, 0.9): the landing film's big number of suspects left, with a 12px mono unit under it.
+- **Display** (500, clamp 26px to 46px, 1.06): the landing page title; section heads ("Incidents", "How it works") and the measured numbers sit near this size.
+- **Headline** (600, 27px in the wide dock): the one-sentence finding, with the culprit flag inline as a red mono chip.
+- **Title** (600, 19px): section headings in the drawer, folds, the approval card and the how-it-works steps. The drawer title is 24px.
+- **Body** (400, 15px, 1.55): base text; explanations cap at 68ch to 70ch.
+- **Body small** (400, 13.5px to 14.5px): proofs, help text, the search mode line, notices.
+- **Label** (Geist Mono 500, 12px, no tracking, sentence case): pills, chips, tags in the bar, tallies, table headers, counts. Scene tags are mono at 12.5px (13.5px, 600, for the investigator).
 
 ### Named Rules
-**The Mono Is for Machines Rule.** Anything a system produced (a flag key, a value, an id, a time, a call, a count) is set in Geist Mono with tabular numerals; anything a person reads as a sentence is Geist Sans.
+**The Mono Is for Machines Rule.** Anything a system produced (flag key, value, id, time, count, call) is Geist Mono with tabular numerals; anything a person reads as a sentence is Geist Sans.
 
-**The Sentence Case Rule.** No uppercase labels and no tracked-out small caps; hierarchy comes from size, weight and ink level.
+**The Twelve Pixel Floor Rule.** No text below 12px at any width; `code` is `max(12px, 0.86em)`.
+
+**The Sentence Case Rule.** No uppercase labels and no tracked capitals; hierarchy comes from size, weight and ink level.
 
 ## Layout
 
-The investigation page is a fixed full-viewport stage with HUD panels pinned to its corners at a 16px inset: the top bar spans the width (back link, agent mark and id, status pill, demo-data chip, run budget meter, Evidence button); the story panel sits bottom-left (min(440px, 100vw - 32px)); the approval panel bottom-right (min(400px, 100vw - 32px)) holds the primary action; a 300px step card appears top-left under the bar when a pod is selected. The scene camera keeps the whole cast in frame and pulls back as the aspect ratio narrows.
+The scene always fills the viewport. On the investigation page at 901px and wider, the dock stands at the right (16px from the edge, 90px from the top, 16px from the bottom, 520px wide) and the camera offsets its view by half the dock width so the row is centred in the space left of it; the top bar runs across at a 16px inset. Below 901px the dock is centred at the bottom (`min(720px, 100vw - 32px)`) and the camera frames the row in the upper half; on a tall phone screen the camera travels along the row with the investigator, and only tags with news stay.
 
-The inbox is a hangar: a 3D stage band (min(64vh, 620px), at least 440px) with the brand bar on top and the headline bottom-left, then a centred list (max 1100px, padding 28px 32px 64px) of investigation rows on an 8px gap.
-
-Under 900px the investigation stops being fixed: the stage becomes a 56vh band at the top and the story and approval panels stack below it in flow with 12px margins; run budget, hint and id hide. Under 640px the top bar wraps. Spacing steps in 6, 8, 12, 16, 28 and 32px; panel padding runs 14px to 20px. Hover styles apply only on hovering, fine-pointer devices; every control is at least 44px tall (36px for compact HUD controls).
+The landing page is a 100vh film (bar floating over it at a 12px inset, title top-left at 34px, count top-right, caption and controls along the bottom at 28px), then content in a 1320px column with 32px gutters and about 72px between sections. Spacing runs in 4px steps, mostly 8, 12, 16, 24. Breakpoints: 640px (phone), 760px (film), 900/901px (dock and camera), 1040px (two-column sections), 1359px (dock and lattice squeeze); hover styles sit behind `(hover: hover) and (pointer: fine)`.
 
 ## Elevation & Depth
 
-Depth is real: the 3D scene supplies it with key, rim and hemisphere light, ACES tone mapping, contact shadows, fog that fades the floor into the navy, and emissive glow on status objects. The HUD reads as frosted glass held above that scene: translucent panel, 14px backdrop blur with 140% saturation, a hairline edge, a faint inner top highlight and one deep soft shadow.
+Depth is real in the scene (shadows from a key light, contact shadows, fog, a glass transmission material) and nearly flat in the interface. Panels are translucent frost over the scene with a hairline and one shared lift; the drawer is solid because it covers the scene.
 
 ### Shadow Vocabulary
-- **HUD lift** (`box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 18px 50px rgba(2,8,20,0.45)`): every floating HUD panel.
-- **Waiting glow** (`border-color: rgba(251,191,36,0.45); box-shadow: 0 0 0 1px rgba(251,191,36,0.18), 0 18px 60px rgba(251,191,36,0.08), HUD lift`): the approval panel while it waits for a human.
-- **Drawer cast** (`box-shadow: -24px 0 60px rgba(2,8,20,0.5)`): the evidence drawer over a 50% navy scrim.
-- **Status glow** (`box-shadow: 0 0 8px currentColor`): status dots in pills and scene tags; 6px on done timeline nodes and the culprit matrix dot; 10px to 18px on team marks.
-- **Focus ring** (`box-shadow: 0 0 0 3px rgba(125,211,252,0.22)` with a sky border on inputs; `outline: 2px solid sky, offset 2px` elsewhere).
+- **Panel lift** (`box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 60px rgba(0, 0, 0, 0.55)`): the dock, the bar and cards.
+- **Drawer cast** (`box-shadow: -24px 0 60px rgba(0, 0, 0, 0.6)`): the Evidence drawer over a `rgba(0, 0, 0, 0.6)` scrim.
+- **State glow** (`box-shadow: 0 0 8px` to `9px` of the state colour): open and culprit pips only. The culprit's face on incident cards is a 2px red ring with no bloom.
+- **Alarm** (`box-shadow: inset 0 0 220px rgba(248, 113, 113, 0.55)`): the landing film's room flash when the agent breaks.
+- **Beckon** (a ring of ink expanding to 16px and fading over 2.2s): the landing film's play button only.
 
 ### Named Rules
-**The Glow Means Status Rule.** Light is emitted only by things that carry state: status dots, pod rings and glass, mood lights on the robots, the token, the gate field. Nothing glows for decoration.
+**The Light Is State Rule.** Things emit light only when they carry state: pad rings, eyes and antennas, the scan column, open and culprit pips. The orange rim light shapes the room; it never marks anything.
 
-**The Frost Over, Solid Across Rule.** A panel floating over the scene is frosted; a surface that covers the scene entirely (the drawer) is solid.
+**The Frost Over, Solid Across Rule.** A panel beside or over the scene is frosted; a surface that covers the scene (the drawer, the sticky tab strip) is solid.
 
 ## Shapes
 
-Sharp-ish and consistent: 8px corners on panels, rows and the top bar; 6px on buttons, inputs, diff cards, tables, notices and scene tags; 4px on inline code and the focus outline; full pills only for status and the demo-data chip; small rounded squares (3px to 9px) for team and brand marks. Borders are 1px hairlines, never thick. In the scene, everything is rounded and soft: rounded boxes, capsule glass pods, cylinder pedestals, a disc floor, thin floor rings, and the only sharp form on stage is the octahedral token, because it is the thing being judged.
+Small, firm radii for the tool and fully rounded pills only for tags that hang in the scene. Buttons and inputs 6px; status pills, code chips and the "needs you" mark 4px; tabs, result lines and the base panel radius 10px; cards 14px; the dock 16px; scene tags 999px; pips and dots are circles. Diff cards and tables are cut with hairlines, never with heavy frames, and no card sits inside a card (panels inside the dock lose their own frames). In the scene the gate is a capsule and the pads are short bevelled cylinders with a thin ring inset.
 
 ## Components
 
 ### Buttons
-Tactile and quiet: outlined glass by default, one solid green action.
-- **Shape:** gently squared (6px), 44px tall, 16px side padding, 14px weight 500.
-- **Default:** faint frost fill with a strong hairline; hover lifts fill and border; press scales to 0.97 over 160ms on the strong ease-out.
-- **Primary (Approve):** solid green with Deep Forest text, weight 600; hover brightens to the lighter green.
-- **Reject:** transparent with red text and a 35% red outline; hover fills with the red tint.
-- **Ghost:** 32px, transparent, Ink 3 at 13px, for copy and minor actions.
-- **Busy:** the label blurs 1.5px and fades to 65% while the request runs. Disabled drops to 50%.
+- **Shape:** gently squared (6px), 44px tall, 16px side padding, Geist 14px to 14.5px, weight 500.
+- **Default:** faint fill `rgba(255, 255, 255, 0.06)`, strong hairline, ink text; hover lifts the fill to 0.12.
+- **Primary:** solid ink with scene-coloured text; hover goes pure white and keeps the dark label.
+- **Approve:** the one green button ("Approve and apply"), deep forest label; hover goes to ins-ink.
+- **Reject:** red text and a 35% red hairline on transparent; red tint on hover.
+- **Ghost:** 32px, no border, ink-3, for "Sign out" and "More".
+- **Press and busy:** every button presses to `scale(0.97)` over 160ms; a busy label blurs 1.5px and fades while the request runs; disabled is 50% opacity.
 
-### Status pill
-- **Style:** 24px full pill, label type, tinted background in the status colour at about 13% with text in the full colour, and a 6px glowing dot.
-- **State:** live statuses breathe the dot (1.8s); the demo-data chip is the outlined variant: a dashed amber border with no fill.
+### The dock and its tabs
+- **Frame:** panel frost, hairline, 16px radius, panel lift; its border turns amber while it holds the ask.
+- **Tabs:** three equal buttons in a strip with a hairline under it, 44px, 15px weight 500, ink-3 when idle. The active tab gets a faint fill and ink text; a numbered circle (mono 12px) fills with ink when on. The tab that holds the ask carries a small amber "needs you" mark. On a wide screen the strip is sticky and solid while the panel under it scrolls.
+- **Inside:** "What broke" holds the one-sentence finding (culprit as a red chip, the fix line in green once fixed) and a compact timeline; "How we know" holds the search grid; "The fix" holds the approval card.
 
-### HUD panels
-- **Corner Style:** 8px.
-- **Background:** frost panel with 14px backdrop blur and 140% saturation.
-- **Shadow Strategy:** HUD lift (see Elevation); the approval panel adds the waiting glow while proposed.
-- **Border:** one hairline.
-- **Internal Padding:** 14px to 20px; the top bar 8px.
+### Search grid and key
+- **Header:** "The search" with a mono mode chip ("LLM-ranked search" or "Plain search"), a large count of suspects left (30px now, 20px for the steps: "5 → 2 → 1"), and one line saying what the mode means.
+- **Key:** a short list, one entry per thing the grid shows: an open pip ("applied, still a suspect"), a red pip ("applied, the culprit"), a struck-through grey flag ("ruled out"), red and green mono tallies ("8/10 runs failed", "0/10 failed: passed"), and a grey "0/3 ?" for inconclusive.
+- **Grid:** flag names as column heads in mono; one row per replay (Reproduce, Search, More runs, Confirm, Validate fix) with a pip where the flag was applied and a 3px dot where it was not; a mono tally at the right in green, red or grey. A ruled-out flag stays readable: struck through in ink-3, not faded. Rows arrive with a short rise while the recorded run replays; a pause button and scrubber sit under the grid.
 
-### Notice
-One plain status sentence with a leading stroke icon, 6px corners, 9px 11px padding, Ink 2 text on the status tint; the icon takes the full status colour. No side stripe.
-
-### Diff card
-The exact Flagsmith change: a hairline card on a recessed navy well with a meta strip (flag key in mono) and mono lines at 13px / 1.8 with a centred +/- gutter; deletions on red tint in del-ink, insertions on green tint in ins-ink.
-
-### Inputs
-- **Style:** 44px, recessed well, strong hairline, 6px corners, 12px padding.
-- **Focus:** border turns sky with a 3px soft sky ring.
-
-### Navigation
-The top HUD bar carries the back link (Ink 2, background on hover) and the Evidence button; the inbox rows are full-width 8px cards with a glowing team mark, title, sub line, status pill and mono time, lifting 2px on hover and pressing to 0.99.
+### Approval card
+- **Head:** "Approve this change" with an "Expires in" countdown.
+- **Proof:** a short list of green-ticked facts above the change, then the term help.
+- **Diff card:** flag and segment in mono, a scope chip (segment, or grey "everyone"), the environment, the rule, then deletion and insertion lines on their tints.
+- **Ask:** the investigator's summary (marked "LLM-written", clamped to three lines with "More"), a pledge line, then the approver password and a primary "Sign in", then Approve and Reject.
+- **After:** a green result line at 22px ("Fixed …") moves to the top of the tab, followed by "What the gate did": the exact call and a mono gate log.
 
 ### Evidence drawer
-Solid panel from the right (min(760px, 100vw)), sliding on the iOS drawer curve in 340ms and out in 260ms over a navy scrim; holds the search matrix (sky dots, a glowing red culprit dot), repairs table (chosen row green-tinted), the Flagsmith call with copy, read-back, gate activity log and stats.
+Solid panel-solid sheet from the right, `min(900px, 100vw)`, over a black 60% scrim; 340ms in and 260ms out on the drawer curve. A 24px title, then folded sections: each is a 19px heading, one line saying what is inside, and a chevron. Holds why this repair (with its confidence sentence), the explanation, the full search table (same pips, flag names angled over their columns, the culprit column as one red lane), repairs tested, the exact call, gate activity and the run budget.
 
-### Scene tags (label layer)
-DOM labels projected onto 3D anchors each frame: 6px corners, 82% navy with 6px blur, a hairline, 12.5px weight 500, an optional glowing status dot; zone tags are lighter (60%), the token tag sets its flag in mono. They appear instantly at their anchor (no fade) and hide when the anchor leaves view.
+### Status pills and chips
+Mono 12px, 22px tall, 4px radius, 5px dot in the state colour on the state tint: amber "Needs approval", cyan "Searching", green "Verified", red "Failed". Demo-data and recorded-run chips are dashed, grey, and labels rather than warnings.
 
-### The cast (signature)
-- **Robot:** rounded white plastic body, glossy night visor with round glowing eyes, team-coloured ear pods, belly plate and boots, and an antenna light in the mood colour (sky idle and searching, amber alert, green happy, red sad). Idles with a gentle bob, scans when searching, raises the token when alert, droops when sad, waves when happy, blinks every few seconds.
-- **Sandbox pod:** a white pedestal with an emissive outcome ring and a transmissive glass capsule tinted by outcome, a small robot inside; hover or select lifts it 0.18 units and shows its step tag.
-- **Gate:** two white pillars and sliding doors with an additive energy field (bright rim, fine scanlines, one sweeping band) in the gate colour: amber locked, sky opening, green open, red breached, slate sealed. Opening slides the doors apart and dissolves the field.
-- **Token flight:** on approval the token turns green, follows a curve through the gate to Prod, and green sparkles burst there as the Prod robot celebrates.
+### The 3D line-up and the gate cell
+- **Cast:** graphite robots from primitives (rounded body, glossy visor with two lit eyes, ear pods, belly plate, boots, antenna); trim is a cast neutral. Eye, belly and antenna light show mood: idle and search cyan-blue, alert amber, happy green, sad red. Robots follow the pointer with their heads.
+- **Pads:** dark clearcoat discs with an emissive ring: blue-grey undecided, cyan under the scan, green cleared, red culprit, pale mint fixed.
+- **Positions:** cleared flags step back, the culprit steps forward, the fixed flag steps furthest out; a pickable flag rises a little under the pointer.
+- **Investigator:** a larger robot with cyan pods on a cyan-ringed pedestal behind the row; it moves to whoever it replays and comes to the front at rest. Its tag leads ("TrustGate · replaying").
+- **Gate cell:** a clear glass capsule that drops over the culprit when a fix is proposed (tag "Gate · shut until you approve"), lifts and tints cyan while the change is written ("Gate · open for this one change"), and is gone once Flagsmith serves the fix.
+- **Tags:** DOM pills projected onto 3D anchors, mono, dark fill, hairline, a dot in the state colour; the border takes the state (red fill for the culprit).
+
+### Landing film
+A 100vh line-up of the recorded run in ten beats (about 29s), one caption per beat, a big mono count of suspects left, a segmented progress bar with a pause button, and the source line ("Recorded run opspilot-eval-1, dramatised"). The visitor can play it themselves: "Find it yourself" breathes a ring, flags become clickable, and Approve appears in its own fixed slot at "Your call." The room flashes red when the agent breaks.
+
+### Incident cards
+Investigation rows on the landing page as 14px-radius cards: agent name with its square mark, a status pill, a row of small robot faces (grey shell, dark visor, lit eyes; red ring for the culprit, green for fixed), the finding as a sentence with the flag in mono, and "Open".
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep amber, sky, green and red on their jobs (needs you, running, verified, failed) in both the HUD and the scene.
-- **Do** float HUD panels over the scene as frost (panel fill, blur(14px) saturate(140%), hairline, HUD lift) at a 16px inset.
-- **Do** set flags, values, ids, times and calls in Geist Mono with tabular numerals.
-- **Do** use the strong ease-out (cubic-bezier(0.23, 1, 0.32, 1)) for entrances and press feedback, the drawer curve (cubic-bezier(0.32, 0.72, 0, 1)) for the drawer, and play entrances once on load.
-- **Do** build new characters and props from primitives in clearcoated soft plastic, with team colour only on accents.
+- **Do** keep amber for "needs you" only, cyan for the investigator and the scan, green for cleared or fixed, red for culprit or failed, grey for inconclusive and plain facts, in the scene and the interface alike.
+- **Do** put state on pad rings, lights, the scan column and the glass, and keep robot shells graphite with cool neutral trim.
+- **Do** show one tab of the dock at a time and send depth to the Evidence drawer.
+- **Do** set flags, values, ids, times, counts and calls in Geist Mono with tabular numerals, at 12px or more.
+- **Do** make the ink-white button the primary action and keep green for the approve button alone.
+- **Do** use the strong ease-out (`cubic-bezier(0.23, 1, 0.32, 1)`) for entrances and presses and the drawer curve (`cubic-bezier(0.32, 0.72, 0, 1)`) for the drawer; play entrances once.
 - **Do** give every scene state a still, readable pose under reduced motion.
-- **Do** label demo numbers with the dashed amber demo-data chip.
 
 ### Don't:
-- **Don't** use violet or purple at any step.
-- **Don't** colour text, buttons or panels with a team colour.
-- **Don't** add glow to anything that does not carry state.
-- **Don't** use side-stripe accents on cards or callouts; tint the background instead.
-- **Don't** add eyebrow or kicker labels above headings, or uppercase tracked labels.
-- **Don't** apply hover styles on touch devices; gate them behind (hover: hover) and (pointer: fine).
-- **Don't** load downloaded 3D models, textures or icon packages; icons are inline 24px stroke SVGs.
+- **Don't** use amber for demo data, inconclusive results or wide scope.
+- **Don't** colour a robot's shell by state or give the cast warm or saturated trim.
+- **Don't** add uppercase or tracked labels, or text under 12px.
+- **Don't** add glow to anything that does not carry state; the culprit's face is a ring, not a bloom.
+- **Don't** put a card inside a card, or give panels inside the dock their own frames.
+- **Don't** add a second panel competing with the dock on the investigation page.
+- **Don't** apply hover styles on touch devices, or load downloaded 3D models, textures or icon packages.
+
+## Notes on the code as shipped
+
+`web/src/app/globals.css` (about 5,400 lines) is not one clean layer. It reads top to bottom with later sections refining earlier ones: a base layer (the old frosted HUD), a near-black "instrument panel" skin, the landing page, a night-blue line-up theme, a "Reading" pass, the dock, the approve moment, two review passes and a final round. The values above are the ones that win in the rendered build, but many selectors are set two or three times (for example `button.primary` is green, then ink, then `.approve-btn` restores green; `.approve-head h2` is set to 17px, 15px and 19px; `.tag-gate` is amber, then neutral; `.eyebrow` starts as small mono capitals and ends as 12px sentence case). Some rules are dead (`.film-flag`, with 8.5px and 7.5px text, has no markup). Treat the custom properties in `:root` as the source of truth and consolidate before adding a new layer.
