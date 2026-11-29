@@ -1,0 +1,25 @@
+/* Print stylesheet for docs/TrustGate-final-report.md (pandoc -> HTML -> PDF). */
+@page { size: A4; margin: 18mm 16mm 20mm; }
+:root { --ink: #111827; --muted: #4b5563; --line: #d1d5db; --accent: #0e7490; --soft: #f3f4f6; }
+html { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; color: var(--ink); line-height: 1.5; }
+body { margin: 0; }
+header#title-block-header { border-bottom: 2px solid var(--accent); padding-bottom: 10pt; margin-bottom: 14pt; }
+h1.title { font-size: 24pt; margin: 0 0 4pt; letter-spacing: -0.01em; }
+p.subtitle { font-size: 12.5pt; color: var(--accent); margin: 0 0 8pt; font-weight: 600; }
+p.author, p.date { margin: 0; color: var(--muted); font-size: 9.5pt; }
+h1 { font-size: 16pt; margin: 20pt 0 6pt; color: var(--ink); border-bottom: 1px solid var(--line); padding-bottom: 3pt; break-after: avoid; }
+h2 { font-size: 12.5pt; margin: 14pt 0 4pt; break-after: avoid; }
+h3 { font-size: 11pt; margin: 10pt 0 4pt; break-after: avoid; }
+p, li { orphans: 3; widows: 3; text-wrap: pretty; }
+ul, ol { padding-left: 18pt; }
+li { margin: 2pt 0; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: var(--soft); padding: 0 2pt; border-radius: 2pt; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9pt; break-inside: auto; }
+th, td { border: 1px solid var(--line); padding: 4pt 5pt; vertical-align: top; text-align: left; }
+th { background: var(--soft); font-weight: 600; }
+tr { break-inside: avoid; }
+figure { margin: 10pt 0; text-align: center; break-inside: avoid; }
+figure img, p > img { max-width: 100%; border: 1px solid var(--line); border-radius: 4pt; }
+figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 3pt; }
+a { color: var(--accent); text-decoration: none; }
+strong { font-weight: 650; }
