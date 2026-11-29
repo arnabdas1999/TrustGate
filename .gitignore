@@ -41,3 +41,7 @@ web/next-env.d.ts
 Thumbs.db
 .vscode/
 .idea/
+
+# Local Claude Code instructions: kept on each machine, not in the repo
+CLAUDE.md
+CLAUDE.local.md
