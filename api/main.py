@@ -228,10 +228,13 @@ def _mock_apply(db: Store, proposal: Proposal, investigation: Investigation,
     investigation.status = InvestigationStatus.VERIFIED
     investigation.timestamps.approved = now
     investigation.timestamps.verified = now + timedelta(seconds=19)
+    # Log the call the real gate sends (one v2 feature version per flag), so the activity row
+    # matches "The exact call the gate sends" on the page. Mock mode writes nothing to Flagsmith.
     db.audit.append(AuditEntry(ts=now, actor="executor", action="write",
-                               tool=proposal.candidate.ops[0].tool,
+                               tool="create_environment_feature_version",
                                args=proposal.candidate.ops[0].model_dump(mode="json"),
-                               proposal_id=proposal.id, result="applied (mock)"))
+                               proposal_id=proposal.id,
+                               result="applied (demo data: nothing was sent to Flagsmith)"))
 
 
 def _send_to_gate(db: Store, proposal: Proposal, investigation: Investigation, session: Session,
