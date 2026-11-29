@@ -19,6 +19,24 @@ const DONE_COPY: Record<string, string> = {
   failed: "Not confirmed by the read-back.",
 };
 
+/** A gate record in words. The actor is "investigator", "executor" or the approver's name. */
+function recordLine(e: AuditEntry): string {
+  switch (e.action) {
+    case "approve":
+      return `Approved by ${e.actor}`;
+    case "reject":
+      return `Rejected by ${e.actor}`;
+    case "write":
+      return "Gate wrote the change";
+    case "refused":
+      return "Gate refused";
+    case "read":
+      return "Gate read";
+    default:
+      return `${e.actor} ${e.action}`;
+  }
+}
+
 function countdown(ms: number): string {
   if (ms <= 0) return "expired";
   const s = Math.floor(ms / 1000);
@@ -171,7 +189,7 @@ export function ApprovePanel({
                 <strong>{op.feature}</strong>
                 <span className="diff-scope">
                   <span className={`scope scope-${op.segment ? "segment" : "everyone"}`}>
-                    {KIND_LABEL[proposal.candidate.kind]}
+                    {rollbackOf ? "Rollback" : KIND_LABEL[proposal.candidate.kind]}
                   </span>
                   {op.segment ? (
                     <>
@@ -318,9 +336,7 @@ export function ApprovePanel({
               {records.map((e, i) => (
                 <li key={i}>
                   <span className="log-time">{formatClock(e.ts)}</span>
-                  <b>
-                    {e.actor} {e.action}
-                  </b>
+                  <b>{recordLine(e)}</b>
                   {/* the call is named above; here, only what the gate recorded as the outcome */}
                   <span>{(e.result ?? "").replace(/\s*\(mock\)$/, "")}</span>
                 </li>
@@ -367,7 +383,10 @@ export function ApprovePanel({
       {!waiting && proposal.state !== "verified" && (
         <p className={`approve-done approve-done-${proposal.state}`} role="status">
           <Icon name={proposal.state === "failed" || proposal.state === "stale" ? "x" : "info"} />
-          {DONE_COPY[proposal.state] ?? proposal.state}
+          {/* an expired rollback leaves the written repair in place, so "nothing was written" would be false */}
+          {rollbackOf && proposal.state === "expired"
+            ? "Expired. The repair that was written is still in place."
+            : (DONE_COPY[proposal.state] ?? proposal.state)}
         </p>
       )}
 

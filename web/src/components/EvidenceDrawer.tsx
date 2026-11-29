@@ -51,7 +51,19 @@ export function EvidenceDrawer({
   const chosen = proposal?.candidate;
   const chosenIndex = chosen ? chosenCandidateIndex(inv.candidates, chosen) : -1;
   const validation = chosen?.validation;
-  const card = splitExplanation(proposal?.explanation);
+  // A rollback proposal (its explanation starts with the orchestrator's ROLLBACK_PREFIX) means the
+  // repair was written and not served. Its validation ran before that write, so on a rollback or a
+  // failed run the evidence line is a "before" fact, not a success mark.
+  const isRollback = (proposal?.explanation ?? "").startsWith("Rollback of");
+  const beforeWrite = isRollback || inv.status === "failed";
+  const rolledFlag = proposal?.candidate.ops[0]?.feature;
+  // name the repair, not its internal proposal id
+  const card = splitExplanation(
+    proposal?.explanation?.replace(
+      /^Rollback of \S+?:/,
+      rolledFlag ? `Rollback of the repair to ${rolledFlag}:` : "Rollback of the repair:",
+    ),
+  );
   const verified = proposal?.state === "verified";
 
   return (
@@ -85,8 +97,9 @@ export function EvidenceDrawer({
                 </p>
               )}
               {validation && (
-                <p className="evidence-line">
-                  <Icon name="checkCircle" />
+                <p className={`evidence-line${beforeWrite ? " evidence-before" : ""}`}>
+                  <Icon name={beforeWrite ? "info" : "checkCircle"} />
+                  {beforeWrite && "Before the write: "}
                   {evidenceLine(validation.runs, validation.failures, validation.distinct_behaviours)}
                 </p>
               )}
@@ -211,7 +224,9 @@ export function EvidenceDrawer({
             </div>
             <div>
               <dt>Your time</dt>
-              <dd className="num">{formatDuration(activeMs)}</dd>
+              {/* under a second of activity on a verified fix means the approval time wasn't captured
+                  (e.g. an imported run), so say that instead of "0s" */}
+              <dd className="num">{verified && activeMs < 1000 ? "not recorded" : formatDuration(activeMs)}</dd>
             </div>
             <div>
               <dt>Runs</dt>

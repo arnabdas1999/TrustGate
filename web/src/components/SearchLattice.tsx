@@ -76,12 +76,18 @@ export function SearchLattice({
   const found = atEnd && culprits.size > 0;
   const counts = narrowing(suspects, visible);
   const firstRow = Math.max(0, visible.length - MAX_ROWS);
-  // which dot states are on show, so the key names only those
-  const applied = new Set(visible.flatMap((s) => s.changes.map((c) => c.flag)));
+  // one rule for an applied cell's dot, so the key names exactly the states the grid shows
+  // (only suspect columns have cells, so a flag outside them adds nothing to the key)
+  const cellState = (flag: string) =>
+    found ? (culprits.has(flag) ? "culprit" : "cleared") : left.has(flag) ? "open" : "cleared";
+  const suspectFlags = new Set(suspects.map((s) => s.flag));
+  const shownStates = new Set(
+    visible.flatMap((s) => s.changes.map((c) => c.flag)).filter((f) => suspectFlags.has(f)).map(cellState),
+  );
   const shows = {
-    open: !found && [...applied].some((f) => left.has(f)),
-    cleared: [...applied].some((f) => !(found && culprits.has(f)) && (found || !left.has(f))),
-    culprit: found && [...applied].some((f) => culprits.has(f)),
+    open: shownStates.has("open"),
+    cleared: shownStates.has("cleared"),
+    culprit: shownStates.has("culprit"),
   };
   const columns = { "--cols": suspects.length } as React.CSSProperties;
 
@@ -131,8 +137,10 @@ export function SearchLattice({
             <li key={outcome}>
               <span className={`tally tally-${outcome}`}>
                 {step.failures}/{step.runs}
+                {/* a pass and an inconclusive can both read 0/3: the "?" tells them apart without colour */}
+                {outcome === "INCONCLUSIVE" && <span aria-hidden> ?</span>}
               </span>{" "}
-              {outcome === "FAIL" ? "runs failed" : outcome === "PASS" ? "failed: a pass" : "failed: inconclusive, too few runs"}
+              {outcome === "FAIL" ? "runs failed" : outcome === "PASS" ? "failed: passed" : "failed: inconclusive, too few runs"}
             </li>
           );
         })}
@@ -180,7 +188,7 @@ export function SearchLattice({
               </span>
               {suspects.map((s) => {
                 const on = applied.has(s.flag);
-                const state = !on ? "off" : found ? (culprits.has(s.flag) ? "culprit" : "cleared") : left.has(s.flag) ? "open" : "cleared";
+                const state = on ? cellState(s.flag) : "off";
                 return (
                   <span key={s.flag} className="cell">
                     <span className={`pip pip-${state}`} aria-hidden />
@@ -190,6 +198,7 @@ export function SearchLattice({
               })}
               <span className={`tally tally-${step.outcome}`}>
                 {step.failures}/{step.runs}
+                {step.outcome === "INCONCLUSIVE" && <span aria-hidden> ?</span>}
                 <span className="sr-only"> runs failed, {step.outcome.toLowerCase()}</span>
               </span>
             </button>

@@ -4,7 +4,10 @@ import type { FlagValue, Investigation, RepairCandidate } from "./types";
 /** Real candidates from the search carry no ops (only the chosen one is built), so describe
  * them from the culprit set and segment when ops are missing. */
 export function describeCandidate(c: RepairCandidate, inv: Investigation): string {
-  if (c.kind === "global") return `all ${inv.suspects.length} changed flags reverted`;
+  if (c.kind === "global") {
+    const n = inv.suspects.length;
+    return n === 1 ? "the 1 changed flag reverted" : `all ${n} changed flags reverted`;
+  }
   if (c.ops.length === 1) return describeOp(c.ops[0]);
   if (c.ops.length > 1) return `${c.ops.length} flags changed`;
   const culprits = inv.culprit_set.map((f) => f.flag).join(", ") || "the culprit flags";

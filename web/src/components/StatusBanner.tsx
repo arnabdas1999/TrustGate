@@ -38,6 +38,13 @@ function describe(status: InvestigationStatus, hasRollback: boolean): [Tone, str
     case "stale":
       return ["grey", "Flagsmith changed after the proposal, so the gate refused it. Nothing was written."];
     case "expired":
+      // with a rollback, the repair *was* written before this (rollback) approval ran out
+      if (hasRollback) {
+        return [
+          "grey",
+          "The rollback expired before anyone approved it. The repair that was written is still in place; open Evidence to see what Flagsmith serves.",
+        ];
+      }
       return ["grey", "The approval window passed before anyone approved. Nothing was written."];
     case "rejected":
       return ["blue", "Rejected. Nothing was written to Flagsmith."];
