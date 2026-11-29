@@ -48,6 +48,11 @@ RELEASE_CHANGES = [
 ]
 
 
+# Mock proposals stay open long enough for a review or a recorded walk-through (a real
+# approval is capped at 15 minutes by the gate). Restarting the API resets the clock.
+MOCK_APPROVAL_MINUTES = 90
+
+
 def _config(changes: list[FlagChange], overrides: dict | None = None) -> FlagConfig:
     values = dict(BASELINE)
     for change in changes:
@@ -164,7 +169,7 @@ def build(now: datetime | None = None) -> tuple[dict[str, Investigation], dict[s
             "else."
         ),
         state=ProposalState.PROPOSED, created_at=now - timedelta(seconds=20),
-        expires_at=now + timedelta(minutes=15),
+        expires_at=now + timedelta(minutes=MOCK_APPROVAL_MINUTES),
     )
 
     # --- VaultGuard: two-flag interaction, still searching ---------------------------------
@@ -224,7 +229,7 @@ def build(now: datetime | None = None) -> tuple[dict[str, Investigation], dict[s
                      "(payments-prod still served v2_fast after 60 s). This undoes it; it needs "
                      "its own approval."),
         state=ProposalState.PROPOSED, created_at=now - timedelta(minutes=7),
-        expires_at=now + timedelta(minutes=8),
+        expires_at=now + timedelta(minutes=MOCK_APPROVAL_MINUTES - 5),
     )
 
     investigations = {ops_inv.id: ops_inv, vg_inv.id: vg_inv, failed_inv.id: failed_inv}
