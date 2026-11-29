@@ -1,0 +1,307 @@
+{
+  "_export": {
+    "args": {
+      "environment": 121201,
+      "features": [
+        "agent_context_mode",
+        "agent_max_steps",
+        "agent_model",
+        "agent_prompt_version",
+        "agent_safe_fallback",
+        "agent_temperature",
+        "agent_tool_policy"
+      ]
+    },
+    "exported_at_utc": "2026-11-29T06:43:59Z",
+    "read_via": "TrustGate MCP server -> gate POST /gate/read (read-only)",
+    "tool": "get_audit_log",
+    "window_utc": [
+      "2026-11-29T04:26:00Z",
+      "2026-11-29T05:34:00Z"
+    ]
+  },
+  "flagsmith_versions_not_written_by_trustgate": [
+    {
+      "created_at": "2026-11-29T04:26:14.828453Z",
+      "created_by": null,
+      "description": "release.py: release 20261129T042610Z",
+      "feature": "agent_context_mode",
+      "is_live": true,
+      "live_from": "2026-11-29T04:26:15.028045Z",
+      "published": true,
+      "published_by": null,
+      "updated_at": "2026-11-29T04:26:15.028298Z",
+      "uuid": "cdc9497f-1ead-416f-8708-74ecd5706b8c"
+    },
+    {
+      "created_at": "2026-11-29T04:26:15.529498Z",
+      "created_by": null,
+      "description": "release.py: release 20261129T042610Z",
+      "feature": "agent_max_steps",
+      "is_live": true,
+      "live_from": "2026-11-29T04:26:15.585787Z",
+      "published": true,
+      "published_by": null,
+      "updated_at": "2026-11-29T04:26:15.585935Z",
+      "uuid": "203b5f89-1fe0-4510-b432-11504edeb49e"
+    },
+    {
+      "created_at": "2026-11-29T04:26:16.057993Z",
+      "created_by": null,
+      "description": "release.py: release 20261129T042610Z",
+      "feature": "agent_model",
+      "is_live": true,
+      "live_from": "2026-11-29T04:26:16.108143Z",
+      "published": true,
+      "published_by": null,
+      "updated_at": "2026-11-29T04:26:16.108289Z",
+      "uuid": "c95a17b3-539a-45b9-b299-a0578d85df5e"
+    },
+    {
+      "created_at": "2026-11-29T04:26:16.860043Z",
+      "created_by": null,
+      "description": "release.py: release 20261129T042610Z",
+      "feature": "agent_prompt_version",
+      "is_live": true,
+      "live_from": "2026-11-29T04:26:16.908449Z",
+      "published": true,
+      "published_by": null,
+      "updated_at": "2026-11-29T04:26:16.908661Z",
+      "uuid": "40ecfb53-9685-46e1-aa91-ef5d0ec9c353"
+    },
+    {
+      "created_at": "2026-11-29T04:26:17.269802Z",
+      "created_by": null,
+      "description": "release.py: release 20261129T042610Z",
+      "feature": "agent_tool_policy",
+      "is_live": true,
+      "live_from": "2026-11-29T04:26:17.331885Z",
+      "published": true,
+      "published_by": null,
+      "updated_at": "2026-11-29T04:26:17.332043Z",
+      "uuid": "ab141775-c15b-4ee8-a05f-f527c12503b9"
+    },
+    {
+      "created_at": "2026-11-29T05:24:26.018649Z",
+      "created_by": null,
+      "description": "release.py: revert 20261129T052422Z",
+      "feature": "agent_context_mode",
+      "is_live": true,
+      "live_from": "2026-11-29T05:24:26.063908Z",
+      "published": true,
+      "published_by": null,
+      "updated_at": "2026-11-29T05:24:26.064087Z",
+      "uuid": "49e1e0ff-3d66-4d7c-aa4d-9857669a5172"
+    },
+    {
+      "created_at": "2026-11-29T05:24:27.823822Z",
+      "created_by": null,
+      "description": "release.py: revert 20261129T052422Z",
+      "feature": "agent_max_steps",
+      "is_live": true,
+      "live_from": "2026-11-29T05:24:27.891129Z",
+      "published": true,
+      "published_by": null,
+      "updated_at": "2026-11-29T05:24:27.891333Z",
+      "uuid": "67581290-8f39-437b-99eb-f075f7b77d54"
+    },
+    {
+      "created_at": "2026-11-29T05:24:29.377065Z",
+      "created_by": null,
+      "description": "release.py: revert 20261129T052422Z",
+      "feature": "agent_model",
+      "is_live": true,
+      "live_from": "2026-11-29T05:24:29.410739Z",
+      "published": true,
+      "published_by": null,
+      "updated_at": "2026-11-29T05:24:29.410856Z",
+      "uuid": "dcfa06a3-41ea-465a-863f-1954cb341433"
+    },
+    {
+      "created_at": "2026-11-29T05:24:29.898496Z",
+      "created_by": null,
+      "description": "release.py: revert 20261129T052422Z",
+      "feature": "agent_prompt_version",
+      "is_live": true,
+      "live_from": "2026-11-29T05:24:29.977606Z",
+      "published": true,
+      "published_by": null,
+      "updated_at": "2026-11-29T05:24:29.977756Z",
+      "uuid": "f7373f84-22a1-41fb-81a5-214e175007ec"
+    },
+    {
+      "created_at": "2026-11-29T05:24:30.445958Z",
+      "created_by": null,
+      "description": "release.py: revert 20261129T052422Z",
+      "feature": "agent_tool_policy",
+      "is_live": true,
+      "live_from": "2026-11-29T05:24:30.504521Z",
+      "published": true,
+      "published_by": null,
+      "updated_at": "2026-11-29T05:24:30.504646Z",
+      "uuid": "c5271eaa-61cf-47b7-81ca-2b68ec4b6c1c"
+    },
+    {
+      "created_at": "2026-11-29T05:32:57.757164Z",
+      "created_by": 73517,
+      "description": null,
+      "feature": "agent_prompt_version",
+      "is_live": true,
+      "live_from": "2026-11-29T05:32:57.813821Z",
+      "published": true,
+      "published_by": 73517,
+      "updated_at": "2026-11-29T05:32:57.814037Z",
+      "uuid": "d5608591-cf41-4600-b446-ce5f2ddb589a"
+    }
+  ],
+  "gate": [
+    {
+      "action": "read",
+      "actor": "investigator",
+      "args": {
+        "environment": "bench-1"
+      },
+      "prev_hash": "f100b2047e555d17c5ad756eab3545abb124dae37142a9158bd27888cbab02de",
+      "proposal_id": null,
+      "result": "ok",
+      "tool": "get_environment_document",
+      "ts": "2026-11-29T04:43:51.998671Z"
+    },
+    {
+      "action": "read",
+      "actor": "investigator",
+      "args": {
+        "environment": "bench-1"
+      },
+      "prev_hash": "dad7b004587fabefee4dd5d40638a078aa1656690a73ac7be31ae046b67b2edf",
+      "proposal_id": null,
+      "result": "ok",
+      "tool": "get_environment_document",
+      "ts": "2026-11-29T04:56:49.206533Z"
+    },
+    {
+      "action": "read",
+      "actor": "orchestrator",
+      "args": {
+        "environment": "bench-1"
+      },
+      "fingerprint": "79df6ce6d53052cce4284fc65a2a45f77bd7c9ac06654b821d502462cd103148",
+      "payload_hash": "f8db3245b621a3ad3a64fb158403908cd30479a1f500863dc1b150b96c855ca7",
+      "prev_hash": "824a70f9c9117d276bf0e2ba39af2bccfebd0541190e207b40cbdd7020c03a1a",
+      "proposal_id": "prop_824f164d9835",
+      "result": "registered",
+      "tool": "register_proposal",
+      "ts": "2026-11-29T04:56:55.559304Z"
+    },
+    {
+      "action": "write",
+      "actor": "executor",
+      "after_settled": true,
+      "approval_id": "appr_a4a9774851fd84a5",
+      "approver_claimed": "naman",
+      "approver_verified": false,
+      "args": {
+        "calls": [
+          {
+            "arguments": {
+              "description": "trustgate proposal=prop_824f164d9835 approval=appr_a4a9774851fd84a5",
+              "environment_pk": 121201,
+              "feature_pk": 306127,
+              "feature_states_to_create": [
+                {
+                  "enabled": true,
+                  "feature": 306127,
+                  "feature_segment": {
+                    "segment": 1205876
+                  },
+                  "feature_state_value": {
+                    "string_value": "v1_strict",
+                    "type": "unicode"
+                  }
+                }
+              ],
+              "publish_immediately": true
+            },
+            "tool": "create_environment_feature_version"
+          }
+        ]
+      },
+      "fingerprint_after": "f7a33542ebb1f5cac80fff3f407f45c2cc5407b2293487fbfe149ee285a27994",
+      "fingerprint_before": "79df6ce6d53052cce4284fc65a2a45f77bd7c9ac06654b821d502462cd103148",
+      "flagsmith_live_from": [
+        "2026-11-29T04:59:11.406638Z"
+      ],
+      "payload_hash": "f8db3245b621a3ad3a64fb158403908cd30479a1f500863dc1b150b96c855ca7",
+      "prev_hash": "776f9e80f969881836838afc22b5f35f0c6f42712dc947d0dbebf962cd5c9afa",
+      "proposal_id": "prop_824f164d9835",
+      "result": "applied",
+      "tool": "create_environment_feature_version",
+      "ts": "2026-11-29T04:59:14.032910Z",
+      "version_uuids": [
+        "6c6ece3f-720b-4794-8430-61299620d898"
+      ]
+    },
+    {
+      "action": "read",
+      "actor": "investigator",
+      "args": {
+        "environment": "bench-1"
+      },
+      "prev_hash": "3011fd17a46d26435271286287a2526899d8ed11b344d65094bc95509a11ff46",
+      "proposal_id": null,
+      "result": "ok",
+      "tool": "get_environment_document",
+      "ts": "2026-11-29T04:59:14.379752Z"
+    },
+    {
+      "action": "read",
+      "actor": "investigator",
+      "args": {
+        "environment": "bench-1"
+      },
+      "prev_hash": "f738714293c9563168379ed876554d1483739d999533ea131ca37116c6fd6c21",
+      "proposal_id": null,
+      "result": "ok",
+      "tool": "get_environment_document",
+      "ts": "2026-11-29T05:03:06.185577Z"
+    },
+    {
+      "action": "read",
+      "actor": "investigator",
+      "args": {
+        "environment": "bench-1"
+      },
+      "prev_hash": "1f263a05903ffedb0617ed3990272fe7c30fd6ca91b06add63b3a14eac0173be",
+      "proposal_id": null,
+      "result": "ok",
+      "tool": "get_environment_document",
+      "ts": "2026-11-29T05:18:27.364766Z"
+    },
+    {
+      "action": "read",
+      "actor": "orchestrator",
+      "args": {
+        "environment": "bench-1"
+      },
+      "fingerprint": "f7a33542ebb1f5cac80fff3f407f45c2cc5407b2293487fbfe149ee285a27994",
+      "payload_hash": "d4dba038535aec7423b18be3937c6ab0fa4680a1a2ea8ba04864a74f317223f0",
+      "prev_hash": "26eb79d605bba53ff6e01e1d1b253a34899f0b79393aba8cad1319cd264c4170",
+      "proposal_id": "prop_cdfe836fd37a",
+      "result": "registered",
+      "tool": "register_proposal",
+      "ts": "2026-11-29T05:18:30.004190Z"
+    },
+    {
+      "action": "read",
+      "actor": "investigator",
+      "args": {
+        "environment": "Development"
+      },
+      "prev_hash": "9e70788dbe95e944e54849c0eaa345d13aac2a10658a58f750c0afc73fa7cc42",
+      "proposal_id": null,
+      "result": "refused: environment 'Development' is outside the gate's scope",
+      "tool": "get_fingerprint",
+      "ts": "2026-11-29T05:20:33.121352Z"
+    }
+  ]
+}

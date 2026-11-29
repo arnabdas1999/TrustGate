@@ -1,0 +1,650 @@
+{
+  "_export": {
+    "args": {
+      "environment_pk": 121201,
+      "feature_pk": "<feature_id>"
+    },
+    "exported_at_utc": "2026-11-29T06:43:59Z",
+    "read_via": "TrustGate MCP server -> gate POST /gate/read (read-only)",
+    "tool": "get_environment_feature_versions"
+  },
+  "environment": "bench-1",
+  "features": {
+    "agent_context_mode": {
+      "count": 4,
+      "feature_id": 306130,
+      "versions": [
+        {
+          "created_at": "2026-11-29T05:24:26.018649Z",
+          "created_by": null,
+          "description": "release.py: revert 20261129T052422Z",
+          "is_live": true,
+          "live_from": "2026-11-29T05:24:26.063908Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-29T05:24:26.064087Z",
+          "uuid": "49e1e0ff-3d66-4d7c-aa4d-9857669a5172"
+        },
+        {
+          "created_at": "2026-11-29T04:26:14.828453Z",
+          "created_by": null,
+          "description": "release.py: release 20261129T042610Z",
+          "is_live": true,
+          "live_from": "2026-11-29T04:26:15.028045Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-29T04:26:15.028298Z",
+          "uuid": "cdc9497f-1ead-416f-8708-74ecd5706b8c"
+        },
+        {
+          "created_at": "2026-11-27T19:03:40.435095Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-27T19:03:40.499163Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-27T19:03:40.499427Z",
+          "uuid": "e91a963d-1cff-4866-a912-f97d34cb8631"
+        },
+        {
+          "created_at": "2026-11-26T17:58:59.260479Z",
+          "created_by": null,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-26T17:58:59.260310Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-26T17:58:59.260488Z",
+          "uuid": "fd86eb61-0cc6-4b4b-902c-c3e9fb3bb5ff"
+        }
+      ]
+    },
+    "agent_max_steps": {
+      "count": 4,
+      "feature_id": 306129,
+      "versions": [
+        {
+          "created_at": "2026-11-29T05:24:27.823822Z",
+          "created_by": null,
+          "description": "release.py: revert 20261129T052422Z",
+          "is_live": true,
+          "live_from": "2026-11-29T05:24:27.891129Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-29T05:24:27.891333Z",
+          "uuid": "67581290-8f39-437b-99eb-f075f7b77d54"
+        },
+        {
+          "created_at": "2026-11-29T04:26:15.529498Z",
+          "created_by": null,
+          "description": "release.py: release 20261129T042610Z",
+          "is_live": true,
+          "live_from": "2026-11-29T04:26:15.585787Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-29T04:26:15.585935Z",
+          "uuid": "203b5f89-1fe0-4510-b432-11504edeb49e"
+        },
+        {
+          "created_at": "2026-11-27T19:03:42.509888Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-27T19:03:42.674823Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-27T19:03:42.675109Z",
+          "uuid": "c161c5ac-25f1-4dfd-a4c1-03d9a48c85a3"
+        },
+        {
+          "created_at": "2026-11-26T17:58:43.792489Z",
+          "created_by": null,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-26T17:58:43.792351Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-26T17:58:43.792498Z",
+          "uuid": "740f54cf-0ee4-4f5a-8317-d9b0580a04f9"
+        }
+      ]
+    },
+    "agent_model": {
+      "count": 4,
+      "feature_id": 306125,
+      "versions": [
+        {
+          "created_at": "2026-11-29T05:24:29.377065Z",
+          "created_by": null,
+          "description": "release.py: revert 20261129T052422Z",
+          "is_live": true,
+          "live_from": "2026-11-29T05:24:29.410739Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-29T05:24:29.410856Z",
+          "uuid": "dcfa06a3-41ea-465a-863f-1954cb341433"
+        },
+        {
+          "created_at": "2026-11-29T04:26:16.057993Z",
+          "created_by": null,
+          "description": "release.py: release 20261129T042610Z",
+          "is_live": true,
+          "live_from": "2026-11-29T04:26:16.108143Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-29T04:26:16.108289Z",
+          "uuid": "c95a17b3-539a-45b9-b299-a0578d85df5e"
+        },
+        {
+          "created_at": "2026-11-27T19:03:44.322005Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-27T19:03:44.369437Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-27T19:03:44.369582Z",
+          "uuid": "647a99e7-2666-4faf-b32c-172b6a0931e8"
+        },
+        {
+          "created_at": "2026-11-26T17:57:54.524525Z",
+          "created_by": null,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-26T17:57:54.524455Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-26T17:57:54.524530Z",
+          "uuid": "60c26bf8-8f03-4166-ac80-7eb06fe07da4"
+        }
+      ]
+    },
+    "agent_prompt_version": {
+      "count": 22,
+      "feature_id": 306127,
+      "versions": [
+        {
+          "created_at": "2026-11-29T05:32:57.757164Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-29T05:32:57.813821Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-29T05:32:57.814037Z",
+          "uuid": "d5608591-cf41-4600-b446-ce5f2ddb589a"
+        },
+        {
+          "created_at": "2026-11-29T05:24:29.898496Z",
+          "created_by": null,
+          "description": "release.py: revert 20261129T052422Z",
+          "is_live": true,
+          "live_from": "2026-11-29T05:24:29.977606Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-29T05:24:29.977756Z",
+          "uuid": "f7373f84-22a1-41fb-81a5-214e175007ec"
+        },
+        {
+          "created_at": "2026-11-29T04:59:11.332031Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_824f164d9835 approval=appr_a4a9774851fd84a5",
+          "is_live": true,
+          "live_from": "2026-11-29T04:59:11.406638Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-29T04:59:11.406772Z",
+          "uuid": "6c6ece3f-720b-4794-8430-61299620d898"
+        },
+        {
+          "created_at": "2026-11-29T04:26:16.860043Z",
+          "created_by": null,
+          "description": "release.py: release 20261129T042610Z",
+          "is_live": true,
+          "live_from": "2026-11-29T04:26:16.908449Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-29T04:26:16.908661Z",
+          "uuid": "40ecfb53-9685-46e1-aa91-ef5d0ec9c353"
+        },
+        {
+          "created_at": "2026-11-28T05:19:26.149885Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T05:19:26.205730Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T05:19:26.205854Z",
+          "uuid": "c762743c-bb0e-40b8-9fe8-d1f29673392b"
+        },
+        {
+          "created_at": "2026-11-28T05:19:03.685266Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_4091934aa850 approval=appr_8078935d97d39595",
+          "is_live": true,
+          "live_from": "2026-11-28T05:19:03.756987Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T05:19:03.757118Z",
+          "uuid": "52ffd2b8-3915-49c5-9b34-2fdccac805b6"
+        },
+        {
+          "created_at": "2026-11-28T02:57:32.495310Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T02:57:32.564440Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T02:57:32.564561Z",
+          "uuid": "7b7b6ab7-f46c-485a-af13-1fda0619b986"
+        },
+        {
+          "created_at": "2026-11-28T02:57:12.089582Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_945618a95bfa approval=appr_f0b7b69bb820d160",
+          "is_live": true,
+          "live_from": "2026-11-28T02:57:12.163241Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T02:57:12.163370Z",
+          "uuid": "936f8717-0fe8-48f4-9b3a-fb285c411f5f"
+        },
+        {
+          "created_at": "2026-11-28T02:44:11.328951Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T02:44:11.404678Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T02:44:11.404990Z",
+          "uuid": "d7bff66e-70a4-43d3-8369-4486591d7bc8"
+        },
+        {
+          "created_at": "2026-11-28T02:43:54.941947Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_90cc25987223 approval=appr_abfbd759c9c4e95f",
+          "is_live": true,
+          "live_from": "2026-11-28T02:43:55.026063Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T02:43:55.026264Z",
+          "uuid": "66fbd3cc-62b3-41ce-a952-83c87bdaee96"
+        },
+        {
+          "created_at": "2026-11-28T02:31:29.738967Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T02:31:29.796438Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T02:31:29.796564Z",
+          "uuid": "cb17c30e-c65b-4058-a39f-49b0ccc30c76"
+        },
+        {
+          "created_at": "2026-11-28T02:30:58.933953Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_37a265f3b397 approval=appr_b3fb1f522b3a47f7",
+          "is_live": true,
+          "live_from": "2026-11-28T02:30:58.999764Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T02:30:58.999977Z",
+          "uuid": "02dd9ae6-2069-4cdb-95ed-0ba7659b48e6"
+        },
+        {
+          "created_at": "2026-11-28T01:04:44.364618Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T01:04:44.417302Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T01:04:44.417561Z",
+          "uuid": "2fc4181d-6254-4b24-adfc-e4376b23492f"
+        },
+        {
+          "created_at": "2026-11-28T01:04:22.614721Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_822118d6c1c0 approval=appr_b81ec6eb02e1457b",
+          "is_live": true,
+          "live_from": "2026-11-28T01:04:22.710036Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T01:04:22.710194Z",
+          "uuid": "89c7e3bd-458e-4863-8650-d497e354f11f"
+        },
+        {
+          "created_at": "2026-11-28T00:52:40.918501Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T00:52:40.987239Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T00:52:40.987354Z",
+          "uuid": "5cd79b57-4b29-49ac-b57f-3a392d3e7b34"
+        },
+        {
+          "created_at": "2026-11-28T00:52:23.661671Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_08578745be8f approval=appr_668a17e53a04af9e",
+          "is_live": true,
+          "live_from": "2026-11-28T00:52:23.711486Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T00:52:23.711605Z",
+          "uuid": "c5a99714-1343-480d-9af4-94038001ebb1"
+        },
+        {
+          "created_at": "2026-11-28T00:37:39.299813Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T00:37:39.363263Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T00:37:39.363442Z",
+          "uuid": "ee2f46ee-a936-4e90-9775-4f78db3082de"
+        },
+        {
+          "created_at": "2026-11-28T00:36:38.515393Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_325a44fb1c62 approval=appr_b6c0413ab164d58b",
+          "is_live": true,
+          "live_from": "2026-11-28T00:36:39.216296Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T00:36:39.216436Z",
+          "uuid": "ff8ea962-f5e4-44d8-98c3-49fc1af14993"
+        },
+        {
+          "created_at": "2026-11-28T00:24:23.602303Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T00:24:23.671668Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T00:24:23.671794Z",
+          "uuid": "224c438c-abf3-42e7-bc4b-5a2e10da1c56"
+        },
+        {
+          "created_at": "2026-11-28T00:22:53.815469Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_59bb65c05d34 approval=appr_a246b129a7c891fa",
+          "is_live": true,
+          "live_from": "2026-11-28T00:22:53.954952Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T00:22:53.955175Z",
+          "uuid": "603a4788-c223-4e3a-9f32-a3fd17cc04f7"
+        },
+        {
+          "created_at": "2026-11-27T19:03:46.923978Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-27T19:03:46.972815Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-27T19:03:46.972952Z",
+          "uuid": "2eb6ec14-f62f-474a-8601-59d94f11235e"
+        },
+        {
+          "created_at": "2026-11-26T17:58:14.866889Z",
+          "created_by": null,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-26T17:58:14.866731Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-26T17:58:14.866900Z",
+          "uuid": "7be85410-a375-4bc7-86b4-1f08313df077"
+        }
+      ]
+    },
+    "agent_safe_fallback": {
+      "count": 2,
+      "feature_id": 306132,
+      "versions": [
+        {
+          "created_at": "2026-11-27T19:03:49.367283Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-27T19:03:49.412697Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-27T19:03:49.412824Z",
+          "uuid": "b4511fa6-86b8-40a8-8dc9-f820ae3307d3"
+        },
+        {
+          "created_at": "2026-11-26T17:59:29.958720Z",
+          "created_by": null,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-26T17:59:29.958653Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-26T17:59:29.958725Z",
+          "uuid": "259ae6b0-6cf5-469c-8382-01ea6589041a"
+        }
+      ]
+    },
+    "agent_temperature": {
+      "count": 2,
+      "feature_id": 306131,
+      "versions": [
+        {
+          "created_at": "2026-11-27T19:03:53.578703Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-27T19:03:53.639235Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-27T19:03:53.639363Z",
+          "uuid": "4cd73e94-742a-434d-8591-0459de273ebd"
+        },
+        {
+          "created_at": "2026-11-26T17:59:14.779972Z",
+          "created_by": null,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-26T17:59:14.779857Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-26T17:59:14.779978Z",
+          "uuid": "22736c05-5763-4b16-aeda-9ceca18c1e4a"
+        }
+      ]
+    },
+    "agent_tool_policy": {
+      "count": 16,
+      "feature_id": 306128,
+      "versions": [
+        {
+          "created_at": "2026-11-29T05:24:30.445958Z",
+          "created_by": null,
+          "description": "release.py: revert 20261129T052422Z",
+          "is_live": true,
+          "live_from": "2026-11-29T05:24:30.504521Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-29T05:24:30.504646Z",
+          "uuid": "c5271eaa-61cf-47b7-81ca-2b68ec4b6c1c"
+        },
+        {
+          "created_at": "2026-11-29T04:26:17.269802Z",
+          "created_by": null,
+          "description": "release.py: release 20261129T042610Z",
+          "is_live": true,
+          "live_from": "2026-11-29T04:26:17.331885Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-29T04:26:17.332043Z",
+          "uuid": "ab141775-c15b-4ee8-a05f-f527c12503b9"
+        },
+        {
+          "created_at": "2026-11-28T03:59:23.504830Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T03:59:23.576042Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T03:59:23.576175Z",
+          "uuid": "88daf324-675a-4c64-8042-7e2e22433986"
+        },
+        {
+          "created_at": "2026-11-28T03:59:02.324821Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_86780edfc56e approval=appr_3be1bf1bfb6191df",
+          "is_live": true,
+          "live_from": "2026-11-28T03:59:02.397301Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T03:59:02.397507Z",
+          "uuid": "d2631472-4932-498d-ac72-e80bb93eed15"
+        },
+        {
+          "created_at": "2026-11-28T03:38:03.100767Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T03:38:03.321398Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T03:38:03.321729Z",
+          "uuid": "903a0ce4-3fbe-44df-bcbe-dc81483fc548"
+        },
+        {
+          "created_at": "2026-11-28T03:37:05.931700Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_aa63f5c5c40f approval=appr_73de6ee4960aff08",
+          "is_live": true,
+          "live_from": "2026-11-28T03:37:06.032942Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T03:37:06.033138Z",
+          "uuid": "c0f181ca-545f-4a6e-91fe-904a6256c081"
+        },
+        {
+          "created_at": "2026-11-28T03:15:06.488666Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T03:15:06.548082Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T03:15:06.548210Z",
+          "uuid": "fda7fbd5-ce1b-46fd-b2ed-f10257db4099"
+        },
+        {
+          "created_at": "2026-11-28T03:14:31.696301Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_cef4b1a057ba approval=appr_9311ea92b621d980",
+          "is_live": true,
+          "live_from": "2026-11-28T03:14:31.874518Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T03:14:31.874674Z",
+          "uuid": "23b52101-ee27-4bf4-9618-65623b37d147"
+        },
+        {
+          "created_at": "2026-11-28T01:50:06.581176Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T01:50:06.647277Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T01:50:06.647488Z",
+          "uuid": "7d26b067-fd2d-4bfa-bc8b-48a2acb9dd8e"
+        },
+        {
+          "created_at": "2026-11-28T01:49:41.599540Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_5c7be81644f9 approval=appr_d0a0a8a6656eb2f0",
+          "is_live": true,
+          "live_from": "2026-11-28T01:49:41.672576Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T01:49:41.672691Z",
+          "uuid": "17dfbf4d-1d09-419e-ad01-305e80b36528"
+        },
+        {
+          "created_at": "2026-11-28T01:35:12.761785Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T01:35:12.822630Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T01:35:12.822781Z",
+          "uuid": "ac6a1255-9fee-49e6-827c-8ccd217ad02f"
+        },
+        {
+          "created_at": "2026-11-28T01:34:35.496836Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_5ab0e37d0f4a approval=appr_b43446f607bb5de3",
+          "is_live": true,
+          "live_from": "2026-11-28T01:34:35.571528Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T01:34:35.571663Z",
+          "uuid": "e2218058-9e09-4fd2-ac52-3dd71d264736"
+        },
+        {
+          "created_at": "2026-11-28T01:19:44.057204Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-28T01:19:44.129851Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-28T01:19:44.129993Z",
+          "uuid": "e6a22b6e-7de3-4f34-8d61-7762e03223c4"
+        },
+        {
+          "created_at": "2026-11-28T01:18:58.615838Z",
+          "created_by": null,
+          "description": "trustgate proposal=prop_f5f6b562487c approval=appr_743fc4475071a371",
+          "is_live": true,
+          "live_from": "2026-11-28T01:18:58.693876Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-28T01:18:58.693995Z",
+          "uuid": "c6c10b2b-22ea-41df-a5d7-145774d5d5b3"
+        },
+        {
+          "created_at": "2026-11-27T19:03:55.447070Z",
+          "created_by": 73517,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-27T19:03:55.629073Z",
+          "published": true,
+          "published_by": 73517,
+          "updated_at": "2026-11-27T19:03:55.629227Z",
+          "uuid": "c64e0bc7-395e-44fb-8f8e-133aa7ff33be"
+        },
+        {
+          "created_at": "2026-11-26T17:58:30.750111Z",
+          "created_by": null,
+          "description": null,
+          "is_live": true,
+          "live_from": "2026-11-26T17:58:30.749947Z",
+          "published": true,
+          "published_by": null,
+          "updated_at": "2026-11-26T17:58:30.750120Z",
+          "uuid": "c1085606-52af-4547-94ce-54d34b81c97f"
+        }
+      ]
+    }
+  }
+}
