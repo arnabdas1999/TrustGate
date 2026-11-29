@@ -7,7 +7,7 @@ for your approval before changing a single production flag.**
 Built for [Toggle Wars](https://www.wemakedevs.org/hackathons/flagsmith), Track 2: AI Agents and
 Feature Flags.
 
-> **Demo video:** _link added once uploaded_ · **Final report:**
+> **Demo video (6:36):** https://youtu.be/zR3ZMvXmr1Q · **Final report:**
 > [docs/TrustGate-final-report.pdf](docs/TrustGate-final-report.pdf)
 > ([Markdown](docs/TrustGate-final-report.md)) · **Results:** [bench/results.md](bench/results.md)
 > · Status: complete; 12 of 12 automated eval runs named the right culprit
