@@ -207,6 +207,43 @@ Experimentation and third-party integrations need paid plans; identity overrides
 by the MCP server (and a segment override is the more honest repair); environment webhooks would
 need a public URL to the API.
 
+## 3.1 On the record: the live take
+
+The demo video's live take ran on the `bench-1` test environment on the night of November 28–29.
+These are frames from that screen recording and read-only exports of the Flagsmith state behind
+it (`docs/flagsmith-export/`, read through TrustGate's own MCP server and the gate's allowlist; no
+key left the gate).
+
+| When (ET) | What happened | Record |
+| --- | --- | --- |
+| Sat 11:26 PM | `scripts/release.py` publishes the five-flag release on bench-1; `agent_prompt_version` becomes `v2_fast` | Version history |
+| | TrustGate isolates the culprit and marks `agent_prompt_version` unhealthy in Flagsmith | Screenshot below |
+| Sat 11:56 PM | The gate registers the proposal (`prop_824f164d9835`) at its fingerprint | Gate audit trail |
+| Sat 11:59 PM | A person approves; the gate writes one `create_environment_feature_version`: `agent_prompt_version = v1_strict` for `tier0_production` only (approval `appr_a4a9774851fd84a5`, Flagsmith version `6c6ece3f-…`) | Gate audit trail, version history |
+| Sun 12:18 AM | A VaultGuard proposal is registered and not approved (no write follows) | Gate audit trail |
+| Sun 12:24 AM | The release is reverted; bench-1 back to its baseline | Environment documents |
+
+![Flagsmith after the release: `agent_prompt_version` tagged Unhealthy by TrustGate's Feature
+Health report](images/flagsmith/feature-health-unhealthy.png)
+
+![TrustGate's approval panel during the live take: the proof, the exact diff for
+`tier0_production` only, the one MCP call, and Approve or Reject](images/flagsmith/trustgate-approve-panel.png)
+
+![Flagsmith's segment override written by the gate: `agent_prompt_version` = `v1_strict` for
+`tier0_production`](images/flagsmith/segment-override-tier0-production.png)
+
+![Flagsmith's version history for `agent_prompt_version`: the 11:59 PM version written through
+the gate, live](images/flagsmith/version-history.png)
+
+![TrustGate after the approved write: "Fixed. Flagsmith serves v1_strict to
+tier0_production."](images/flagsmith/trustgate-fixed.png)
+
+The exports hold the environment documents (after the revert), the version history of all seven
+flags, the feature states inside the version the gate wrote, both segment definitions, and the
+gate's audit entries for the take. The API's own investigation records were held in memory and
+were lost when the stack restarted, so the approval is evidenced by the gate's trail and
+Flagsmith's version history rather than by the API.
+
 # 4. Timeline
 
 All times US Eastern. The plan was frozen on November 26 with ten checkpoints (CP0–CP9), each with
