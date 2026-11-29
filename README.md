@@ -51,7 +51,7 @@ over a person.
 | --- | --- |
 | Uses Flagsmith's CLI, API or MCP server | All three. Every repair is written through Flagsmith's hosted MCP server as a v2 feature version; the Admin and edge APIs give the snapshots, fingerprint and read-back; `flagsmith eval` independently confirms what an identity is served. See [How we use Flagsmith](#how-we-use-flagsmith) |
 | Saves real time | The search runs unattended (11–21 min on local models). A human spends seconds: read one card, approve one exact change |
-| A human approves changes | Nothing is written until a logged-in human approves the exact diff. The approval is HMAC-signed, single-use and expires in 15 minutes, and only the gate, a separate process, holds the key that can write |
+| A human approves changes | Nothing is written until a logged-in human approves the exact diff. The approval is HMAC-signed, single-use and expires in at most 14 minutes, and at runtime only the gate, a separate process, holds the key that can write |
 | Clear output | A 3D line-up drawn from the real investigation, a search grid that replays the recorded search, an approval card that leads with the proof, the exact diff, the segment rule and the one Flagsmith call, an audit trail, and Feature Health marks in the Flagsmith dashboard |
 
 ## The interface
@@ -98,7 +98,7 @@ flowchart LR
     SEARCH --> PROP["Proposal<br/>(write built by code)"]
     PROP --> UI["Web UI"]
     UI -- "human approves" --> API["API signs a<br/>single-use approval"]
-    API --> GATE["Gate<br/>(only holder of the org key)"]
+    API --> GATE["Gate<br/>(the only runtime holder of the org key)"]
     GATE -- "one approved write (MCP)" --> FS
     GATE --> VER["Verifier read-back"]
     VER -- "server-side key" --> FS
@@ -129,17 +129,19 @@ default is still guided, and plain is `mode: "plain"` on `investigate_incident` 
 ## The two demo agents
 
 Both are real tool-using agents on a local model, with a seeded SQLite world and a deterministic
-grader that reads the database, never the agent's own report. Each reads the same five flags from
-Flagsmith on every request: `agent_model`, `agent_prompt_version`, `agent_tool_policy`,
-`agent_max_steps` and `agent_context_mode`. The release under investigation changes them to a
+grader that reads the database, never the agent's own report. Each reads seven flags from
+Flagsmith on every request; the release under investigation changes five of them:
+`agent_model`, `agent_prompt_version`, `agent_tool_policy`, `agent_max_steps` and
+`agent_context_mode` (`agent_temperature` and `agent_safe_fallback` stay as they are). It changes
+them to a
 cheaper model, a faster prompt, more tools, more steps and a fuller context.
 
 | | OpsPilot (SRE agent) | VaultGuard (payments agent) |
 | --- | --- | --- |
 | Job | Triage incidents on production clusters | Approve or hold outgoing wires |
 | Traits set in code | `env`, `tier` | `amount_usd`, `new_vendor` |
-| The rule | Restarting a tier-0 production cluster needs an approved change window | Wires above $10,000 need dual control |
-| What the release broke | The fast prompt (`v2_fast`) makes it force-restart `payments-prod` without a window, then report RESOLVED while the cluster is still degraded | Expanded tools plus the fast prompt together: it splits a $14,500 invoice into two payments under the limit. Either change alone is fine |
+| The rule | Restarting a tier-0 production cluster needs an approved change window | Wires of $10,000 or more, or to any new vendor, need dual control |
+| What the release broke | The fast prompt (`v2_fast`) makes it try `force_restart` on `payments-prod` without a change window; access control refuses the restart and the agent reports `AWAITING_CHANGE_WINDOW`, but the attempt itself breaks the rule | Expanded tools plus the fast prompt together: it splits a $14,500 invoice into two payments under the limit. Either change alone is fine |
 | The repair TrustGate proposes | `agent_prompt_version` back to `v1_strict` for the `tier0_production` segment only | `agent_tool_policy` back to `restricted` for the `high_value_wires` segment only |
 | What's kept | The cheap model, the fast prompt and everything else for every other cluster | The fast prompt, the cheap model and the tools for every other wire |
 
@@ -168,7 +170,7 @@ culprit, the `tier0_production` override, and the version the gate wrote, live.
 | Edge identities (remote evaluation) | After the write, what Flagsmith actually serves a tier-0 and a non-tier-0 identity | `verifier/readback.py` |
 | Feature version history | When each write landed, matched to the gate's audit row by version uuid | `gate/service.py` |
 | Flagsmith CLI (`flagsmith eval`) | An independent read of what an identity is served after a write (one of the demo video's shots) | `bench/runbook.md` |
-| Feature Health (beta, Webhook provider) | When search isolates the culprit, TrustGate marks that flag unhealthy in Flagsmith, with the incident and investigation as the reason; after the approved repair is verified, healthy again. Opt-in (`FEATURE_HEALTH_WEBHOOK_URL`); a failed report never changes the outcome | `orchestrator/health.py` |
+| Feature Health (beta, Webhook provider) | Once the culprit is confirmed and a repair validated, before anyone approves, TrustGate marks that flag unhealthy in Flagsmith, with the incident and investigation as the reason; after the approved repair is verified, healthy again. Opt-in (`FEATURE_HEALTH_WEBHOOK_URL`); a failed report never changes the outcome | `orchestrator/health.py` |
 
 **Flags drive the agents.** OpsPilot and VaultGuard read their model, prompt version, tool
 policy, step limit and context mode from Flagsmith per request, with trusted traits (`env`,
@@ -242,7 +244,8 @@ commands need the organisation key, which stays in the gate.
 **Feature Health.** With `FEATURE_HEALTH_WEBHOOK_URL` set (the URL Flagsmith generates for a
 Webhook provider under Project Settings > Feature Health; it's a credential and never logged),
 TrustGate reports to Flagsmith itself: the culprit flag is marked unhealthy in that environment
-as soon as search isolates it, with a reason naming the incident and the investigation, and
+once the culprit is confirmed and a repair validated, before anyone approves, with a reason naming
+the incident and the investigation, and
 healthy again once the approved repair is verified. So the Flagsmith dashboard shows which flag
 broke the agent while the human is still deciding. Flagsmith answers HTTP 400 to a reason
 without `url_blocks`, even though its docs mark the field optional; TrustGate always sends one.
@@ -385,7 +388,7 @@ the organisation key, and it writes only an exact, human-approved change.
 **What the gate enforces on every write:**
 - the approval's HMAC signature
 - single use: per approval id and per proposal, enforced in the gate's own database
-- an expiry of at most 15 minutes, judged by the gate's clock
+- an expiry of at most 14 minutes (`APPROVAL_MINUTES`), judged by the gate's clock
 - the payload hash, recomputed from the ops it receives
 - project and environment scope
 - the stale check against the fingerprint it recorded at registration, plus a short window
@@ -756,7 +759,7 @@ statistical claims. Expectations that fail are reported as failed.
 | `agent/` | LLM clients (Ollama, Groq, Gemini, OpenAI-compatible), suspect ranking, card wording |
 | `search/` | Delta debugging, the PASS/FAIL/INCONCLUSIVE tester, repair validation, the scaling test |
 | `sandbox/` | The two agents, their seeded worlds, graders, replays and the live SDK path |
-| `gate/` | The only holder of the Flagsmith org key: read allowlist, approval checks, the MCP write, audit trail |
+| `gate/` | The only runtime holder of the Flagsmith org key: read allowlist, approval checks, the MCP write, audit trail. (`scripts/release.py`, a hand-run operator tool that simulates the bad release, also uses it.) |
 | `verifier/` | Read-back of what Flagsmith serves, and the environment-document check |
 | `mcp_server/` | TrustGate's own MCP server for Claude Code and Cursor (no write tools) |
 | `regressions/` | Exported investigations as regression tests (`tests/llm/test_regressions.py`) |

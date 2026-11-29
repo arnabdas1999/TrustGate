@@ -28,7 +28,7 @@ received, replays the agent in a sandbox, and uses delta debugging to find the s
 flag changes that still reproduces the failure. It then tests repairs narrowest first and proposes
 the smallest one that passes, usually a segment override that protects only the high-risk users
 and keeps the rest of the release. The search runs on its own; the write is the one place it stops
-and asks a person. A separate gate, the only holder of the Flagsmith organisation key, writes the
+and asks a person. A separate gate, at runtime the only holder of the Flagsmith organisation key, writes the
 approved change as one Flagsmith feature version through Flagsmith's MCP server, using a signed,
 single-use approval, and then reads back what Flagsmith actually serves.
 

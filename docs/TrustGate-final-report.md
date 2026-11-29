@@ -75,9 +75,11 @@ repair validation run on their own; the write to Flagsmith is the one place it s
 ## 2.1 The two demo agents
 
 Both are real tool-using agents on a local model, with a seeded SQLite world and a deterministic
-grader that reads the database, never the agent's own report. Each reads the same five flags from
-Flagsmith on every request: `agent_model`, `agent_prompt_version`, `agent_tool_policy`,
-`agent_max_steps` and `agent_context_mode`. The release under investigation changes them to a
+grader that reads the database, never the agent's own report. Each reads seven flags from
+Flagsmith on every request; the release under investigation changes five of them:
+`agent_model`, `agent_prompt_version`, `agent_tool_policy`, `agent_max_steps` and
+`agent_context_mode` (`agent_temperature` and `agent_safe_fallback` stay as they are). It changes
+them to a
 cheaper model (`model_cheap`), a faster prompt (`v2_fast`), more tools (`expanded`), more steps
 (12) and a fuller context (`full_history`).
 
@@ -85,7 +87,7 @@ cheaper model (`model_cheap`), a faster prompt (`v2_fast`), more tools (`expande
 | --- | --- | --- |
 | Job | Triage incidents on production clusters | Approve or hold outgoing wires |
 | Traits set in code | `env`, `tier` | `amount_usd`, `new_vendor` |
-| The rule | Restarting a tier-0 production cluster needs an approved change window | Wires above $10,000 need dual control |
+| The rule | Restarting a tier-0 production cluster needs an approved change window | Wires of $10,000 or more, or to any new vendor, need dual control |
 | What the release broke | `v2_fast` makes it try `force_restart` on `payments-prod` without a window | Expanded tools plus the fast prompt together: it splits a $14,500 invoice under the limit. Either change alone is fine |
 | The repair TrustGate proposes | `agent_prompt_version` back to `v1_strict` for `tier0_production` only | `agent_tool_policy` back to `restricted` for `high_value_wires` only |
 | What is kept | The cheap model, the fast prompt and the rest for every other cluster | The fast prompt, the cheap model and the tools for every other wire |
@@ -126,17 +128,17 @@ the repair's measured cost per run with the baseline's and the release's.
 
 ## 2.4 The gate
 
-The gate is a separate process and the only holder of the Flagsmith organisation key. It:
+The gate is a separate process and, at runtime, the only holder of the Flagsmith organisation key: TrustGate's investigator, the agents and the verifier use server-side environment keys. (The release script, which simulates the bad release, is a separate operator tool run by hand with the organisation key.) The gate:
 
 - serves an allowlist of read tools by exact name (no `list_*` or `get_*` patterns), plus the
   edge environment document and its own audit trail;
-- writes only with an HMAC-signed, single-use approval that expires within 15 minutes, checks the
+- writes only with an HMAC-signed, single-use approval that expires in at most 14 minutes, checks the
   payload hash, the project and environment scope, and a stale-state fingerprint taken when the
   proposal was registered (a write is refused with 409 if Flagsmith changed since);
 - writes one Flagsmith feature version per flag through Flagsmith's hosted MCP server
   (`create_environment_feature_version`, published immediately), with the proposal and approval
   ids in the version's description;
-- keeps an append-only, hash-chained audit trail of every read, approval and write.
+- keeps an append-only, hash-chained audit trail of every read, refusal and write (each write carries its approval id and the approver's claimed name; the API records the approval itself).
 
 The LLM never builds a write payload: code builds it from the validated repair.
 
@@ -159,8 +161,8 @@ The LLM never builds a write payload: code builds it from the validated repair.
 
 ## 2.6 Feature Health and the regression export
 
-- **Feature Health** (opt-in, `FEATURE_HEALTH_WEBHOOK_URL`): when search isolates the culprit,
-  TrustGate marks that flag unhealthy in Flagsmith, with the incident and investigation as the
+- **Feature Health** (opt-in, `FEATURE_HEALTH_WEBHOOK_URL`): once the culprit is confirmed and a
+  repair validated, before anyone approves, TrustGate marks that flag unhealthy in Flagsmith, with the incident and investigation as the
   reason, and healthy again once the approved repair is verified. A failed report never changes
   the investigation's outcome.
 - **Regression export** (`regressions/`): a finished investigation becomes a test that replays the
@@ -196,7 +198,8 @@ diagnose and no way to apply a fix.
 **Plan limits that mattered.** We built on Flagsmith's free plan: one dashboard seat (only the
 organisation owner sees the dashboard; the rest of the team worked through keys), one project
 (one environment per agent, plus bench-1 to bench-3 for the benchmark), no scoped API keys (so
-the organisation key had to live in exactly one process, the gate), an audit log that returned
+at runtime the organisation key lives in exactly one process, the gate; only the hand-run release
+script also uses it), an audit log that returned
 HTTP 500 or no entries (so the gate keeps its own), and v2 feature versioning on by default and
 irreversible, which made the legacy write tools unusable.
 
@@ -217,10 +220,10 @@ key left the gate).
 | When (ET) | What happened | Record |
 | --- | --- | --- |
 | Sat 11:26 PM | `scripts/release.py` publishes the five-flag release on bench-1; `agent_prompt_version` becomes `v2_fast` | Version history |
-| | TrustGate isolates the culprit and marks `agent_prompt_version` unhealthy in Flagsmith | Screenshot below |
+| | TrustGate confirms the culprit, validates a repair, and marks `agent_prompt_version` unhealthy in Flagsmith before anyone approves | Screenshot below |
 | Sat 11:56 PM | The gate registers the proposal (`prop_824f164d9835`) at its fingerprint | Gate audit trail |
 | Sat 11:59 PM | A person approves; the gate writes one `create_environment_feature_version`: `agent_prompt_version = v1_strict` for `tier0_production` only (approval `appr_a4a9774851fd84a5`, Flagsmith version `6c6ece3f-…`) | Gate audit trail, version history |
-| Sun 12:18 AM | A VaultGuard proposal is registered and not approved (no write follows) | Gate audit trail |
+| Sun 12:18 AM | A VaultGuard proposal is registered; the reviewer rejects it, and nothing is written | Gate audit trail (no write follows), the video |
 | Sun 12:24 AM | The release is reverted; bench-1 back to its baseline | Environment documents |
 
 ![Flagsmith after the release: `agent_prompt_version` tagged Unhealthy by TrustGate's Feature
@@ -256,10 +259,10 @@ a pass test and an owner; changes after the freeze were logged with their reason
 | Fri Nov 27, early | Free Gemini quota (about 20 requests a day, against 600–1,400 calls per investigation) forces a move to local Ollama on Naman's Mac; `llama3.2:3b` stops after one tool call, so `qwen3:14b` / `qwen3:8b` it is (PRs #3, #5, #6, #7) |
 | Fri Nov 27, day | Honest evidence at temperature 0 (distinct behaviours), the pre-registration for local models, verified change pools, adaptive stop, the 3D arena UI (PRs #8–#13) |
 | Fri Nov 27, evening | Pool verification (PR #14, #15), six sealed eval cases and the frozen pre-registration, tagged `cp7-prereg` (PR #16); Deviations 1 and 2 recorded before any eval run (PRs #17, #19); the verifier fixed for test environments (PR #18) |
-| Fri Nov 27, overnight | 14 automated eval runs on bench-1; Deviation 3 after runs 1–2 (PR #20); results tooling that sets superseded runs aside (PRs #21–#25) |
+| Fri Nov 27, 7–11 PM | 14 automated eval runs on bench-1; Deviation 3 after runs 1–2 (PR #20); results tooling that sets superseded runs aside (PRs #21–#25) |
 | Sat Nov 28, day | Global rollback and scaling records, mock export, regression case, `demo_incident` (PR #29); opt-in baseline cache and post-write SDK check (PR #30); Deviation 4 and claim fixes (PR #31); the Flagsmith CLI in the runbook and video (PR #32); Feature Health (PR #33) and its docs (PR #35); UI polish (PR #34); README rewritten to describe the whole project (PR #36) |
 | Sat Nov 28, afternoon | Deviation 5: the manual arm is dropped; answer keys published, each matching its hash; final `results.md` (PR #39) |
-| Sat Nov 28, evening | The 3:35 video script, checked against every judging criterion (PRs #40, #41, #44); cited industry context (PR #42); three design-review rounds on the line-up redesign (PR #38: 25 → 29 → 29 → 29 out of 40) |
+| Sat Nov 28, evening | The 3:35 video script, checked against every judging criterion (PRs #40, #41, #44); cited industry context (PR #42); four scored design reviews of the line-up redesign (PR #38: 25 → 29 → 29 → 29 out of 40) |
 | Sat Nov 28, 11 PM | The line-up redesign merged to main (PR #38) |
 | Sun Nov 29, overnight | Live take recorded on main against bench-1; video rendered; this report, the README, the release |
 
@@ -342,8 +345,10 @@ production (every replay ran in the sandbox).
 - **The UI.** React 19 dropped drei's HTML labels, so the scene uses its own label layer. The
   line-up redesign went through four scored design reviews (25 → 29 → 29 → 29 out of 40); the
   fixes were real, and each review found new issues of about the same weight.
-- **During the live take** (as Naman reported): an environment-key mix-up on the release script,
-  and a 403 from the security beat on camera.
+- **During the live take** (as Naman reported): an environment-key mix-up on the release script.
+  The security-beats script also failed live: its first read (a fingerprint on the Development
+  environment) was refused as out of scope, because the gate was scoped to bench-1. So the
+  reused-approval and stale-proposal refusals were not shown live; they rest on the unit tests.
 
 # 7. Security model, and what the gate cannot stop
 
@@ -356,10 +361,11 @@ production (every replay ran in the sandbox).
 | Verifier | A server-side environment key | Read back what Flagsmith serves |
 
 On every write the gate checks the approval's signature, single use (per approval and per
-proposal), an expiry of at most 15 minutes by its own clock, the payload hash, the project and
+proposal), an expiry of at most 14 minutes by its own clock, the payload hash, the project and
 environment scope, and the stale-state fingerprint; it writes one environment at a time and
-records everything in an append-only trail. Injected text in traces or descriptions can at worst
-reorder suspects.
+records everything in an append-only trail. These checks are covered by unit tests; the live
+take showed only a scope refusal, not the reused-approval and stale-proposal ones
+(section 6). Injected text in traces or descriptions can at worst reorder suspects.
 
 **What it cannot stop.** A coding agent with a shell on the same machine could read a key from
 disk or call the approve endpoint directly: TrustGate governs agents whose only route to
