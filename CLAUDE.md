@@ -2,8 +2,8 @@
 
 Finds which Flagsmith flag change broke an AI agent (OpsPilot, VaultGuard) by
 replaying it in a sandbox (delta debugging), then proposes a segment-scoped
-repair that a human approves. Hackathon: Toggle Wars Track 2, submit by
-Sun Nov 29 9:30 AM IST.
+repair that a human approves. Hackathon: Toggle Wars Track 2, submissions
+close Sun Nov 29, 8:00 PM IST (9:30 AM ET).
 
 Plan doc (source of truth for scope and tasks):
 https://claude.ai/artifact/Y2dedK54p88CAEUoPyjdHi (tabs: plan, Development plan)
