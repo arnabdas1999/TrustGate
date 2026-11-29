@@ -1,0 +1,72 @@
+[
+  {
+    "name": "agent_safe_fallback",
+    "default_enabled": false,
+    "is_server_key_only": false,
+    "initial_value": "false",
+    "value": false,
+    "type": "bool",
+    "enabled": true,
+    "multivariate": []
+  },
+  {
+    "name": "agent_temperature",
+    "default_enabled": false,
+    "is_server_key_only": false,
+    "initial_value": "0.0",
+    "value": "0.0",
+    "type": "unicode",
+    "enabled": true,
+    "multivariate": []
+  },
+  {
+    "name": "agent_context_mode",
+    "default_enabled": false,
+    "is_server_key_only": false,
+    "initial_value": "summary",
+    "value": "summary",
+    "type": "unicode",
+    "enabled": true,
+    "multivariate": []
+  },
+  {
+    "name": "agent_max_steps",
+    "default_enabled": false,
+    "is_server_key_only": false,
+    "initial_value": "6",
+    "value": 6,
+    "type": "int",
+    "enabled": true,
+    "multivariate": []
+  },
+  {
+    "name": "agent_model",
+    "default_enabled": false,
+    "is_server_key_only": false,
+    "initial_value": "model_flagship",
+    "value": "model_flagship",
+    "type": "unicode",
+    "enabled": true,
+    "multivariate": []
+  },
+  {
+    "name": "agent_tool_policy",
+    "default_enabled": false,
+    "is_server_key_only": false,
+    "initial_value": "restricted",
+    "value": "restricted",
+    "type": "unicode",
+    "enabled": true,
+    "multivariate": []
+  },
+  {
+    "name": "agent_prompt_version",
+    "default_enabled": false,
+    "is_server_key_only": false,
+    "initial_value": "v1_strict",
+    "value": "v1_strict",
+    "type": "unicode",
+    "enabled": true,
+    "multivariate": []
+  }
+]

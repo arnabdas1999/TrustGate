@@ -40,6 +40,26 @@ in `docs/images/flagsmith/`.
 | `gate-audit-live-take.json` | `get_audit_log` | The gate's audit entries from 04:26 to 05:34 UTC: reads, both proposal registrations and the one write, with proposal id, approval id, payload hash, fingerprints before and after, and the Flagsmith version uuid. `flagsmith_versions_not_written_by_trustgate` lists the Flagsmith versions in the same window that the gate did not write (the release, the revert and the dashboard edit). |
 | `gate-audit-full.json` | `get_audit_log` | The gate's whole append-only trail up to the export (120 entries: 101 reads, 3 refusals, 16 writes since Nov 27), merged with Flagsmith's version times. `outside_trustgate` holds the versions whose uuid is not in the gate's log. Each line carries `prev_hash`, the SHA-256 of the line before it. |
 
+## Flagsmith's own export
+
+`flagsmith-flags-export-bench-1.json` did not come through the gate. It is Flagsmith's own
+flag export of `bench-1`, downloaded by hand from the Flagsmith dashboard, and it has no
+`_export` block. It is the downloaded file re-indented (2 spaces), with keys and order as
+Flagsmith wrote them.
+
+- **Exported:** the file carries no export time. Its file time is 2026-11-29 07:16:51 UTC
+  (02:16:51 EST), which is when the file was saved here, so the export is from then or
+  earlier.
+- **Contents:** a list of the 7 `agent_*` flags. Each entry has `name`, `type`, `value`,
+  `initial_value`, `enabled`, `default_enabled`, `is_server_key_only` and `multivariate`
+  (empty for all 7). Values only: no segments, overrides, ids or version history.
+- **State:** after the revert. All 7 flags are enabled and at their baseline values:
+  `agent_prompt_version` `v1_strict`, `agent_model` `model_flagship`, `agent_tool_policy`
+  `restricted`, `agent_max_steps` `6`, `agent_context_mode` `summary`, `agent_temperature`
+  `"0.0"`, `agent_safe_fallback` `false`. `docs/images/flagsmith/feature-list-bench-1.png`
+  shows the same values.
+- **Redacted:** nothing. The file holds no keys, ids, tokens, URLs or email addresses.
+
 ## Redacted
 
 - `api_key` of each environment in `environments.json` (the client-side environment key),
