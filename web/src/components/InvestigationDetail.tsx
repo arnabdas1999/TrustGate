@@ -38,7 +38,7 @@ const PHASE: Record<TestResult["phase"], string> = {
   search: "Search",
   escalate: "More runs",
   confirm: "Confirm",
-  validate: "Validate repair",
+  validate: "Validate fix",
   post_write: "After write",
 };
 

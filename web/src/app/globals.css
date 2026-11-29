@@ -5413,3 +5413,14 @@ li {
     width: auto;
   }
 }
+
+/* evidence gathered before a write that was not served: stated plainly, no success colour */
+.evidence-line.evidence-before {
+  color: var(--ink-2);
+  background: var(--grey-bg);
+  border-color: var(--panel-line);
+}
+
+.evidence-line.evidence-before .icon {
+  color: var(--ink-3);
+}
