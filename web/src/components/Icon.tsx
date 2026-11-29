@@ -15,6 +15,9 @@ const PATHS = {
   undo: ["M3 7v6h6", "M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"],
   lock: ["M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", "M7 11V7a5 5 0 0 1 10 0v4"],
   loader: ["M21 12a9 9 0 1 1-6.2-8.6"],
+  play: ["M7 4.5v15l12-7.5z"],
+  pause: ["M8 5v14", "M16 5v14"],
+  arrowRight: ["M5 12h14", "m12 5 7 7-7 7"],
 } as const;
 
 export type IconName = keyof typeof PATHS;

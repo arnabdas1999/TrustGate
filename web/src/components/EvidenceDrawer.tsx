@@ -15,6 +15,7 @@ import {
 import { chosenCandidateIndex, describeCandidate, splitExplanation } from "@/lib/proposal";
 import type { AuditEntry, Investigation, McpCall, Proposal } from "@/lib/types";
 import { Icon } from "./Icon";
+import { Prose } from "./Prose";
 import { SearchMatrix } from "./SearchMatrix";
 import { ToolCallLog } from "./ToolCallLog";
 
@@ -50,7 +51,19 @@ export function EvidenceDrawer({
   const chosen = proposal?.candidate;
   const chosenIndex = chosen ? chosenCandidateIndex(inv.candidates, chosen) : -1;
   const validation = chosen?.validation;
-  const card = splitExplanation(proposal?.explanation);
+  // A rollback proposal (its explanation starts with the orchestrator's ROLLBACK_PREFIX) means the
+  // repair was written and not served. Its validation ran before that write, so on a rollback or a
+  // failed run the evidence line is a "before" fact, not a success mark.
+  const isRollback = (proposal?.explanation ?? "").startsWith("Rollback of");
+  const beforeWrite = isRollback || inv.status === "failed";
+  const rolledFlag = proposal?.candidate.ops[0]?.feature;
+  // name the repair, not its internal proposal id
+  const card = splitExplanation(
+    proposal?.explanation?.replace(
+      /^Rollback of \S+?:/,
+      rolledFlag ? `Rollback of the repair to ${rolledFlag}:` : "Rollback of the repair:",
+    ),
+  );
   const verified = proposal?.state === "verified";
 
   return (
@@ -84,8 +97,9 @@ export function EvidenceDrawer({
                 </p>
               )}
               {validation && (
-                <p className="evidence-line">
-                  <Icon name="checkCircle" />
+                <p className={`evidence-line${beforeWrite ? " evidence-before" : ""}`}>
+                  <Icon name={beforeWrite ? "info" : "checkCircle"} />
+                  {beforeWrite && "Before the write: "}
                   {evidenceLine(validation.runs, validation.failures, validation.distinct_behaviours)}
                 </p>
               )}
@@ -94,7 +108,7 @@ export function EvidenceDrawer({
                   <span className={`src-tag${card.llm ? " llm-tag" : ""}`}>
                     {card.llm ? "Investigator's summary · LLM-written" : "Explanation"}
                   </span>
-                  {card.llm ?? card.plain}
+                  <Prose text={card.llm ?? card.plain ?? ""} />
                 </p>
               )}
             </section>
@@ -113,6 +127,9 @@ export function EvidenceDrawer({
           {inv.candidates.length > 0 && (
             <section>
               <h3>Repairs tested, narrowest first</h3>
+              <p className="section-note">
+                Held-out: other recorded cases the repair must not break. Saving kept: how much of the release&apos;s cost saving survives.
+              </p>
               <div className="table-wrap">
                 <table>
                   <thead>
@@ -128,7 +145,7 @@ export function EvidenceDrawer({
                       <tr key={i} className={i === chosenIndex ? "chosen" : undefined}>
                         <td>
                           {KIND_LABEL[c.kind]}
-                          {i === chosenIndex && <span className="chosen-tag">proposed</span>}
+                          {i === chosenIndex && <span className="chosen-tag">{verified ? "applied" : "proposed"}</span>}
                         </td>
                         <td>{describeCandidate(c, inv)}</td>
                         <td className="num">
@@ -144,8 +161,11 @@ export function EvidenceDrawer({
           )}
 
           {calls.length > 0 && (
-            <section>
-              <h3>The exact call the gate sends to Flagsmith&apos;s MCP server</h3>
+            <details className="fold">
+              <summary>
+                <h3>The exact call the gate sends to Flagsmith&apos;s MCP server</h3>
+                <span>{calls.length === 1 ? calls[0].tool : `${calls.length} calls`}</span>
+              </summary>
               <div className="call">
                 <button
                   className="ghost copy"
@@ -160,12 +180,15 @@ export function EvidenceDrawer({
                 </button>
                 <pre>{JSON.stringify(calls, null, 2)}</pre>
               </div>
-            </section>
+            </details>
           )}
 
           {proposal && proposal.readback.length > 0 && (
-            <section>
-              <h3>What Flagsmith serves now</h3>
+            <details className="fold">
+              <summary>
+                <h3>What Flagsmith serves now</h3>
+                <span>{proposal.readback.length} read back</span>
+              </summary>
               <p className="section-note">
                 Read back from Flagsmith after the write{verified ? "; the change is also in the environment document" : ""}.
                 The agent is not re-run after the write.
@@ -183,13 +206,16 @@ export function EvidenceDrawer({
                   </li>
                 ))}
               </ul>
-            </section>
+            </details>
           )}
 
-          <section>
-            <h3>Gate activity</h3>
+          <details className="fold">
+              <summary>
+                <h3>Gate activity</h3>
+                <span>{audit.length} entries, {audit.filter((e) => e.action === "refused").length} refused</span>
+              </summary>
             <ToolCallLog entries={audit} />
-          </section>
+          </details>
 
           <dl className="drawer-stats">
             <div>
@@ -198,7 +224,9 @@ export function EvidenceDrawer({
             </div>
             <div>
               <dt>Your time</dt>
-              <dd className="num">{formatDuration(activeMs)}</dd>
+              {/* under a second of activity on a verified fix means the approval time wasn't captured
+                  (e.g. an imported run), so say that instead of "0s" */}
+              <dd className="num">{verified && activeMs < 1000 ? "not recorded" : formatDuration(activeMs)}</dd>
             </div>
             <div>
               <dt>Runs</dt>

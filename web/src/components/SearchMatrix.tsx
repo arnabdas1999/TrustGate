@@ -1,11 +1,12 @@
 import type { FlagChange, TestOutcome, TestResult } from "@/lib/types";
+import { suspectsLeft } from "./SearchLattice";
 
 const PHASE_LABEL: Record<TestResult["phase"], string> = {
   reproduce: "Reproduce",
   search: "Search",
   escalate: "More runs",
   confirm: "Confirm",
-  validate: "Validate repair",
+  validate: "Validate fix",
   post_write: "After write",
 };
 
@@ -31,6 +32,14 @@ export function SearchMatrix({
     .reduce((sum, s) => sum + s.runs, 0);
   const exhaustive = 2 ** suspects.length * 3;
   const done = culprits.length > 0;
+  // the same reading as the search panel: a failing replay narrows the suspects to what it applied
+  const left = suspectsLeft(suspects, steps);
+  // one rule for a cell's dot, so the legend can name exactly the states the table shows
+  const pipState = (flag: string) => (culpritFlags.has(flag) ? "culprit" : done || !left.has(flag) ? "cleared" : "open");
+  const suspectFlags = new Set(suspects.map((s) => s.flag));
+  const shown = new Set(
+    steps.flatMap((step) => step.changes.map((c) => c.flag)).filter((f) => suspectFlags.has(f)).map(pipState),
+  );
 
   return (
     <>
@@ -42,7 +51,7 @@ export function SearchMatrix({
               <th scope="col">Step</th>
               {suspects.map((s) => (
                 <th key={s.flag} scope="col" className={`flag-col${culpritFlags.has(s.flag) ? " culprit" : ""}`}>
-                  <code>{s.flag.replace(/^agent_/, "")}</code>
+                  <code>{s.flag}</code>
                   {culpritFlags.has(s.flag) && <span className="sr-only"> (culprit)</span>}
                 </th>
               ))}
@@ -68,7 +77,7 @@ export function SearchMatrix({
                     <td key={s.flag} className={`dot-cell${culpritFlags.has(s.flag) ? " culprit-col" : ""}`}>
                       {applied.has(s.flag) && (
                         <>
-                          <span className={`dot${culpritFlags.has(s.flag) ? " dot-culprit" : ""}`} aria-hidden />
+                          <span className={`pip pip-${pipState(s.flag)}`} aria-hidden />
                           <span className="sr-only">applied</span>
                         </>
                       )}
@@ -87,16 +96,30 @@ export function SearchMatrix({
       </div>
       {suspects.length > 0 && (
         <p className="footnote">
-          <span className="legend">
-            <span className="dot" aria-hidden /> change applied
-          </span>
-          {done && (
+          {shown.has("open") && (
             <span className="legend">
-              <span className="dot dot-culprit" aria-hidden /> culprit
+              <span className="pip pip-open" aria-hidden /> applied, still a suspect
             </span>
           )}
-          {searchRuns} search runs{done ? "" : " so far"}. Trying every combination would take {2 ** suspects.length}{" "}
-          configurations × 3 = {exhaustive} runs.
+          {shown.has("cleared") && (
+            <span className="legend">
+              <span className="pip pip-cleared" aria-hidden /> applied, ruled out
+            </span>
+          )}
+          {shown.has("culprit") && (
+            <span className="legend">
+              <span className="pip pip-culprit" aria-hidden /> applied, the culprit
+            </span>
+          )}
+          {suspects.length === 1 ? (
+            "Only one flag changed, so no search was needed."
+          ) : (
+            <>
+              {searchRuns} search {searchRuns === 1 ? "run" : "runs"}
+              {done ? "" : " so far"}. Trying every combination would take {2 ** suspects.length} configurations × 3 ={" "}
+              {exhaustive} runs.
+            </>
+          )}
         </p>
       )}
     </>

@@ -2,13 +2,13 @@ import type { FlagValue, Investigation, InvestigationStatus, RepairKind, WriteOp
 
 /** The two search setups, named as in bench/results.md and the README. */
 export const MODE_LABEL: Record<Investigation["mode"], string> = {
-  plain: "Plain ddmin",
-  guided: "LLM ranking",
+  plain: "Plain search",
+  guided: "LLM-ranked search",
 };
 
 export const MODE_HINT: Record<Investigation["mode"], string> = {
-  plain: "Delta debugging with the LLM's suspect ordering switched off.",
-  guided: "Delta debugging, with an LLM ordering the suspects first. Replays decide the result, not the LLM.",
+  plain: "Plain search: the changed flags are tested in halves until one is left. No LLM is involved.",
+  guided: "LLM-ranked search: an LLM chooses which flags to test first. The replays decide, not the LLM.",
 };
 
 export function formatUsd(usd: number | null | undefined): string {

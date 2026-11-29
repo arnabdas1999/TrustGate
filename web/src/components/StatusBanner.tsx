@@ -1,11 +1,11 @@
 import type { InvestigationStatus } from "@/lib/types";
 import { Icon, type IconName } from "./Icon";
 
-type Tone = "green" | "amber" | "red" | "blue";
+type Tone = "green" | "grey" | "red" | "blue";
 
 const TONE_ICON: Record<Tone, IconName> = {
   green: "checkCircle",
-  amber: "alert",
+  grey: "info",
   red: "x",
   blue: "info",
 };
@@ -33,27 +33,37 @@ function describe(status: InvestigationStatus, hasRollback: boolean): [Tone, str
       ];
     case "failed":
       return hasRollback
-        ? ["red", "The repair was written, but Flagsmith did not serve it as expected. A rollback is proposed below."]
+        ? ["red", "The repair was written, but Flagsmith did not serve it as expected. A rollback is ready for your approval."]
         : ["red", "The investigation failed. Nothing further will be written without a new approval."];
     case "stale":
-      return ["amber", "Flagsmith changed after the proposal, so the gate refused it. Nothing was written."];
+      return ["grey", "Flagsmith changed after the proposal, so the gate refused it. Nothing was written."];
     case "expired":
-      return ["amber", "The approval window passed before anyone approved. Nothing was written."];
+      // with a rollback, the repair *was* written before this (rollback) approval ran out
+      if (hasRollback) {
+        return [
+          "grey",
+          "The rollback expired before anyone approved it. The repair that was written is still in place; open Evidence to see what Flagsmith serves.",
+        ];
+      }
+      return ["grey", "The approval window passed before anyone approved. Nothing was written."];
     case "rejected":
       return ["blue", "Rejected. Nothing was written to Flagsmith."];
     case "inconclusive":
-      return ["amber", "The search could not settle within its run budget, so no change is proposed."];
+      return ["grey", "The search could not settle within its run budget, so no change is proposed."];
     case "not_reproducible":
-      return ["amber", "The failure did not reproduce in the sandbox, so no change is proposed."];
+      return ["grey", "The failure did not reproduce in the sandbox, so no change is proposed."];
   }
 }
 
 export function StatusBanner({
   status,
   hasRollback,
+  action,
 }: {
   status: InvestigationStatus;
   hasRollback: boolean;
+  /** Where to go next, when the sentence points somewhere (the rollback tab). */
+  action?: { label: string; onClick: () => void };
 }) {
   const info = describe(status, hasRollback);
   if (!info) return null;
@@ -61,7 +71,14 @@ export function StatusBanner({
   return (
     <p className={`notice notice-${tone}`} role="status">
       <Icon name={TONE_ICON[tone]} />
-      <span>{text}</span>
+      <span>
+        {text}
+        {action && (
+          <button type="button" className="notice-action" onClick={action.onClick}>
+            {action.label}
+          </button>
+        )}
+      </span>
     </p>
   );
 }

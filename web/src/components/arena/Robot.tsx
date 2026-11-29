@@ -2,13 +2,15 @@
 
 import { useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
-import { DoubleSide } from "three";
+import { DoubleSide, Vector3 } from "three";
 import type { Group, Mesh } from "three";
 
 export type Mood = "idle" | "search" | "alert" | "happy" | "sad";
 
-const WHITE = "#f1f2f7";
-const VISOR = "#0d1426";
+const here = new Vector3();
+
+const SHELL = "#8b90a0"; // graphite: the rim lights draw its outline against the dark scene
+const VISOR = "#050506";
 
 const MOOD_LIGHT: Record<Mood, string> = {
   idle: "#7dd3fc",
@@ -18,12 +20,15 @@ const MOOD_LIGHT: Record<Mood, string> = {
   sad: "#f87171",
 };
 
-function Plastic({ color = WHITE, rough = 0.38 }: { color?: string; rough?: number }) {
+/** Shell parts are brushed graphite; the coloured trim is plain paint. Nothing on a robot glows
+ * except its eyes, belly line and antenna, which show its mood. */
+function Plastic({ color, rough = 0.38 }: { color?: string; rough?: number }) {
+  if (!color) return <meshPhysicalMaterial color={SHELL} roughness={0.36} metalness={0.25} clearcoat={0.85} clearcoatRoughness={0.2} />;
   return <meshPhysicalMaterial color={color} roughness={rough} clearcoat={0.7} clearcoatRoughness={0.25} />;
 }
 
 /**
- * A small soft-plastic robot built from primitives: rounded body, glossy visor with glowing eyes,
+ * A small graphite robot built from primitives: rounded body, glossy visor with glowing eyes,
  * team-coloured ear pods, belly plate and boots, and an antenna light that shows its mood.
  * `motion` is false under prefers-reduced-motion: the robot then holds a still pose.
  */
@@ -35,6 +40,7 @@ export function Robot({
   shield = false,
   seed = 0,
   hand,
+  gaze = false,
 }: {
   team: string;
   mood?: Mood;
@@ -44,6 +50,8 @@ export function Robot({
   seed?: number;
   /** Something the robot holds in its right hand (the culprit token). */
   hand?: ReactNode;
+  /** The robot turns its head to watch the visitor's pointer (unless it is busy scanning). */
+  gaze?: boolean;
 }) {
   const root = useRef<Group>(null);
   const head = useRef<Group>(null);
@@ -53,15 +61,21 @@ export function Robot({
   const antenna = useRef<Mesh>(null);
   const light = MOOD_LIGHT[mood];
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, pointer, camera }) => {
     if (!root.current || !head.current || !armL.current || !armR.current || !eyes.current) return;
     const t = clock.getElapsedTime() + seed * 1.7;
     if (!motion) return;
     const bob = mood === "happy" ? Math.abs(Math.sin(t * 5)) * 0.12 : Math.sin(t * 2) * 0.03;
     root.current.position.y = bob;
     // head: search scans left/right, alert tilts toward the token, sad droops
-    const yaw = mood === "search" ? Math.sin(t * 1.6) * 0.6 : mood === "alert" ? -0.35 : Math.sin(t * 0.7) * 0.15;
-    const pitch = mood === "sad" ? 0.35 : mood === "alert" ? -0.12 : Math.sin(t * 0.9) * 0.05;
+    let yaw = mood === "search" ? Math.sin(t * 1.6) * 0.6 : mood === "alert" ? -0.35 : Math.sin(t * 0.7) * 0.15;
+    let pitch = mood === "sad" ? 0.35 : mood === "alert" ? -0.12 : Math.sin(t * 0.9) * 0.05;
+    if (gaze && mood !== "search") {
+      // where the pointer is, measured from where this robot stands on screen
+      head.current.getWorldPosition(here).project(camera);
+      yaw = Math.max(-0.75, Math.min(0.75, (pointer.x - here.x) * 1.5));
+      pitch = Math.max(-0.4, Math.min(0.4, (here.y - pointer.y) * 0.7)) + (mood === "sad" ? 0.15 : 0);
+    }
     head.current.rotation.y += (yaw - head.current.rotation.y) * 0.08;
     head.current.rotation.x += (pitch - head.current.rotation.x) * 0.08;
     // arms: happy waves, alert raises the right hand (holding the token), otherwise swing gently
@@ -142,7 +156,7 @@ export function Robot({
               edge instead of a sphere-on-sphere intersection */}
           <mesh>
             <sphereGeometry args={[0.374, 48, 32, Math.PI / 2 - 0.95, 1.9, Math.PI / 2 - 0.6, 1.2]} />
-            <meshPhysicalMaterial color="#d9dde8" roughness={0.3} clearcoat={0.6} side={DoubleSide} />
+            <meshPhysicalMaterial color="#4a4d58" roughness={0.3} metalness={0.3} clearcoat={0.6} side={DoubleSide} />
           </mesh>
           <mesh>
             <sphereGeometry args={[0.388, 48, 32, Math.PI / 2 - 0.82, 1.64, Math.PI / 2 - 0.48, 0.96]} />
@@ -164,7 +178,7 @@ export function Robot({
           ))}
           <mesh position={[0, 0.42, 0]}>
             <cylinderGeometry args={[0.012, 0.012, 0.16, 8]} />
-            <Plastic color="#c9ccd8" />
+            <meshStandardMaterial color="#70737d" metalness={0.6} roughness={0.4} />
           </mesh>
           <mesh ref={antenna} position={[0, 0.52, 0]}>
             <sphereGeometry args={[0.045, 16, 16]} />

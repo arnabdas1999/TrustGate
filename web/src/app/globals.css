@@ -1,29 +1,31 @@
-/* TrustGate arena. The investigation is a living 3D stage (React Three Fiber) and the interface
- * floats over it as a heads-up display: frosted panels so text stays legible over the scene.
- * Colour does jobs only: amber needs you, sky running, green verified, red failed; team colours
- * on the characters (OpsPilot amber, VaultGuard teal, Gatekeeper cobalt). Geist for text, Geist
- * Mono for flags, values and calls. Motion follows Emil Kowalski: specific transitions, strong
- * ease-out, press feedback, hover only on hovering devices, everything rests under reduced
- * motion. Sharp-ish radii for a developer tool. */
+/* TrustGate. The investigation is a 3D line-up (React Three Fiber): every changed flag is a
+ * character, the investigator works along the row, and a glass gate shuts over the culprit until
+ * a person approves. The interface sits beside the scene as one dock with three tabs.
+ * Colour does jobs only: amber needs you, cyan under the scan or being written, green cleared or
+ * fixed, red culprit or failed. Characters wear cool neutrals, never a state colour.
+ * Geist for text, Geist Mono for flags, values and calls. Sentence case everywhere, 12px at the
+ * smallest. Motion: specific transitions, strong ease-out, press feedback, hover only on hovering
+ * devices, everything rests under reduced motion.
+ * The file reads top to bottom: base rules first, later sections refine earlier ones. */
 
 :root {
   color-scheme: dark;
 
-  --scene: #0e1a2d;
-  --scene-2: #15243a;
-  --panel: rgba(13, 22, 38, 0.72);
-  --panel-solid: #111d31;
-  --panel-line: rgba(214, 232, 255, 0.12);
-  --panel-line-strong: rgba(214, 232, 255, 0.22);
+  --scene: #0a1024;
+  --scene-2: #121a38;
+  --panel: rgba(12, 17, 38, 0.8);
+  --panel-solid: #0d1329;
+  --panel-line: rgba(190, 210, 255, 0.14);
+  --panel-line-strong: rgba(190, 210, 255, 0.26);
 
-  --ink: #f2f6fc;
-  --ink-2: #c3cfdf;
-  --ink-3: #93a3b8; /* 6.4:1 on the panel */
+  --ink: #f6f8ff;
+  --ink-2: #bcc6e4;
+  --ink-3: #8f9bc2; /* 6.4:1 on the panel */
 
   --amber: #fbbf24;
   --amber-bg: rgba(251, 191, 36, 0.14);
-  --sky: #7dd3fc;
-  --sky-bg: rgba(125, 211, 252, 0.13);
+  --sky: #5ee6ff;
+  --sky-bg: rgba(94, 230, 255, 0.12);
   --green: #4ade80;
   --green-bg: rgba(74, 222, 128, 0.13);
   --red: #f87171;
@@ -38,12 +40,12 @@
   --sans: "Geist Sans", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --r: 8px;
+  --r: 10px;
   --r-sm: 6px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 50px rgba(2, 8, 20, 0.45);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
 *,
@@ -54,7 +56,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scrollbar-color: rgba(214, 232, 255, 0.25) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
 }
 
 body {
@@ -107,8 +109,8 @@ pre,
 }
 
 code {
-  font-size: 0.86em;
-  background: rgba(214, 232, 255, 0.1);
+  font-size: max(12px, 0.86em);
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 4px;
   padding: 1px 5px;
   color: var(--ink);
@@ -149,7 +151,7 @@ button {
   padding: 0 16px;
   border-radius: var(--r-sm);
   border: 1px solid var(--panel-line-strong);
-  background: rgba(214, 232, 255, 0.06);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--ink);
   cursor: pointer;
   transition:
@@ -165,8 +167,8 @@ button:active:not(:disabled) {
 
 @media (hover: hover) and (pointer: fine) {
   button:hover:not(:disabled) {
-    background: rgba(214, 232, 255, 0.12);
-    border-color: rgba(214, 232, 255, 0.32);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.32);
   }
 
   button.primary:hover:not(:disabled) {
@@ -226,7 +228,7 @@ input {
   padding: 0 12px;
   border-radius: var(--r-sm);
   border: 1px solid var(--panel-line-strong);
-  background: rgba(2, 8, 20, 0.45);
+  background: rgba(0, 0, 0, 0.45);
   color: var(--ink);
   transition:
     border-color 150ms ease,
@@ -302,8 +304,7 @@ input:focus-visible {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 80% 60% at 55% 30%, #1b3352 0%, transparent 70%),
-    linear-gradient(180deg, #0b1526 0%, var(--scene) 60%, #0a1322 100%);
+    var(--scene);
   animation: arena-in 700ms var(--ease-out) both;
 }
 
@@ -329,7 +330,7 @@ input:focus-visible {
   gap: 7px;
   padding: 6px 11px;
   border-radius: var(--r-sm);
-  background: rgba(10, 18, 32, 0.82);
+  background: rgba(10, 16, 36, 0.82);
   border: 1px solid var(--panel-line);
   backdrop-filter: blur(6px);
   color: var(--ink);
@@ -359,7 +360,7 @@ input:focus-visible {
 }
 
 .tag-zone {
-  background: rgba(10, 18, 32, 0.6);
+  background: rgba(10, 16, 36, 0.6);
 }
 
 /* ---------- Stage page (investigation) ---------- */
@@ -421,7 +422,7 @@ input:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .hud-back:hover {
-    background: rgba(214, 232, 255, 0.08);
+    background: rgba(255, 255, 255, 0.08);
     color: var(--ink);
   }
 }
@@ -467,7 +468,7 @@ input:focus-visible {
   width: 90px;
   height: 4px;
   border-radius: 999px;
-  background: rgba(214, 232, 255, 0.12);
+  background: rgba(255, 255, 255, 0.12);
   overflow: hidden;
 }
 
@@ -638,7 +639,7 @@ input:focus-visible {
   padding: 1px 6px;
   border-radius: 4px;
   border: 1px solid var(--panel-line-strong);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-2);
   white-space: nowrap;
@@ -769,7 +770,7 @@ input:focus-visible {
 .progress .when {
   padding-left: 13px;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
@@ -889,7 +890,7 @@ input:focus-visible {
   border: 1px solid var(--panel-line);
   border-radius: var(--r-sm);
   overflow: hidden;
-  background: rgba(2, 8, 20, 0.35);
+  background: rgba(0, 0, 0, 0.35);
 }
 
 .diff-meta {
@@ -1038,7 +1039,7 @@ input:focus-visible {
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: rgba(2, 8, 20, 0.5);
+  background: rgba(0, 0, 0, 0.6);
   opacity: 0;
   pointer-events: none;
   transition: opacity 200ms ease;
@@ -1055,10 +1056,10 @@ input:focus-visible {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(800px, 100vw);
+  width: min(900px, 100vw);
   background: var(--panel-solid);
   border-left: 1px solid var(--panel-line);
-  box-shadow: -24px 0 60px rgba(2, 8, 20, 0.5);
+  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.6);
   transform: translateX(100%);
   transition: transform 260ms var(--ease-drawer);
   display: flex;
@@ -1153,7 +1154,7 @@ input:focus-visible {
   display: block;
   width: fit-content;
   margin-bottom: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-3);
 }
@@ -1199,10 +1200,10 @@ td {
 }
 
 th {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-3);
-  background: rgba(214, 232, 255, 0.04);
+  background: rgba(255, 255, 255, 0.04);
   white-space: nowrap;
 }
 
@@ -1220,7 +1221,7 @@ tr.chosen td {
 
 .chosen-tag {
   margin-left: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--green);
 }
 
@@ -1316,7 +1317,7 @@ td:first-child {
 
 .phase-note {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
@@ -1330,7 +1331,7 @@ td:first-child {
   position: relative;
   border: 1px solid var(--panel-line);
   border-radius: var(--r-sm);
-  background: rgba(2, 8, 20, 0.45);
+  background: rgba(0, 0, 0, 0.45);
 }
 
 .call pre {
@@ -1389,7 +1390,7 @@ td:first-child {
 
 .log-time {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-3);
   white-space: nowrap;
 }
@@ -1504,7 +1505,7 @@ td:first-child {
 /* the copy can sit over the first pad: a soft shadow of the scene colour keeps it readable */
 .hangar-copy h1,
 .hangar-copy p {
-  text-shadow: 0 1px 14px rgba(14, 26, 45, 0.95), 0 0 2px rgba(14, 26, 45, 0.9);
+  text-shadow: 0 1px 14px rgba(10, 16, 36, 0.95), 0 0 2px rgba(10, 16, 36, 0.9);
 }
 
 .hangar-copy h1 {
@@ -1549,7 +1550,7 @@ td:first-child {
   padding: 14px 16px;
   border-radius: var(--r);
   border: 1px solid var(--panel-line);
-  background: rgba(214, 232, 255, 0.03);
+  background: rgba(255, 255, 255, 0.03);
   color: var(--ink);
   transition:
     transform 160ms var(--ease-out),
@@ -1560,7 +1561,7 @@ td:first-child {
 @media (hover: hover) and (pointer: fine) {
   .rows a:hover {
     transform: translateY(-2px);
-    background: rgba(214, 232, 255, 0.06);
+    background: rgba(255, 255, 255, 0.06);
     border-color: var(--panel-line-strong);
   }
 }
@@ -1595,7 +1596,7 @@ td:first-child {
 .skeleton {
   height: 60px;
   border-radius: var(--r);
-  background: rgba(214, 232, 255, 0.05);
+  background: rgba(255, 255, 255, 0.05);
   animation: breathe 1.6s ease-in-out infinite;
 }
 
@@ -1606,7 +1607,7 @@ td:first-child {
   padding: 14px 16px;
   border-radius: var(--r);
   border: 1px solid var(--panel-line);
-  background: rgba(214, 232, 255, 0.03);
+  background: rgba(255, 255, 255, 0.03);
   font-size: 14px;
   color: var(--ink-2);
 }
@@ -1755,7 +1756,7 @@ td:first-child {
     bottom: 0;
     max-width: none;
     padding: 56px 16px 18px;
-    background: linear-gradient(180deg, transparent, rgba(14, 26, 45, 0.92) 42%);
+    background: linear-gradient(180deg, transparent, rgba(10, 16, 36, 0.92) 42%);
     pointer-events: none;
   }
 
@@ -1809,4 +1810,3617 @@ td:first-child {
   color: var(--ink-3);
   font-family: var(--sans);
   margin-right: 4px;
+}
+
+/* ====================================================================================
+ * Skin: a near-black instrument panel. Neutral greys carry the surface, one ice blue is the
+ * accent, and amber / green / red keep their jobs (needs you, verified, failed). Labels are
+ * small mono capitals; values are mono; panels are hairlines over the scene, not boxes.
+ * ==================================================================================== */
+
+.eyebrow,
+.story-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+.eyebrow span,
+.story-label span {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.eyebrow .mode-tag,
+.story-label .llm-tag,
+.llm-tag {
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--panel-line-strong);
+  background: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+.mode-tag {
+  border: 1px solid rgba(94, 230, 255, 0.35);
+  background: none;
+  color: var(--sky);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+  border-radius: 3px;
+}
+
+.hud-card,
+.hud-top,
+.hangar-top {
+  backdrop-filter: blur(18px) saturate(120%);
+}
+
+.hud-top {
+  padding: 6px 6px 6px 10px;
+}
+
+.hud-agent {
+  font-size: 14px;
+}
+
+.hud-agent::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.hud-id,
+.hud-runs {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.meter {
+  height: 2px;
+  border-radius: 0;
+}
+
+.pill {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.pill-dot {
+  width: 5px;
+  height: 5px;
+  box-shadow: none;
+}
+
+/* work in progress shows as a slow sweep of the dot, not a pulse */
+.pill-live .pill-dot {
+  animation: none;
+  border-radius: 1px;
+}
+
+.demo-chip,
+.replay-chip {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.replay-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(94, 230, 255, 0.4);
+  color: var(--sky);
+  white-space: nowrap;
+}
+
+.tag {
+  border-radius: 4px;
+  background: rgba(10, 16, 36, 0.86);
+  font-family: var(--mono);
+  padding: 5px 9px;
+}
+
+.tag span {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+button.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #0a1024;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.primary:hover:not(:disabled) {
+    background: #fff;
+    border-color: #fff;
+  }
+}
+
+.approve-btn .icon {
+  color: #15803d;
+}
+
+.brand-mark {
+  background: var(--ink);
+  color: #0a1024;
+  border-radius: 5px;
+}
+
+/* ---------- Story and approval panels ---------- */
+
+.story-headline {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+
+.story-headline code {
+  border-radius: 3px;
+}
+
+.scope {
+  height: 20px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.facts {
+  gap: 5px;
+  font-size: 13px;
+}
+
+.notice {
+  border-radius: 4px;
+  border-left: 0;
+}
+
+.progress {
+  font-size: 12px;
+}
+
+.progress .node {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
+.progress li.done .node {
+  box-shadow: none;
+}
+
+.approve-waiting {
+  border-color: rgba(251, 191, 36, 0.4);
+  box-shadow: var(--shadow);
+}
+
+/* a thin amber line of light along the top edge of the ask */
+.approve-waiting::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--amber), transparent);
+}
+
+.approve-head h2 {
+  font-size: 15px;
+}
+
+.countdown {
+  font-size: 12px;
+}
+
+.countdown-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.diff-card {
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.result {
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+th {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.matrix th.flag-col code {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---------- The search lattice (bottom centre) ---------- */
+
+.lattice {
+  left: calc(480px + 32px);
+  right: calc(420px + 32px);
+  bottom: 16px;
+  padding: 14px 16px 12px;
+  animation-delay: 110ms;
+}
+
+.lattice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.lattice-head .eyebrow {
+  margin: 0;
+}
+
+.lattice-count {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.lattice-count span {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.lattice-count i {
+  font-style: normal;
+  opacity: 0.6;
+}
+
+.lattice-count .now {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.lattice-count em {
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.lattice-row {
+  display: grid;
+  grid-template-columns: 78px repeat(var(--cols), minmax(0, 1fr)) 40px;
+  align-items: center;
+  width: 100%;
+}
+
+.lattice-flags {
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--panel-line);
+}
+
+.lattice-flags .flag {
+  font-family: var(--mono);
+  font-size: 12px;
+  align-self: end;
+  text-align: center;
+  line-height: 1.25;
+  color: var(--ink-2);
+  transition:
+    color 260ms ease,
+    opacity 260ms ease;
+}
+
+
+.flag-cleared {
+  opacity: 0.42;
+  text-decoration: line-through;
+}
+
+.lattice-flags .flag-open {
+  color: var(--sky);
+}
+
+.lattice-flags .flag-culprit {
+  color: var(--red);
+}
+
+button.lattice-step {
+  min-height: 21px;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  animation: row-in 280ms var(--ease-out) both;
+}
+
+button.lattice-step:active:not(:disabled) {
+  transform: none;
+}
+
+button.lattice-step.on {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.lattice-step:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: transparent;
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.lattice-step .phase {
+  padding-left: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.lattice-step .cell {
+  display: grid;
+  place-items: center;
+}
+
+.pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transition:
+    background-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.pip-off {
+  width: 3px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.pip-open {
+  background: var(--sky);
+  box-shadow: 0 0 8px rgba(94, 230, 255, 0.7);
+}
+
+.pip-cleared {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.pip-culprit {
+  background: var(--red);
+  box-shadow: 0 0 9px rgba(248, 113, 113, 0.85);
+}
+
+.tally {
+  padding-right: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  text-align: right;
+}
+
+.tally-PASS {
+  color: var(--green);
+}
+
+.tally-FAIL {
+  color: var(--red);
+}
+
+.tally-INCONCLUSIVE {
+  color: var(--amber);
+}
+
+.lattice-more {
+  padding: 4px 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.lattice-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--panel-line);
+}
+
+button.play {
+  flex: none;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #0a1024;
+}
+
+button.play .icon {
+  fill: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.play:hover:not(:disabled) {
+    background: #fff;
+    border-color: #fff;
+  }
+}
+
+.lattice-foot input[type="range"] {
+  flex: 1;
+  min-width: 60px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.lattice-foot input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, var(--ink) calc(var(--at) * 100%), rgba(255, 255, 255, 0.18) calc(var(--at) * 100%));
+}
+
+.lattice-foot input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.lattice-foot input[type="range"]::-moz-range-progress {
+  height: 2px;
+  background: var(--ink);
+}
+
+.lattice-foot input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 0;
+  transition: transform 160ms var(--ease-out);
+}
+
+.lattice-foot input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 0;
+}
+
+.lattice-foot input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.25);
+}
+
+.lattice-foot input[type="range"]:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.lattice-step-count {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.recorded,
+.lattice-live {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.lattice-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sky);
+}
+
+/* between the phone layout and a wide desktop there is no room between the two panels */
+@media (min-width: 901px) and (max-width: 1359px) {
+  .lattice {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .lattice {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    margin: 12px;
+  }
+
+  .recorded {
+    display: none;
+  }
+
+  .lattice-row {
+    grid-template-columns: 62px repeat(var(--cols), minmax(0, 1fr)) 36px;
+  }
+
+  .lattice-flags .flag {
+    font-size: 12px;
+  }
+
+  .lattice-step .phase {
+    padding-left: 2px;
+    font-size: 12px;
+  }
+}
+
+/* ---------- Inbox ---------- */
+
+.hangar-stage {
+  height: min(60vh, 560px);
+}
+
+.hangar-top {
+  padding: 8px 12px;
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.hangar-copy h1 {
+  font-size: 44px;
+  line-height: 1.04;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.hangar-copy p {
+  margin-top: 14px;
+  font-size: 15.5px;
+}
+
+.list {
+  max-width: 1180px;
+  padding-top: 26px;
+}
+
+.list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--panel-line);
+}
+
+.list-head .eyebrow {
+  margin: 0;
+}
+
+.cases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.case {
+  display: grid;
+  gap: 14px;
+  height: 100%;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--panel-line);
+  border-radius: var(--r);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--ink);
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .case:hover {
+    transform: translateY(-2px);
+    border-color: var(--panel-line-strong);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .case:hover .case-go {
+    transform: translateX(3px);
+    color: var(--ink);
+  }
+}
+
+.case:active {
+  transform: scale(0.99);
+}
+
+.case-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.case-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.case-agent::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--team);
+}
+
+.case-title {
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.case-title code {
+  font-size: 0.82em;
+  color: var(--red);
+  background: var(--red-bg);
+  border-radius: 3px;
+}
+
+.case-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.case-strip .pip-open {
+  box-shadow: none;
+}
+
+.case-strip em {
+  margin-left: 6px;
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.case-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--panel-line);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.case-go {
+  margin-left: auto;
+  display: inline-flex;
+  color: var(--ink-3);
+  transition:
+    transform 180ms var(--ease-out),
+    color 150ms ease;
+}
+
+.case-skeleton {
+  height: 168px;
+  border-radius: var(--r);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+@media (max-width: 900px) {
+  .cases {
+    grid-template-columns: 1fr;
+  }
+
+  .hangar-copy h1 {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hangar-stage::after {
+    display: none;
+  }
+
+  .hangar-copy {
+    background: linear-gradient(180deg, transparent, rgba(10, 16, 36, 0.94) 42%);
+  }
+
+  .hangar-copy h1 {
+    font-size: 27px;
+  }
+
+  .case-foot {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+}
+
+/* ====================================================================================
+ * Landing: the first screen plays the product on a recorded run, so the page explains itself
+ * before anyone reads a word. Then measured numbers, then rollback against TrustGate, then
+ * the incidents.
+ * ==================================================================================== */
+
+.hangar-page {
+  position: relative;
+}
+
+.hangar-page > .hangar-top {
+  position: sticky;
+  top: 12px;
+  margin: 12px 16px 0;
+  left: auto;
+  right: auto;
+  z-index: 20;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--panel-line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #0a1024;
+  font-weight: 600;
+}
+
+.btn-primary .icon {
+  fill: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    border-color: #fff;
+  }
+}
+
+.land-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 48px;
+  max-width: 1320px;
+  min-height: calc(100vh - 76px);
+  margin: 0 auto;
+  padding: 28px 32px 40px;
+}
+
+.land-copy {
+  position: relative;
+  animation: hud-in 600ms var(--ease-out) both;
+}
+
+.land-copy h1 {
+  font-size: clamp(34px, 3.15vw, 50px);
+  line-height: 1.02;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+.land-copy h1 em {
+  font-style: normal;
+  color: var(--red);
+}
+
+.land-copy > p {
+  margin-top: 20px;
+  max-width: 44ch;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.land-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.land-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--panel-line);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.land-steps b {
+  margin-right: 6px;
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* ---------- Proof ---------- */
+
+.land-proof,
+.land-versus {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.land-proof dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--panel-line);
+  border-bottom: 1px solid var(--panel-line);
+}
+
+.land-proof dl > div {
+  padding: 26px 22px 24px;
+  border-left: 1px solid var(--panel-line);
+}
+
+.land-proof dl > div:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.land-proof dd {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.land-proof dt {
+  margin-top: 12px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.land-proof dl p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.land-source {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* ---------- Rollback against TrustGate ---------- */
+
+.land-versus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 56px;
+  margin-bottom: 64px;
+}
+
+.versus {
+  padding: 22px 24px 24px;
+  border: 1px solid var(--panel-line);
+  border-radius: var(--r);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.versus .eyebrow {
+  margin: 0;
+}
+
+.versus-one {
+  border-color: rgba(74, 222, 128, 0.35);
+  background: rgba(74, 222, 128, 0.04);
+}
+
+.versus-flags {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0 18px;
+}
+
+.vflag {
+  flex: 1;
+  height: 44px;
+  border-radius: 5px;
+  border: 1px solid var(--panel-line-strong);
+}
+
+.vflag.lost {
+  border-style: dashed;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(248, 113, 113, 0.16) 6px 7px);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.vflag.kept {
+  background: rgba(94, 230, 255, 0.16);
+  border-color: rgba(94, 230, 255, 0.45);
+}
+
+.vflag.fixed {
+  background: linear-gradient(180deg, var(--green-bg) 0 50%, rgba(94, 230, 255, 0.16) 50% 100%);
+  border-color: rgba(74, 222, 128, 0.7);
+}
+
+.versus-big {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.versus-big .num {
+  font-size: 30px;
+}
+
+.versus-note {
+  margin-top: 8px;
+  max-width: 52ch;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.hangar-copy h2 {
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-shadow: 0 1px 14px rgba(10, 16, 36, 0.95);
+}
+
+.hangar-stage {
+  border-top: 1px solid var(--panel-line);
+  scroll-margin-top: 70px;
+}
+
+@media (max-width: 1040px) {
+  .land-hero {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    min-height: 0;
+    padding-top: 36px;
+  }
+
+  .land-proof dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .land-proof dl > div:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .land-proof dl > div:nth-child(n + 3) {
+    border-top: 1px solid var(--panel-line);
+  }
+}
+
+@media (max-width: 640px) {
+  .hangar-page > .hangar-top {
+    margin: 8px 8px 0;
+    top: 8px;
+  }
+
+  .land-hero,
+  .land-proof,
+  .land-versus {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .land-copy > p {
+    font-size: 15.5px;
+  }
+
+  .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .film {
+    padding: 12px 12px 10px;
+  }
+
+  .film-flags {
+    gap: 4px;
+  }
+
+  .film-flag {
+    padding: 7px 3px 6px;
+  }
+
+  .film-flag .name {
+    font-size: 8.5px;
+  }
+
+  .film-flag .value {
+    font-size: 12px;
+  }
+
+  .film-flag .mark {
+    font-size: 7.5px;
+    letter-spacing: 0;
+  }
+
+  .film-replays li {
+    grid-template-columns: 62px repeat(5, minmax(0, 1fr)) 34px;
+  }
+
+  .film-acts .t {
+    font-size: 12px;
+  }
+
+  .film-health {
+    font-size: 12px;
+  }
+
+  .film-agent i {
+    display: none;
+  }
+
+  .film-health {
+    white-space: nowrap;
+  }
+
+  .land-proof dd {
+    font-size: 34px;
+  }
+
+  .land-proof dl > div {
+    padding: 18px 12px;
+  }
+
+  .land-versus {
+    grid-template-columns: 1fr;
+    margin-top: 36px;
+    margin-bottom: 40px;
+  }
+
+  .hangar-copy h2 {
+    font-size: 24px;
+  }
+}
+
+/* ---------- The investigation tells its story on open ---------- */
+
+.story-headline.telling,
+.story-headline.landed {
+  animation: beat-in 420ms var(--ease-out) both;
+}
+
+.story-headline.telling {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+/* each line of the story rises into focus as the replay reaches it */
+@keyframes beat-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(5px);
+  }
+}
+
+.story-fix,
+.story .notice {
+  animation: beat-in 460ms var(--ease-out) 80ms both;
+}
+
+.facts li {
+  animation: beat-in 380ms var(--ease-out) both;
+}
+
+/* while the search replays, the ask waits out of focus; it stays usable throughout */
+.approve {
+  transition:
+    opacity 420ms ease,
+    filter 420ms ease;
+}
+
+.is-replaying .approve {
+  opacity: 0.5;
+  filter: saturate(0.4);
+}
+
+.is-replaying .approve:hover,
+.is-replaying .approve:focus-within {
+  opacity: 1;
+  filter: none;
+}
+
+button.replay-chip {
+  min-height: 22px;
+  gap: 8px;
+  background: none;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button.replay-chip b {
+  padding-left: 8px;
+  border-left: 1px solid rgba(94, 230, 255, 0.4);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.replay-chip:hover:not(:disabled) {
+    background: var(--sky-bg);
+    border-color: rgba(94, 230, 255, 0.6);
+  }
+}
+
+/* ====================================================================================
+ * Theme: a night-blue room lit from two sides, cyan on the left and orange on the right. Every
+ * flag in the line-up has its own colour; cyan is the investigator, green and red keep their
+ * meanings.
+ * ==================================================================================== */
+
+body {
+  background: var(--scene);
+}
+
+/* ---------- The first screen: a short film ---------- */
+
+.movie {
+  position: relative;
+  height: 100vh;
+  min-height: 600px;
+  margin-top: -58px; /* the scene runs up under the floating bar */
+  overflow: hidden;
+}
+
+.movie .arena {
+  animation: none;
+}
+
+/* the room flashes when the agent breaks */
+.movie::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 220px rgba(248, 113, 113, 0);
+  transition: box-shadow 500ms ease;
+}
+
+.movie-alarm::after {
+  box-shadow: inset 0 0 220px rgba(248, 113, 113, 0.55);
+}
+
+/* the cast and the lower third stay readable over the floor */
+.movie::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 46%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(10, 16, 36, 0.88) 78%);
+}
+
+.tag-cast {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-line-strong);
+  background: rgba(10, 16, 36, 0.86);
+  transition:
+    border-color 300ms ease,
+    background-color 300ms ease;
+}
+
+.tag-cast span {
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+}
+
+.tag-good {
+  border-color: rgba(74, 222, 128, 0.55);
+}
+
+.tag-bad {
+  border-color: rgba(248, 113, 113, 0.8);
+  background: rgba(60, 14, 20, 0.92);
+}
+
+.tag-scan {
+  border-color: rgba(94, 230, 255, 0.7);
+}
+
+.tag-lead {
+  padding: 8px 14px;
+  border-color: rgba(94, 230, 255, 0.55);
+}
+
+.tag-lead span {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* whoever is working shows it: three dots tick after the name */
+.tag-working::after {
+  content: "";
+  width: 18px;
+  height: 4px;
+  margin-left: 2px;
+  background: radial-gradient(circle, var(--sky) 1.6px, transparent 2px) 0 0 / 6px 4px repeat-x;
+  animation: working 900ms steps(4, end) infinite;
+}
+
+@keyframes working {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.movie-count {
+  position: absolute;
+  z-index: 3;
+  top: 84px;
+  right: 34px;
+  display: grid;
+  justify-items: end;
+  pointer-events: none;
+}
+
+.movie-count b {
+  font-family: var(--mono);
+  font-size: clamp(64px, 9vw, 132px);
+  line-height: 0.9;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  animation: count-in 520ms var(--ease-out) both;
+}
+
+@keyframes count-in {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(1.12);
+    filter: blur(8px);
+  }
+}
+
+.movie-count span {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.movie-foot {
+  position: absolute;
+  z-index: 3;
+  left: 34px;
+  right: 34px;
+  bottom: 28px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 18px 24px;
+}
+
+.movie-line {
+  font-size: clamp(40px, 6.4vw, 96px);
+  line-height: 0.98;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  animation: line-in 520ms var(--ease-out) both;
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(10px);
+  }
+}
+
+.movie-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+}
+
+button.movie-approve {
+  position: relative;
+  min-height: 64px;
+  padding: 0 34px;
+  border-radius: 999px;
+  border-color: var(--green);
+  background: var(--green);
+  color: #052e16;
+  font-size: 20px;
+  font-weight: 600;
+  overflow: hidden;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5);
+  animation:
+    line-in 420ms var(--ease-out) both,
+    beckon 1.6s ease-out 500ms infinite;
+}
+
+@keyframes beckon {
+  to {
+    box-shadow: 0 0 0 22px rgba(74, 222, 128, 0);
+  }
+}
+
+/* the time left before the film carries on by itself */
+button.movie-approve i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: rgba(5, 46, 22, 0.55);
+  transform-origin: left;
+  animation: drain 6.5s linear both;
+}
+
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.movie-approve:hover:not(:disabled) {
+    background: #86efac;
+    border-color: #86efac;
+  }
+}
+
+.movie-track {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.movie-track button {
+  flex: 1;
+  max-width: 64px;
+  min-height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.movie-track button::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(190, 210, 255, 0.2);
+  transition: background-color 300ms ease;
+}
+
+.movie-track button.past::before {
+  background: rgba(190, 210, 255, 0.55);
+}
+
+.movie-track button.on::before {
+  background: var(--ink);
+}
+
+.movie-track button:active:not(:disabled) {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .movie-track button:hover:not(:disabled) {
+    background: none;
+  }
+
+  .movie-track button:hover::before {
+    background: var(--sky);
+  }
+}
+
+.movie-track button.movie-pause {
+  flex: none;
+  width: 26px;
+  min-height: 26px;
+  margin-right: 6px;
+  border: 1px solid var(--panel-line-strong);
+  border-radius: 50%;
+  color: var(--ink-2);
+}
+
+.movie-track button.movie-pause::before {
+  display: none;
+}
+
+.movie-pause .icon {
+  fill: currentColor;
+}
+
+.movie-source {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.land-proof {
+  margin-top: 56px;
+}
+
+.land-proof dd {
+  font-size: clamp(44px, 5.4vw, 76px);
+}
+
+.land-proof dt {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.versus-note {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.versus-big {
+  font-size: clamp(26px, 3vw, 40px);
+}
+
+.versus-big .num {
+  font-size: 1.15em;
+}
+
+.list {
+  scroll-margin-top: 70px;
+}
+
+@media (max-width: 760px) {
+  .movie {
+    min-height: 560px;
+  }
+
+  .movie-foot {
+    left: 16px;
+    right: 16px;
+    bottom: 18px;
+    grid-template-columns: 1fr;
+  }
+
+  .movie-count {
+    top: 70px;
+    right: 16px;
+  }
+
+  .movie-actions {
+    padding-bottom: 0;
+  }
+
+  .movie-actions .btn,
+  button.movie-approve {
+    flex: 1;
+  }
+
+  button.movie-approve {
+    min-height: 56px;
+  }
+
+  .tag-cast {
+    padding: 4px 7px;
+  }
+
+  .tag-cast span {
+    font-size: 12px;
+  }
+}
+
+/* on a phone the investigation's scene is a short strip: only the tags with news stay */
+@media (max-width: 640px) {
+  .lineup-hud .tag-good,
+  .lineup-hud .tag-plain {
+    display: none;
+  }
+}
+
+/* ====================================================================================
+ * Reading: fewer, larger words. Labels are no longer tiny capitals, panels use a 15px body,
+ * and the long parts of Evidence fold away behind one-line summaries.
+ * ==================================================================================== */
+
+.eyebrow,
+.story-label {
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.pill,
+.demo-chip,
+.replay-chip {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.scope {
+  height: 24px;
+  font-size: 12px;
+}
+
+.mode-tag,
+.eyebrow .mode-tag,
+.llm-tag,
+.story-label .llm-tag {
+  font-size: 12px;
+}
+
+.hud-id,
+.hud-runs {
+  font-size: 13px;
+}
+
+.story {
+  width: min(500px, calc(100vw - 32px));
+}
+
+.story-headline {
+  font-size: 27px;
+}
+
+.story-fix {
+  font-size: 15px;
+}
+
+.facts {
+  gap: 7px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.notice {
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.progress {
+  font-size: 13px;
+}
+
+.progress .when {
+  font-size: 12.5px;
+}
+
+.approve {
+  width: min(440px, calc(100vw - 32px));
+}
+
+.approve-head h2 {
+  font-size: 17px;
+}
+
+.diff-meta strong {
+  font-size: 15px;
+}
+
+.diff-scope {
+  font-size: 14px;
+}
+
+.diff {
+  font-size: 15px;
+}
+
+.summary p {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.approve-pledge {
+  font-size: 14px;
+}
+
+.countdown,
+.countdown-label {
+  font-size: 12.5px;
+}
+
+.lattice {
+  left: calc(500px + 32px);
+  right: calc(440px + 32px);
+}
+
+.lattice-flags .flag {
+  font-size: 12px;
+}
+
+.lattice-step .phase,
+.tally,
+.lattice-more {
+  font-size: 12px;
+}
+
+button.lattice-step {
+  min-height: 25px;
+}
+
+.lattice-row {
+  grid-template-columns: 88px repeat(var(--cols), minmax(0, 1fr)) 44px;
+}
+
+.lattice-count {
+  font-size: 15px;
+}
+
+.lattice-count .now {
+  font-size: 22px;
+}
+
+.lattice-count em,
+.recorded,
+.lattice-live {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.tag-cast span {
+  font-size: 13.5px;
+}
+
+.tag-lead span {
+  font-size: 14.5px;
+}
+
+/* ---------- Evidence ---------- */
+
+.drawer-body {
+  gap: 22px;
+  font-size: 15px;
+}
+
+.drawer-body h3 {
+  font-size: 17px;
+}
+
+.drawer-head h2 {
+  font-size: 20px;
+}
+
+table {
+  font-size: 14.5px;
+}
+
+th {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.matrix td {
+  font-size: 14.5px;
+}
+
+.matrix th.flag-col code {
+  font-size: 12.5px;
+}
+
+.result {
+  height: 24px;
+  font-size: 12px;
+}
+
+.why-cause,
+.why-llm,
+.evidence-line {
+  font-size: 15px;
+}
+
+.footnote,
+.section-note {
+  font-size: 13.5px;
+}
+
+.log {
+  font-size: 14.5px;
+}
+
+.log li {
+  grid-template-columns: 104px 84px 1fr;
+}
+
+.log-time {
+  font-size: 12.5px;
+}
+
+.drawer-stats dt {
+  font-size: 13px;
+}
+
+.drawer-stats dd {
+  font-size: 20px;
+}
+
+/* a folded section: its heading, one line saying what is inside, and a chevron */
+.fold {
+  border-top: 1px solid var(--panel-line);
+  padding-top: 14px;
+}
+
+.fold summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary h3 {
+  margin: 0;
+}
+
+.fold summary span {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fold summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2);
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 200ms var(--ease-out);
+}
+
+.fold[open] summary::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+.fold[open] summary {
+  margin-bottom: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fold summary:hover h3 {
+    color: var(--sky);
+  }
+}
+
+/* ---------- The film, played by the visitor ---------- */
+
+.movie-game .lineup canvas {
+  cursor: default;
+}
+
+.movie-play {
+  position: relative;
+}
+
+/* the invitation: the button breathes a ring so the eye finds it without a word */
+.movie-play::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 rgba(246, 248, 255, 0.45);
+  animation: beckon-light 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes beckon-light {
+  to {
+    box-shadow: 0 0 0 16px rgba(246, 248, 255, 0);
+  }
+}
+
+.movie-actions .btn {
+  min-height: 52px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+
+.movie-hint {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.movie-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 12px;
+}
+
+.movie-source a {
+  font-family: var(--sans);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+/* ---------- Incident cards ---------- */
+
+.list {
+  max-width: 1320px;
+  padding: 48px 32px 80px;
+}
+
+.list-head {
+  border: 0;
+  margin-bottom: 20px;
+  padding: 0;
+}
+
+.list-head h2.eyebrow {
+  font-family: var(--sans);
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  text-transform: none;
+}
+
+.list-head span.eyebrow {
+  font-size: 13px;
+}
+
+.cases {
+  gap: 16px;
+}
+
+.case {
+  position: relative;
+  gap: 18px;
+  padding: 22px 24px 20px;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse 70% 90% at 100% 0%, color-mix(in srgb, var(--team) 14%, transparent), transparent 70%),
+    rgba(190, 210, 255, 0.04);
+  overflow: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .case:hover {
+    transform: translateY(-4px);
+    background:
+      radial-gradient(ellipse 70% 90% at 100% 0%, color-mix(in srgb, var(--team) 22%, transparent), transparent 70%),
+      rgba(190, 210, 255, 0.07);
+  }
+
+  /* the row of faces looks up when the card is hovered */
+  .case:hover .face {
+    transform: translateY(-5px);
+  }
+
+  .case:hover .face-culprit {
+    transform: translateY(-13px) scale(1.08);
+  }
+}
+
+.case-agent {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.case-agent::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.faces {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 58px;
+}
+
+/* a small robot face: grey shell, coloured ear pads, dark visor, two lit eyes */
+.face {
+  position: relative;
+  width: 44px;
+  height: 40px;
+  border-radius: 15px;
+  background: linear-gradient(160deg, #a9afc2, #6f7590);
+  border-left: 5px solid var(--c);
+  border-right: 5px solid var(--c);
+  transition:
+    transform 260ms var(--ease-out),
+    opacity 260ms ease,
+    filter 260ms ease;
+}
+
+.face:nth-child(2n) {
+  transition-delay: 40ms;
+}
+
+.face:nth-child(3n) {
+  transition-delay: 80ms;
+}
+
+.face::before {
+  content: "";
+  position: absolute;
+  inset: 9px 3px 10px;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 30% 50%, #9af3ff 0 3px, transparent 3.6px),
+    radial-gradient(circle at 70% 50%, #9af3ff 0 3px, transparent 3.6px),
+    #070a16;
+}
+
+.face-cleared {
+  opacity: 0.4;
+  filter: saturate(0.5);
+}
+
+.face-culprit {
+  transform: translateY(-8px);
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.9), 0 8px 26px rgba(248, 113, 113, 0.45);
+}
+
+.face-culprit::before {
+  background:
+    radial-gradient(circle at 30% 50%, #ff9c9c 0 3px, transparent 3.6px),
+    radial-gradient(circle at 70% 50%, #ff9c9c 0 3px, transparent 3.6px),
+    #070a16;
+}
+
+.case-title {
+  font-size: clamp(20px, 1.9vw, 26px);
+  line-height: 1.2;
+}
+
+.case-foot {
+  border: 0;
+  padding: 0;
+  font-family: var(--sans);
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+.case-go {
+  gap: 6px;
+  align-items: center;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.case-skeleton {
+  height: 220px;
+  border-radius: 14px;
+}
+
+@media (max-width: 900px) {
+  .lattice {
+    left: auto;
+    right: auto;
+  }
+
+  .story,
+  .approve {
+    width: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .movie-actions .btn {
+    min-height: 48px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+
+  .movie-hint {
+    font-size: 13px;
+  }
+
+  .movie-source {
+    display: inline-flex;
+  }
+
+  .movie-source a {
+    font-size: 13px;
+  }
+
+  .list {
+    padding: 32px 16px 56px;
+  }
+
+  .face {
+    width: 38px;
+    height: 35px;
+  }
+
+  .log li {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .movie-actions .btn {
+    min-width: 0;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .movie-credit,
+  .movie-hint {
+    display: none;
+  }
+
+  .movie-track {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- What it is, in one fixed line, so the film never has to explain it ---------- */
+
+.movie-head {
+  position: absolute;
+  z-index: 3;
+  top: 92px;
+  left: 34px;
+  max-width: min(640px, 46vw);
+  pointer-events: none;
+  animation: hud-in 600ms var(--ease-out) both;
+}
+
+.movie-head p {
+  font-size: 15px;
+  color: var(--sky);
+}
+
+.movie-head h1 {
+  margin-top: 10px;
+  font-size: clamp(26px, 3.1vw, 46px);
+  line-height: 1.06;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(10, 16, 36, 0.9);
+}
+
+/* the film's own line is now a caption under the action, not the page's title */
+.movie-line {
+  font-size: clamp(32px, 4.6vw, 70px);
+  color: var(--ink);
+}
+
+.chip {
+  font-family: var(--sans);
+  font-size: 13.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-2);
+}
+
+@media (max-width: 760px) {
+  .movie-head {
+    top: 72px;
+    left: 16px;
+    max-width: 68vw;
+  }
+
+  .movie-head p {
+    font-size: 12.5px;
+  }
+
+  .movie-head h1 {
+    font-size: 23px;
+  }
+
+  .movie-count b {
+    font-size: 54px;
+  }
+}
+
+/* ====================================================================================
+ * The investigation, one panel at a time: a single dock under the line-up, with three tabs.
+ * The page brings forward the one that matters now; nothing else competes with the scene.
+ * ==================================================================================== */
+
+.hud-space {
+  flex: 1;
+}
+
+.dock {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 16px;
+  width: min(720px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  padding: 8px 24px 20px;
+  border: 1px solid var(--panel-line);
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: blur(18px) saturate(120%);
+  box-shadow: var(--shadow);
+  transition: border-color 300ms ease;
+}
+
+.dock-asking {
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+/* the panels inside lose their own frames: the dock is the frame */
+.dock .hud-card {
+  position: static;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: beat-in 320ms var(--ease-out) both;
+}
+
+.dock .approve-waiting::before {
+  display: none;
+}
+
+.is-replaying .dock .approve {
+  opacity: 1;
+  filter: none;
+}
+
+.dock-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 -12px 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--panel-line);
+}
+
+.dock-tabs button {
+  position: relative;
+  flex: 1;
+  min-height: 44px;
+  gap: 9px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-3);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.dock-tabs button .n {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.dock-tabs button.on {
+  background: rgba(190, 210, 255, 0.1);
+  color: var(--ink);
+}
+
+.dock-tabs button.on .n {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #0a1024;
+}
+
+.dock-tabs .needs {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dock-tabs button:hover:not(.on) {
+    background: rgba(190, 210, 255, 0.05);
+    color: var(--ink-2);
+  }
+}
+
+.dock .story-headline {
+  font-size: 30px;
+}
+
+.dock .lattice-row {
+  grid-template-columns: 110px repeat(var(--cols), minmax(0, 1fr)) 56px;
+}
+
+.dock .lattice-flags .flag {
+  font-size: 13px;
+}
+
+.dock .lattice-step .phase,
+.dock .tally {
+  font-size: 13px;
+}
+
+.dock button.lattice-step {
+  min-height: 27px;
+}
+
+.dock .approve-actions {
+  margin-top: 16px;
+}
+
+/* the lattice now has room at every width */
+@media (min-width: 901px) and (max-width: 1359px) {
+  .dock .lattice {
+    display: block;
+  }
+}
+
+@media (max-width: 900px) {
+  .dock {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    transform: none;
+    margin: 12px;
+    padding: 6px 16px 18px;
+  }
+
+  .dock .hud-card {
+    margin: 0;
+  }
+
+  .dock-tabs {
+    margin: 0 -8px 14px;
+  }
+
+  .dock-tabs button {
+    font-size: 13.5px;
+    gap: 6px;
+    padding: 0 6px;
+  }
+
+  .dock .story-headline {
+    font-size: 24px;
+  }
+
+  .dock .lattice-row {
+    grid-template-columns: 66px repeat(var(--cols), minmax(0, 1fr)) 38px;
+  }
+
+  .dock .lattice-flags .flag {
+    font-size: 12px;
+  }
+}
+
+/* the finding, kept short: one line for the fix, the checks in two columns, the timeline in one row */
+.dock .story-change {
+  flex-basis: auto;
+}
+
+.dock .story .eyebrow {
+  display: none;
+}
+
+.dock .facts {
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 22px;
+  margin: 14px 0 0;
+}
+
+.dock .progress {
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+.dock .progress li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.dock .progress .when {
+  padding-left: 0;
+}
+
+@media (max-width: 900px) {
+  .dock .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .dock .progress li {
+    display: grid;
+  }
+}
+
+/* ====================================================================================
+ * The approve moment and the search, as the recording needs them: a green button, a gate that
+ * says it is a gate, a held result, and a grid that can be read in two seconds.
+ * ==================================================================================== */
+
+button.approve-btn,
+button.primary.approve-btn {
+  background: var(--green);
+  border-color: var(--green);
+  color: #052e16;
+}
+
+.approve-btn .icon {
+  color: #052e16;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.primary.approve-btn:hover:not(:disabled) {
+    background: #86efac;
+    border-color: #86efac;
+  }
+}
+
+.approve-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--green-bg);
+  color: var(--green);
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  animation: beat-in 420ms var(--ease-out) both;
+}
+
+.approve-result .icon {
+  margin-top: 1px;
+}
+
+.approve-result b {
+  font-weight: 600;
+}
+
+.approve-result small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+.fixed-line,
+.story-headline .fixed-line code {
+  color: var(--green);
+}
+
+.story-headline .fixed-line code {
+  background: var(--green-bg);
+}
+
+.tag-gate {
+  border-color: rgba(251, 191, 36, 0.75);
+  background: rgba(46, 33, 6, 0.94);
+}
+
+/* the dock keeps its height while rows arrive, so it does not climb up the scene */
+@media (min-width: 901px) {
+  .dock {
+    min-height: 408px;
+  }
+}
+
+.lattice-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.lattice-key .pip {
+  margin-right: 0;
+}
+
+.lattice-key .key-fail,
+.lattice-key .key-pass {
+  margin-left: 14px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.lattice-key .key-fail {
+  color: var(--red);
+}
+
+.lattice-key .key-pass {
+  color: var(--green);
+}
+
+.pip {
+  width: 12px;
+  height: 12px;
+}
+
+.pip-off {
+  width: 4px;
+  height: 4px;
+}
+
+.lattice-count,
+.dock .lattice-count {
+  font-size: 20px;
+}
+
+.lattice-count .now {
+  font-size: 30px;
+}
+
+/* a ruled-out flag stays readable: struck through and grey, not faded */
+.flag-cleared {
+  opacity: 1;
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.lattice-flags .flag,
+.dock .lattice-flags .flag {
+  font-size: 12.5px;
+}
+
+.lattice-few .lattice-flags .flag {
+  white-space: nowrap;
+}
+
+.dock .lattice-row {
+  grid-template-columns: 96px repeat(var(--cols), minmax(0, 1fr)) 52px;
+}
+
+@media (max-width: 900px) {
+  .lattice-few .lattice-flags .flag {
+    white-space: normal;
+  }
+
+  .dock .lattice-row {
+    grid-template-columns: 66px repeat(var(--cols), minmax(0, 1fr)) 38px;
+  }
+
+  .dock .lattice-flags .flag {
+    font-size: 12px;
+  }
+
+  .approve-result {
+    font-size: 19px;
+  }
+}
+
+/* ---------- The dock stands down the right side on a wide screen ---------- */
+
+@media (min-width: 901px) {
+  .dock {
+    left: auto;
+    right: 16px;
+    top: 90px;
+    bottom: 16px;
+    width: 520px;
+    min-height: 0;
+    transform: none;
+    overflow-y: auto;
+    padding: 8px 22px 20px;
+  }
+
+  .dock .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .dock .progress {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px 18px;
+  }
+
+  .dock .story-headline {
+    font-size: 27px;
+  }
+
+  .dock .lattice-row {
+    grid-template-columns: 92px repeat(var(--cols), minmax(0, 1fr)) 50px;
+  }
+
+  /* flag names stand at an angle over their columns: whole words, no wrapping */
+  .dock .lattice-flags {
+    height: 78px;
+    align-items: end;
+  }
+
+  .dock .lattice-flags .flag {
+    justify-self: center;
+    width: 0;
+    white-space: nowrap;
+    text-align: left;
+    transform: translateX(-4px) rotate(-34deg);
+    transform-origin: left bottom;
+    overflow: visible;
+  }
+
+  .dock .lattice-flags .flag wbr {
+    display: none;
+  }
+
+  .step-card {
+    top: auto;
+    bottom: 16px;
+  }
+}
+
+/* ====================================================================================
+ * Review pass: one voice for labels, state colours only, recovery and help.
+ * ==================================================================================== */
+
+/* labels: mono, sentence case, 12px, no tracking */
+.eyebrow,
+.story-label,
+.pill,
+.demo-chip,
+.replay-chip,
+.scope,
+.mode-tag,
+.eyebrow .mode-tag,
+.llm-tag,
+.story-label .llm-tag,
+.result,
+th,
+.countdown-label,
+.lattice-count em,
+.recorded,
+.lattice-live,
+.movie-count span,
+.movie-source,
+.versus-note {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.movie-count span {
+  font-size: 14px;
+}
+
+/* the culprit's face: a red ring, no bloom */
+.face-culprit {
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.9);
+}
+
+.face-fixed {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.85);
+}
+
+.face-fixed::before {
+  background:
+    radial-gradient(circle at 30% 50%, #a7f3c4 0 3px, transparent 3.6px),
+    radial-gradient(circle at 70% 50%, #a7f3c4 0 3px, transparent 3.6px),
+    #070a16;
+}
+
+.case-fixed,
+.case-title .case-fixed code {
+  color: var(--green);
+}
+
+.case-title .case-fixed code {
+  background: var(--green-bg);
+}
+
+/* a status sentence can carry its next step */
+.notice-action {
+  display: inline-flex;
+  min-height: 32px;
+  margin: 8px 0 2px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.notice span {
+  display: grid;
+  justify-items: start;
+}
+
+/* the approver's proof, above the change */
+.proof {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.proof li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.proof .icon {
+  margin-top: 4px;
+  color: var(--green);
+}
+
+/* the explanation: a readable measure, three lines until asked for more */
+.summary p {
+  max-width: 70ch;
+}
+
+.summary p.whole {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+button.more {
+  min-height: 28px;
+  margin-top: 2px;
+  padding: 0;
+  font-size: 13.5px;
+  color: var(--sky);
+}
+
+.dock-tabs .needs {
+  width: auto;
+  height: auto;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--amber-bg);
+  box-shadow: none;
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lattice-mode {
+  margin: -2px 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.scene-hint {
+  position: absolute;
+  z-index: 4;
+  left: 20px;
+  bottom: 18px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .scene-hint {
+    display: none;
+  }
+
+  .dock-tabs button {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .dock-tabs button .n {
+    display: none;
+  }
+}
+
+/* tabs keep to one line each, with room for the "needs you" mark */
+.dock-tabs button {
+  white-space: nowrap;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+/* ====================================================================================
+ * How it works: four steps on the landing page, each with the real thing it produces. And on
+ * "The fix", what the gate did once the change was approved.
+ * ==================================================================================== */
+
+.how {
+  max-width: 1320px;
+  margin: 72px auto 0;
+  padding: 0 32px;
+}
+
+.how-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.how-head h2 {
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.how-head p {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.how-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.how-steps > li {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  align-content: start;
+  gap: 8px;
+  padding: 20px 20px 18px;
+  border: 1px solid var(--panel-line);
+  border-radius: 14px;
+  background: rgba(190, 210, 255, 0.04);
+}
+
+.how-n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #0a1024;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.how-steps h3 {
+  margin-top: 6px;
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.how-steps > li > p {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.how-art {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--panel-line);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.how-changes {
+  display: grid;
+  gap: 6px;
+}
+
+.how-changes li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+}
+
+.how-changes span {
+  grid-row: span 2;
+  align-self: center;
+  color: var(--ink);
+}
+
+.how-changes s {
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.how-changes b {
+  font-weight: 500;
+  color: var(--sky);
+  text-align: right;
+}
+
+.how-row {
+  display: grid;
+  grid-template-columns: repeat(5, 18px) 1fr;
+  align-items: center;
+  justify-items: center;
+  height: 26px;
+}
+
+.how-row .tally {
+  justify-self: end;
+  padding: 0;
+}
+
+.how-note {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--panel-line);
+  color: var(--ink-2);
+}
+
+.how-repairs {
+  display: grid;
+  gap: 6px;
+}
+
+.how-repairs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--ink-2);
+}
+
+.how-repairs b {
+  font-weight: 500;
+}
+
+.how-repairs .chosen {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.how-call {
+  display: grid;
+  gap: 5px;
+  color: var(--ink-2);
+}
+
+.how-call code {
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 4px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.how-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--green);
+}
+
+/* what the gate did, on the fix tab */
+.receipt {
+  margin-top: 16px;
+  padding-top: 2px;
+  border-top: 1px solid var(--panel-line);
+}
+
+.receipt-call {
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.receipt-call code,
+.receipt-log code,
+.approve-pledge code {
+  width: fit-content;
+  overflow-wrap: anywhere;
+}
+
+.receipt-log {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.receipt-log li {
+  display: grid;
+  grid-template-columns: 92px auto 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.receipt-log b {
+  font-weight: 500;
+  color: var(--green);
+}
+
+.receipt-log span:last-child {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.receipt-hash {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 1040px) {
+  .how-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .how {
+    margin-top: 44px;
+    padding: 0 16px;
+  }
+
+  .how-head {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .how-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .receipt-log li {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+}
+
+/* ---------- The incident itself, and the checks around the fix ---------- */
+
+.incident {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 28px;
+  align-items: start;
+  margin-bottom: 16px;
+  padding: 24px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 14px;
+  background: rgba(248, 113, 113, 0.05);
+}
+
+.incident-copy h3 {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.incident-copy p {
+  margin-top: 10px;
+  max-width: 52ch;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.incident-copy b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.incident-copy .incident-rule {
+  color: var(--ink);
+}
+
+.incident-trace {
+  list-style: none;
+  margin: 0;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-line);
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 13.5px;
+}
+
+.incident-trace li {
+  display: grid;
+  grid-template-columns: 16px auto 1fr;
+  gap: 10px;
+  align-items: baseline;
+  color: var(--ink-2);
+}
+
+.incident-trace .mark {
+  font-family: var(--mono);
+  text-align: center;
+  color: var(--ink-3);
+}
+
+.incident-trace code {
+  white-space: nowrap;
+}
+
+.incident-trace .bad,
+.incident-trace .bad .mark {
+  color: var(--red);
+}
+
+.incident-trace .bad code {
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+.incident-trace .incident-source {
+  display: block;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--panel-line);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.how-also {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.how-also li {
+  padding: 16px 20px;
+  border: 1px solid var(--panel-line);
+  border-radius: 14px;
+}
+
+.how-also b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.health-note {
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.health-note b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.cli {
+  margin-top: 16px;
+  padding-top: 2px;
+  border-top: 1px solid var(--panel-line);
+}
+
+.cli-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.cli-row code {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.4);
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cli-note {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+@media (max-width: 1040px) {
+  .incident,
+  .how-also {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .incident {
+    padding: 16px;
+  }
+
+  .incident-trace li {
+    grid-template-columns: 16px 1fr;
+  }
+
+  .incident-trace li span:last-child {
+    grid-column: 2;
+  }
+}
+
+/* ====================================================================================
+ * Second review: one encoding for the search, amber for "needs you" and nothing else.
+ * ==================================================================================== */
+
+/* inconclusive is not a call to act: it is grey, in the grid, the table and the pills */
+.tally-INCONCLUSIVE,
+.tally-open,
+.outcome-INCONCLUSIVE {
+  color: var(--ink-2);
+}
+
+.result-INCONCLUSIVE {
+  color: var(--ink-2);
+  background: var(--grey-bg);
+}
+
+/* demo and recorded-run chips are labels, not warnings */
+.demo-chip {
+  border-color: var(--panel-line-strong);
+  color: var(--ink-2);
+}
+
+/* a wide-scope change is a fact about the change, not a request */
+.scope-everyone {
+  color: var(--ink);
+  background: var(--grey-bg);
+}
+
+.notice-grey {
+  background: var(--grey-bg);
+}
+
+.notice-grey .icon {
+  color: var(--ink-2);
+}
+
+.tag-gate {
+  border-color: var(--panel-line-strong);
+  background: rgba(10, 16, 36, 0.92);
+}
+
+/* the search key: a short list, one entry per thing the grid is showing */
+ul.lattice-key {
+  list-style: none;
+  padding: 0;
+  gap: 6px 16px;
+}
+
+.lattice-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lattice-key .tally {
+  padding: 0;
+  font-size: 12.5px;
+}
+
+/* Evidence uses the same dots as the search panel */
+.matrix .pip {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.legend .pip {
+  display: inline-block;
+}
+
+/* full flag names stand at a steep angle in both grids: whole names, no wrapping */
+@media (min-width: 901px) {
+  .dock {
+    overflow-x: hidden;
+  }
+
+  .dock .lattice-flags {
+    height: 142px;
+  }
+
+  .dock .lattice-flags .flag {
+    transform: translateX(-2px) rotate(-52deg);
+  }
+
+  .matrix th {
+    vertical-align: bottom;
+  }
+
+  .matrix th.flag-col {
+    height: 150px;
+    min-width: 58px;
+    white-space: nowrap;
+    text-align: left;
+    padding-left: 24px;
+  }
+
+  .matrix th.flag-col code {
+    display: inline-block;
+    width: 0;
+    transform: rotate(-52deg);
+    transform-origin: left bottom;
+  }
+
+  .matrix td.dot-cell {
+    min-width: 58px;
+  }
+}
+
+/* ---------- Second review: the ending, plain words, and help where the terms appear ---------- */
+
+/* once verified, the result is the first thing on the tab */
+.approve-head + .approve-result {
+  margin: 0 0 14px;
+}
+
+.diff-rule {
+  display: block;
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.term-help {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.term-help b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* the incident's trace sits on the incident's own panel: no card inside a card */
+.incident-trace {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.how-also li {
+  font-size: 15px;
+}
+
+.how-also li,
+.incident-copy p {
+  max-width: 68ch;
+}
+
+@media (max-width: 900px) {
+  .dock-tabs {
+    flex-wrap: wrap;
+  }
+
+  .dock-tabs button {
+    flex: 1 1 auto;
+  }
+}
+
+/* a type scale with real steps: 15 body, 19 section heading, 24 panel title (about 1.25 apart) */
+.drawer-body h3,
+.fold summary h3 {
+  font-size: 19px;
+}
+
+.drawer-head h2 {
+  font-size: 24px;
+}
+
+.approve-head h2 {
+  font-size: 19px;
+}
+
+.how-steps h3 {
+  font-size: 19px;
+}
+
+.how-steps > li > p {
+  font-size: 15px;
+}
+
+/* the tabs stay put while the panel under them scrolls */
+@media (min-width: 901px) {
+  .dock {
+    padding-top: 0;
+  }
+
+  .dock-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-top: 8px;
+    background: var(--panel-solid);
+  }
+}
+
+/* ---------- Final review round ---------- */
+
+/* a primary button keeps its dark label on hover (the generic button hover is more specific) */
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background: #fff;
+    border-color: #fff;
+    color: #0a1024;
+  }
+}
+
+/* Approve on the landing film has its own slot: it shows and hides, nothing else moves */
+button.movie-approve.is-off {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .movie-actions {
+    flex-wrap: wrap;
+  }
+
+  button.movie-approve {
+    flex: 1 0 100%;
+  }
+}
+
+/* evidence on a failed path: a plain mark, not a success tick */
+.fact-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 8px 4px 0;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+/* red text on its tint: 4.5:1 and over */
+.pill-red {
+  color: #fca5a5;
+}
+
+/* no single word left alone on a last line */
+p,
+li {
+  text-wrap: pretty;
+}
+
+@media (min-width: 901px) {
+  /* the grid's column names read level, one word to a line */
+  .dock .lattice-flags {
+    height: auto;
+    align-items: end;
+    padding-bottom: 6px;
+  }
+
+  .dock .lattice-flags .flag {
+    justify-self: stretch;
+    width: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    line-height: 1.25;
+    transform: none;
+  }
+
+  .dock .lattice-flags .flag wbr {
+    display: inline;
+  }
+
+  /* the dock is as tall as what it holds, up to the height of the screen */
+  .dock {
+    bottom: auto;
+    max-height: calc(100vh - 106px);
+    max-height: calc(100dvh - 106px);
+  }
+}
+
+/* the way down from the incidents to the explanation */
+.how-cue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 28px auto 8px;
+  padding: 12px 20px;
+  border: 1px solid var(--panel-line);
+  border-radius: 999px;
+  font-size: 15px;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.how-cue b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.how-cue i {
+  font-style: normal;
+  color: var(--ink);
+}
+
+#how {
+  scroll-margin-top: 84px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .how-cue:hover {
+    border-color: rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .how-cue i {
+    animation: cue-nudge 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes cue-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@media (max-width: 600px) {
+  .how-cue {
+    flex-wrap: wrap;
+    margin-inline: 16px;
+    width: auto;
+  }
+}
+
+/* evidence gathered before a write that was not served: stated plainly, no success colour */
+.evidence-line.evidence-before {
+  color: var(--ink-2);
+  background: var(--grey-bg);
+  border-color: var(--panel-line);
+}
+
+.evidence-line.evidence-before .icon {
+  color: var(--ink-3);
 }
