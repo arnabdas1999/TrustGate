@@ -5273,3 +5273,143 @@ ul.lattice-key {
     background: var(--panel-solid);
   }
 }
+
+/* ---------- Final review round ---------- */
+
+/* a primary button keeps its dark label on hover (the generic button hover is more specific) */
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background: #fff;
+    border-color: #fff;
+    color: #0a1024;
+  }
+}
+
+/* Approve on the landing film has its own slot: it shows and hides, nothing else moves */
+button.movie-approve.is-off {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .movie-actions {
+    flex-wrap: wrap;
+  }
+
+  button.movie-approve {
+    flex: 1 0 100%;
+  }
+}
+
+/* evidence on a failed path: a plain mark, not a success tick */
+.fact-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 8px 4px 0;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+/* red text on its tint: 4.5:1 and over */
+.pill-red {
+  color: #fca5a5;
+}
+
+/* no single word left alone on a last line */
+p,
+li {
+  text-wrap: pretty;
+}
+
+@media (min-width: 901px) {
+  /* the grid's column names read level, one word to a line */
+  .dock .lattice-flags {
+    height: auto;
+    align-items: end;
+    padding-bottom: 6px;
+  }
+
+  .dock .lattice-flags .flag {
+    justify-self: stretch;
+    width: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    line-height: 1.25;
+    transform: none;
+  }
+
+  .dock .lattice-flags .flag wbr {
+    display: inline;
+  }
+
+  /* the dock is as tall as what it holds, up to the height of the screen */
+  .dock {
+    bottom: auto;
+    max-height: calc(100vh - 106px);
+    max-height: calc(100dvh - 106px);
+  }
+}
+
+/* the way down from the incidents to the explanation */
+.how-cue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 28px auto 8px;
+  padding: 12px 20px;
+  border: 1px solid var(--panel-line);
+  border-radius: 999px;
+  font-size: 15px;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.how-cue b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.how-cue i {
+  font-style: normal;
+  color: var(--ink);
+}
+
+#how {
+  scroll-margin-top: 84px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .how-cue:hover {
+    border-color: rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .how-cue i {
+    animation: cue-nudge 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes cue-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@media (max-width: 600px) {
+  .how-cue {
+    flex-wrap: wrap;
+    margin-inline: 16px;
+    width: auto;
+  }
+}

@@ -7,7 +7,7 @@ import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { castColor } from "@/lib/cast";
 import { KIND_LABEL, formatValue, percent } from "@/lib/format";
-import { useActiveTime, useDemoMode, usePolling, useReducedMotion } from "@/lib/hooks";
+import { useActiveTime, useDemoMode, useNow, usePolling, useReducedMotion } from "@/lib/hooks";
 import type { Investigation, InvestigationView, Proposal, TestResult } from "@/lib/types";
 import type { Suspect, SuspectState } from "./arena/Lineup";
 import type { Mood } from "./arena/Robot";
@@ -54,7 +54,7 @@ function cast(
   selected: number | null,
   watching: boolean,
   rollback: boolean,
-): { states: SuspectState[]; at: number; mood: Mood; tag: string; working: boolean; alarm: boolean } {
+): { states: SuspectState[]; at: number | null; front: boolean; mood: Mood; tag: string; working: boolean; alarm: boolean } {
   const steps = inv.steps;
   const done = shown >= steps.length;
   const left = suspectsLeft(inv.suspects, steps.slice(0, shown));
@@ -86,27 +86,31 @@ function cast(
   const marked = states.flatMap((st, i) => (st === "culprit" || st === "contained" || st === "writing" || st === "fixed" ? [i] : []));
   const spot = lit.length > 0 ? lit : marked;
   const middle = (inv.suspects.length - 1) / 2;
-  const mean = spot.length > 0 ? spot.reduce((sum, i) => sum + i, 0) / spot.length : middle;
-  // At rest by a marked suspect it stands a place and a half to the side (towards the middle of
-  // the row), between two others, so the culprit, its gate and its wide tag never cover it.
-  const at = lit.length === 0 && marked.length > 0 ? mean + (mean > middle ? -1.5 : 1.5) : mean;
+  const mean = spot.length > 0 ? spot.reduce((sum, i) => sum + i, 0) / spot.length : null;
+  // While it replays it stands behind whoever is lit. At rest it stands one place from the
+  // marked suspect, on the side towards the middle of the row. With nobody lit
+  // or marked it has no place of its own (null): the page keeps it where it last stood.
+  const beside = lit.length === 0 && marked.length > 0;
+  const at = mean === null ? null : beside ? mean + (mean > middle ? -1 : 1) : mean;
+  // it comes to the front only where that place is empty: in front of a suspect it would hide it
+  const front = beside && at !== null && (at < 0 || at > inv.suspects.length - 1);
 
   const alarm = watching && step?.phase === "reproduce" && step.outcome === "FAIL";
   if (!done || RUNNING.has(inv.status))
-    return { states, at, mood: "search", tag: done ? "TrustGate · replaying" : "TrustGate · replaying a recorded run", working: true, alarm };
-  if (inv.status === "validating") return { states, at, mood: "search", tag: "TrustGate · testing the fix", working: true, alarm };
+    return { states, at, front, mood: "search", tag: done ? "TrustGate · replaying" : "TrustGate · replaying a recorded run", working: true, alarm };
+  if (inv.status === "validating") return { states, at, front, mood: "search", tag: "TrustGate · testing the fix", working: true, alarm };
   switch (proposal?.state) {
     case "proposed":
-      return { states, at, mood: "alert", tag: rollback ? "TrustGate · rollback waiting for you" : "TrustGate · waiting for you", working: false, alarm };
+      return { states, at, front, mood: "alert", tag: rollback ? "TrustGate · rollback waiting for you" : "TrustGate · waiting for you", working: false, alarm };
     case "approved":
     case "applied":
-      return { states, at, mood: "idle", tag: "Gate · writing the change", working: true, alarm };
+      return { states, at, front, mood: "idle", tag: "Gate · writing the change", working: true, alarm };
     case "verified":
-      return { states, at, mood: "happy", tag: "Flagsmith · serving the fix", working: true, alarm };
+      return { states, at, front, mood: "happy", tag: "Flagsmith · serving the fix", working: true, alarm };
     case "failed":
-      return { states, at, mood: "sad", tag: "Read-back did not confirm", working: false, alarm };
+      return { states, at, front, mood: "sad", tag: "Read-back did not confirm", working: false, alarm };
     default:
-      return { states, at, mood: found ? "idle" : "sad", tag: found ? "TrustGate · nothing written" : "TrustGate · no culprit isolated", working: false, alarm };
+      return { states, at, front, mood: found ? "idle" : "sad", tag: found ? "TrustGate · nothing written" : "TrustGate · no culprit isolated", working: false, alarm };
   }
 }
 
@@ -274,7 +278,10 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   ];
   const stepTab = (dir: number) => {
     const at = tabs.findIndex((t) => t.id === tab);
-    setPicked(tabs[(at + dir + tabs.length) % tabs.length].id);
+    const next = tabs[(at + dir + tabs.length) % tabs.length].id;
+    setPicked(next);
+    // focus follows the selection (the old tab leaves the tab order)
+    requestAnimationFrame(() => document.getElementById(`tab-${next}`)?.focus());
   };
 
   const scrub = useCallback(
@@ -315,6 +322,14 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
   );
   const candidate = proposal?.candidate ?? null;
   const scene = cast(inv, proposal, shown, selected, replaying || live, rollback_of !== null);
+  // where the investigator last stood: it stays there when a replay lights nobody
+  const [stand, setStand] = useState((inv.suspects.length - 1) / 2);
+  if (scene.at !== null && scene.at !== stand) setStand(scene.at);
+  // an approval window that has passed: there is nothing left to open
+  const now = useNow();
+  const lapsed = proposal ? proposal.state === "expired" || (proposal.state === "proposed" && now > 0 && new Date(proposal.expires_at).getTime() <= now) : false;
+  // on a failed path the evidence is listed without success marks
+  const sober = rollback_of !== null || inv.status === "failed";
   // the proof an approver needs, in two lines, taken from the same checks the finding lists
   const proof = rollback_of
     ? []
@@ -345,7 +360,8 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
       <Lineup
         suspects={suspects}
         states={scene.states}
-        inspectorAt={scene.at}
+        inspectorAt={scene.at ?? stand}
+        inspectorFront={scene.front}
         inspectorMood={scene.mood}
         inspectorTag={scene.tag}
         inspectorWorking={scene.working}
@@ -448,7 +464,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
             </span>
           </p>
         )}
-        {!replaying && op && candidate && !rollback_of && (
+        {!replaying && op && candidate && !rollback_of && proposal?.state !== "verified" && (
           <p className="story-fix">
             <span className={`scope scope-${op.segment ? "segment" : "everyone"}`}>{KIND_LABEL[candidate.kind]}</span>
             <span className="story-scope">{op.segment ? <><b>{op.segment}</b> only</> : <>for <b>everyone</b></>}</span>
@@ -465,7 +481,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
           <StatusBanner
             status={inv.status}
             hasRollback={rollback_of !== null}
-            action={rollback_of !== null && proposal ? { label: "Open the rollback", onClick: () => setPicked("fix") } : undefined}
+            action={rollback_of !== null && proposal && !lapsed ? { label: "Open the rollback", onClick: () => setPicked("fix") } : undefined}
           />
         )}
         {facts.length > 0 && (
@@ -476,7 +492,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
             <ul className="facts">
               {facts.map((f) => (
                 <li key={f}>
-                  <Icon name="check" size={14} />
+                  {sober ? <span className="fact-dot" aria-hidden /> : <Icon name="check" size={14} />}
                   {f}
                 </li>
               ))}
@@ -525,7 +541,7 @@ function Hud({ view, refresh }: { view: InvestigationView; refresh: () => void }
       </div>
 
       <p className="scene-hint" aria-hidden>
-        Drag to look around · Space replays the search · ← → step it · E opens Evidence
+        {live ? "Drag to look around · E opens Evidence" : "Drag to look around · Space replays the search · ← → step it · E opens Evidence"}
       </p>
 
       <EvidenceDrawer

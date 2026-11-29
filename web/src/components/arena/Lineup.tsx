@@ -22,6 +22,8 @@ export interface LineupProps {
   states: SuspectState[];
   /** Where the investigator stands, as a (possibly fractional) index along the row. */
   inspectorAt: number;
+  /** At rest the investigator comes to the front of the row, beside the suspect it marked. */
+  inspectorFront?: boolean;
   inspectorMood: Mood;
   inspectorTag: string;
   /** The investigator is the one doing something right now: its tag shows it. */
@@ -77,6 +79,9 @@ const MOOD: Record<SuspectState, Mood> = {
   fixed: "happy", // the one that was fixed is the one that celebrates
 };
 
+/** Where the investigator stands when it comes forward: in line with a suspect that stepped out. */
+const FRONT = 1.2;
+
 const gapOf = (n: number) => Math.min(GAP, ROW / Math.max(1, n - 1));
 const xOf = (i: number, n: number) => (i - (n - 1) / 2) * gapOf(n);
 
@@ -116,7 +121,7 @@ function SuspectFigure({
   useFrame((_, dt) => {
     const k = motion ? Math.min(1, dt * 3.2) : 1;
     if (root.current) {
-      const z = back ? -1.15 : forward ? 0.95 : 0;
+      const z = back ? -1.15 : state === "fixed" ? 1.45 : forward ? 0.95 : 0;
       root.current.position.z += (z - root.current.position.z) * k;
     }
     if (lift.current) {
@@ -125,8 +130,10 @@ function SuspectFigure({
       lift.current.position.y += (y - lift.current.position.y) * Math.min(1, dt * 10);
     }
     if (beam.current) {
-      const o = state === "scanning" ? 0.22 : 0;
+      const o = state === "scanning" ? 0.22 : state === "fixed" ? 0.16 : 0;
       beam.current.opacity += (o - beam.current.opacity) * Math.min(1, dt * 6);
+      target.set(state === "fixed" ? GOOD : SCAN);
+      beam.current.color.lerp(target, k);
     }
     if (ring.current) {
       target.set(RING[state]);
@@ -135,7 +142,7 @@ function SuspectFigure({
     }
     if (cell.current) {
       // shut over the culprit, lifted clear while the change is written, away otherwise
-      const y = state === "contained" ? 1.02 : state === "writing" ? 3.3 : 7;
+      const y = state === "contained" ? 1.02 : state === "writing" ? 3.6 : 7;
       cell.current.position.y += (y - cell.current.position.y) * (motion ? Math.min(1, dt * 3.4) : 1);
       cell.current.visible = cell.current.position.y < 6.6;
     }
@@ -207,19 +214,22 @@ function SuspectFigure({
           />
         </mesh>
         <Anchor id={`suspect-${index}`} anchors={anchors} position={[0, 2.5, 0]} />
-        <Anchor id={`gate-${index}`} anchors={anchors} position={[0, 3.35, 0]} />
+        <Anchor id={`gate-${index}`} anchors={anchors} position={[0, state === "writing" ? 3.7 : 3.35, 0]} />
       </group>
     </group>
   );
 }
 
 /** The investigator: stands behind the row and moves to whoever it is replaying. */
-function Inspector({ at, count, mood, motion, anchors }: { at: number; count: number; mood: Mood; motion: boolean; anchors: AnchorMap }) {
+function Inspector({ at, front, count, mood, motion, anchors }: { at: number; front: boolean; count: number; mood: Mood; motion: boolean; anchors: AnchorMap }) {
   const ref = useRef<Group>(null);
   useFrame((_, dt) => {
     if (!ref.current) return;
     const x = xOf(at, count);
-    ref.current.position.x += (x - ref.current.position.x) * (motion ? Math.min(1, dt * 2.4) : 1);
+    const z = front ? FRONT : -2.7;
+    const k = motion ? Math.min(1, dt * 2.4) : 1;
+    ref.current.position.x += (x - ref.current.position.x) * k;
+    ref.current.position.z += (z - ref.current.position.z) * k;
   });
   return (
     <group ref={ref} position={[xOf(at, count), 0, -2.7]}>
@@ -277,15 +287,17 @@ function Rig({ focus, at, count, alarm, hud, motion }: { focus: number | null; a
     const fx = focus === null ? (tall ? xOf(at, count) : 0) : xOf(focus, count);
     const k = motion ? Math.min(1, dt * 1.6) : 1;
     const drift = motion ? Math.sin(t * 0.22) * 0.5 : 0;
-    const px = focus === null ? (tall ? fx : drift) : fx * 0.72;
-    const pz = focus === null ? wide : wide * 0.66;
-    const py = over ? aim + 1.6 : focus === null ? 3.0 : 2.5;
+    // on a phone a focus beat frames the suspect and the investigator together
+    const tx = focus === null ? (tall ? fx : 0) : tall ? (fx + xOf(at, count)) / 2 : fx * 0.22;
+    const px = focus === null ? (tall ? fx : drift) : tx;
+    const pz = focus === null ? wide : wide * (tall ? 1 : 0.93);
+    const py = over ? aim + 1.6 : 3.0;
     camera.position.x += (px - camera.position.x) * k;
     camera.position.y += (py - camera.position.y) * k;
     camera.position.z += (pz - camera.position.z) * k;
-    look.current.x += ((focus === null ? (tall ? fx : 0) : fx * 0.8) - look.current.x) * k;
+    look.current.x += (tx - look.current.x) * k;
     // aim low, so the row stands in the upper two thirds and the subtitle has the floor
-    look.current.y += ((over ? aim : focus === null ? 0.8 : 1.05) - look.current.y) * k;
+    look.current.y += ((over ? aim : 0.8) - look.current.y) * k;
     camera.lookAt(look.current.x, look.current.y, -0.4);
     if (lamp.current) {
       const want = alarm ? 60 + (motion ? Math.sin(t * 12) * 30 : 0) : 0;
@@ -320,7 +332,10 @@ export default function Lineup(props: LineupProps) {
   const n = props.suspects.length;
 
   const crowded = n > 7;
+  const isMarked = (st: SuspectState) => st === "culprit" || st === "contained" || st === "writing" || st === "fixed";
+  const decided = props.states.some(isMarked);
   const labels: LabelSpec[] = props.suspects.flatMap((s, i) => {
+    if (decided && !isMarked(props.states[i])) return [];
     if (crowded && (props.states[i] === "changed" || props.states[i] === "cleared" || props.states[i] === "kept")) return [];
     const state = props.states[i];
     const tone = state === "culprit" || state === "contained" ? "bad" : state === "cleared" || state === "kept" || state === "fixed" ? "good" : state === "scanning" || state === "writing" ? "scan" : "plain";
@@ -382,7 +397,7 @@ export default function Lineup(props: LineupProps) {
           {props.suspects.map((s, i) => (
             <SuspectFigure key={s.name} suspect={s} state={props.states[i]} index={i} count={n} motion={props.motion} anchors={anchors} onPick={props.onPick ? () => props.onPick?.(i) : undefined} />
           ))}
-          <Inspector at={props.inspectorAt} count={n} mood={props.inspectorMood} motion={props.motion} anchors={anchors} />
+          <Inspector at={props.inspectorAt} front={props.inspectorFront === true} count={n} mood={props.inspectorMood} motion={props.motion} anchors={anchors} />
           {props.motion && <Sparkles count={50} scale={[18, 6, 9]} position={[0, 3, -1]} size={2.2} speed={0.25} opacity={0.4} color="#cfe3ff" />}
           <ContactShadows position={[0, 0.006, 0]} opacity={0.5} scale={24} blur={2.4} far={5} />
         </group>

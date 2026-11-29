@@ -121,35 +121,6 @@ export function InvestigationList() {
         </p>
       </section>
 
-      <HowItWorks />
-
-      <section className="land-versus" aria-label="Rolling back everything compared with TrustGate">
-        <div className="versus versus-all">
-          <h2 className="eyebrow">Rollback</h2>
-          <div className="versus-flags" aria-hidden>
-            {[0, 1, 2, 3, 4].map((i) => (
-              <span key={i} className="vflag lost" />
-            ))}
-          </div>
-          <p className="versus-big">
-            <span className="num">5</span> flags reverted
-          </p>
-          <p className="versus-note">0% of the release&apos;s cost saving kept</p>
-        </div>
-        <div className="versus versus-one">
-          <h2 className="eyebrow">TrustGate</h2>
-          <div className="versus-flags" aria-hidden>
-            {[0, 1, 2, 3, 4].map((i) => (
-              <span key={i} className={`vflag ${i === 3 ? "fixed" : "kept"}`} />
-            ))}
-          </div>
-          <p className="versus-big">
-            <span className="num">1</span> flag, <span className="num">1</span> segment
-          </p>
-          <p className="versus-note">95% of the release&apos;s cost saving kept</p>
-        </div>
-      </section>
-
       <section className="list" id="incidents" aria-label="Incidents">
         <div className="list-head">
           <h2 className="eyebrow">Incidents</h2>
@@ -197,6 +168,43 @@ export function InvestigationList() {
             ))}
           </ul>
         )}
+      </section>
+
+      <a className="how-cue" href="#how">
+        <span>Not sure what you are looking at?</span>
+        <b>See how it works</b>
+        <i aria-hidden>↓</i>
+      </a>
+
+      <div id="how">
+        <HowItWorks />
+      </div>
+
+      <section className="land-versus" aria-label="Rolling back everything compared with TrustGate">
+        <div className="versus versus-all">
+          <h2 className="eyebrow">Rollback</h2>
+          <div className="versus-flags" aria-hidden>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i} className="vflag lost" />
+            ))}
+          </div>
+          <p className="versus-big">
+            <span className="num">5</span> flags reverted
+          </p>
+          <p className="versus-note">0% of the release&apos;s cost saving kept</p>
+        </div>
+        <div className="versus versus-one">
+          <h2 className="eyebrow">TrustGate</h2>
+          <div className="versus-flags" aria-hidden>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i} className={`vflag ${i === 3 ? "fixed" : "kept"}`} />
+            ))}
+          </div>
+          <p className="versus-big">
+            <span className="num">1</span> flag, <span className="num">1</span> segment
+          </p>
+          <p className="versus-note">95% of the release&apos;s cost saving kept</p>
+        </div>
       </section>
     </div>
   );

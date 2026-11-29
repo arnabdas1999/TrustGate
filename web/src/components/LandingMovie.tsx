@@ -46,11 +46,11 @@ const BEATS: Beat[] = [
   { line: "Which one did it?", ms: 2400, states: set("changed", { 3: "scanning", 4: "scanning" }), at: 3.5, mood: "search", tag: "TrustGate · replaying", working: true, left: 5 },
   { line: "Three cleared.", ms: 1900, states: set("cleared", { 3: "changed", 4: "changed" }), at: 3.5, mood: "search", tag: "TrustGate · replaying", working: true, left: 2 },
   { line: "One more replay.", ms: 2200, states: set("cleared", { 3: "scanning", 4: "changed" }), at: 3, mood: "search", tag: "TrustGate · replaying", working: true, left: 2 },
-  { line: "Found it.", ms: 2400, states: set("cleared", { 3: "culprit" }), at: 1.5, mood: "alert", tag: "TrustGate · found it", working: true, focus: 3, left: 1 },
-  { line: "Fix only that one.", ms: 2600, states: set("cleared", { 3: "contained" }), at: 1.5, mood: "idle", tag: "TrustGate · proposing", working: true, focus: 3, left: 1 },
-  { line: "Your call.", ms: 6500, states: set("cleared", { 3: "contained" }), at: 1.5, mood: "idle", tag: "TrustGate · waiting for you", working: false, left: 1 },
-  { line: "The gate opens.", ms: 1900, states: set("cleared", { 3: "writing" }), at: 1.5, mood: "idle", tag: "Gate · writing the change", working: true, focus: 3, left: 1 },
-  { line: "Fixed. The rest stay.", ms: 4600, states: set("kept", { 3: "fixed" }), at: 3, mood: "happy", tag: "Flagsmith · serving the fix", working: true, left: 4, unit: "kept" },
+  { line: "Found it.", ms: 2400, states: set("cleared", { 3: "culprit" }), at: 2, mood: "alert", tag: "TrustGate · found it", working: true, focus: 3, left: 1 },
+  { line: "Fix only that one.", ms: 2600, states: set("cleared", { 3: "contained" }), at: 2, mood: "idle", tag: "TrustGate · proposing", working: true, focus: 3, left: 1 },
+  { line: "Your call.", ms: 6500, states: set("cleared", { 3: "contained" }), at: 2, mood: "idle", tag: "TrustGate · waiting for you", working: false, focus: 3, left: 1 },
+  { line: "The gate opens.", ms: 1900, states: set("cleared", { 3: "writing" }), at: 2, mood: "idle", tag: "Gate · writing the change", working: true, focus: 3, left: 1 },
+  { line: "Fixed. The rest stay.", ms: 4600, states: set("kept", { 3: "fixed" }), at: 2, mood: "happy", tag: "Flagsmith · serving the fix", working: true, focus: 3, left: 4, unit: "kept" },
 ];
 const ASK = 7;
 const DONE = BEATS.length - 1;
@@ -77,8 +77,8 @@ function gameBeat(g: Game): Beat {
     return g.cleared.includes(i) ? "cleared" : "changed";
   });
   const base = { ms: 0, states, left: tries, unit: tries === 1 ? "guess" : "guesses" };
-  if (g.approved) return { ...base, line: "Fixed. The rest stay.", at: 3, mood: "happy", tag: "Flagsmith · serving the fix", working: true };
-  if (g.found) return { ...base, line: `Found it in ${tries}.`, at: CULPRIT - 1.5, mood: "alert", tag: "TrustGate · waiting for you", working: false, focus: CULPRIT };
+  if (g.approved) return { ...base, line: "Fixed. The rest stay.", at: CULPRIT - 1, mood: "happy", tag: "Flagsmith · serving the fix", working: true, focus: CULPRIT };
+  if (g.found) return { ...base, line: `Found it in ${tries}.`, at: CULPRIT - 1, mood: "alert", tag: "TrustGate · waiting for you", working: false, focus: CULPRIT };
   if (g.scanning !== null) return { ...base, line: "Checking…", at: g.scanning, mood: "search", tag: "TrustGate · checking the record", working: true };
   if (tries === 0) return { ...base, line: "Your turn. Pick one.", at: 2, mood: "idle", tag: "TrustGate · your move", working: false };
   return { ...base, line: "Not that one.", at: g.cleared[g.cleared.length - 1], mood: "idle", tag: "TrustGate · your move", working: false };
@@ -164,13 +164,19 @@ export function LandingMovie({ watchHref, incidents }: { watchHref: string | nul
         </p>
 
         <div className="movie-actions">
-          {asking ? (
-            <button type="button" className="movie-approve" onClick={() => (game ? setGame({ ...game, approved: true }) : go(ASK + 1))}>
-              <Icon name="check" size={18} />
-              Approve
-              {!game && !reduced && !paused && <i aria-hidden />}
-            </button>
-          ) : game ? (
+          <button
+            type="button"
+            className={`movie-approve${asking ? "" : " is-off"}`}
+            disabled={!asking}
+            aria-hidden={!asking}
+            tabIndex={asking ? 0 : -1}
+            onClick={() => (game ? setGame({ ...game, approved: true }) : go(ASK + 1))}
+          >
+            <Icon name="check" size={18} />
+            Approve
+            {asking && !game && !reduced && !paused && <i aria-hidden />}
+          </button>
+          {game ? (
             <button type="button" className="btn btn-primary" onClick={() => setGame(NEW_GAME)}>
               <Icon name="undo" size={14} />
               Again
