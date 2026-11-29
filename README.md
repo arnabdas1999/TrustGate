@@ -70,6 +70,10 @@ One dock carries the rest, one tab at a time:
   will send, a sign-in and one green Approve. After the write, "Fixed" with what Flagsmith now
   serves, what the gate did, and the `flagsmith eval` command to check it yourself.
 
+![TrustGate's approval panel during the live take on bench-1: the culprit in its glass cell,
+the proof, the exact diff for tier0_production only, the one MCP call, and Approve or
+Reject](docs/images/flagsmith/trustgate-approve-panel.png)
+
 The Evidence drawer holds the full search matrix, every repair tested, the exact call, the
 read-back and the gate's activity. The landing page plays a short film of a recorded run (and a
 "find it yourself" game against the same recording, labelled as scripted). Built with Next.js and
@@ -146,6 +150,12 @@ passing, so a fix can't win by breaking something else.
 
 Flagsmith is the system TrustGate investigates and repairs. Without it there is nothing to
 diagnose and no way to apply a fix.
+
+**On the record:** the live take's Flagsmith state is exported read-only in
+[`docs/flagsmith-export/`](docs/flagsmith-export/) (environment documents, version history for
+all seven flags, the version the gate wrote, segment definitions, the gate's audit entries), with
+screenshots in [`docs/images/flagsmith/`](docs/images/flagsmith/): Feature Health marking the
+culprit, the `tier0_production` override, and the version the gate wrote, live.
 
 | Flagsmith feature | What TrustGate does with it | Code |
 | --- | --- | --- |
