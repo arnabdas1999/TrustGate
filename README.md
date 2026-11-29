@@ -7,12 +7,14 @@ for your approval before changing a single production flag.**
 Built for [Toggle Wars](https://www.wemakedevs.org/hackathons/flagsmith), Track 2: AI Agents and
 Feature Flags.
 
-> Demo video: _link added after recording (Saturday)_ · Status: feature-complete; eval runs done
-> (12 of 12 verified, `bench/results.md`)
+> **Demo video:** _link added once uploaded_ · **Final report:**
+> [docs/TrustGate-final-report.pdf](docs/TrustGate-final-report.pdf)
+> ([Markdown](docs/TrustGate-final-report.md)) · **Results:** [bench/results.md](bench/results.md)
+> · Status: complete; 12 of 12 automated eval runs named the right culprit
 
-![The TrustGate arena: sandbox pods glowing red and green, the OpsPilot robot holding the culprit
-flag, the Gatekeeper beside the amber gate to Flagsmith Prod, and the approval panel with the exact
-change](docs/images/arena.png)
+![The TrustGate landing page: the release's five changed flags stand as characters in a line-up,
+TrustGate behind them, under the headline "Find the flag that broke your AI agent. Fix only that
+one."](docs/images/lineup.png)
 
 ## Results at a glance
 
@@ -50,17 +52,28 @@ over a person.
 | Uses Flagsmith's CLI, API or MCP server | All three. Every repair is written through Flagsmith's hosted MCP server as a v2 feature version; the Admin and edge APIs give the snapshots, fingerprint and read-back; `flagsmith eval` independently confirms what an identity is served. See [How we use Flagsmith](#how-we-use-flagsmith) |
 | Saves real time | The search runs unattended (11–21 min on local models). A human spends seconds: read one card, approve one exact change |
 | A human approves changes | Nothing is written until a logged-in human approves the exact diff. The approval is HMAC-signed, single-use and expires in 15 minutes, and only the gate, a separate process, holds the key that can write |
-| Clear output | A 3D arena drawn from the real investigation, a card that leads with the code-written cause and evidence, the exact Flagsmith call, an audit trail, and Feature Health marks in the Flagsmith dashboard |
+| Clear output | A 3D line-up drawn from the real investigation, a search grid that replays the recorded search, an approval card that leads with the proof, the exact diff, the segment rule and the one Flagsmith call, an audit trail, and Feature Health marks in the Flagsmith dashboard |
 
 ## The interface
 
-An investigation is a live 3D stage, drawn from the real investigation data. Each glass pod is one
-sandbox replay of a flag combination, glowing green or red by result. The agent robot holds the
-culprit flag. The Gatekeeper stands at a gate to Flagsmith Prod that stays shut until a human
-approves the exact change, shown as a diff. On approval the gate opens, the fix flies through,
-and the Prod robot turns green once the read-back confirms what Flagsmith serves. The evidence
-drawer holds the full search, every repair tested, the exact Flagsmith call and the gate's audit
-trail. Built with React Three Fiber, with characters modelled in code (no downloaded assets).
+An investigation is a 3D line-up, drawn from the real investigation data. The release's changed
+flags stand as characters, with TrustGate behind them. As the search replays, a scan light falls
+on the flags each replay applied, cleared suspects step back, and the culprit steps forward into a
+glass cell that stands for the gate: amber and shut while a fix waits, lifting open while the
+approved change is written, gone once Flagsmith serves it.
+
+One dock carries the rest, one tab at a time:
+- **What broke:** which flag, in plain words, with the run counts behind it.
+- **How we know:** the search grid (one column per changed flag, one row per replay), which
+  replays the recorded search with a scrubber; space, the arrow keys and E work too.
+- **The fix:** two lines of proof, the exact diff, the segment's rule, the one MCP call the gate
+  will send, a sign-in and one green Approve. After the write, "Fixed" with what Flagsmith now
+  serves, what the gate did, and the `flagsmith eval` command to check it yourself.
+
+The Evidence drawer holds the full search matrix, every repair tested, the exact call, the
+read-back and the gate's activity. The landing page plays a short film of a recorded run (and a
+"find it yourself" game against the same recording, labelled as scripted). Built with Next.js and
+React Three Fiber; characters are modelled in code, with no downloaded assets.
 
 ## How it works
 
@@ -738,9 +751,9 @@ statistical claims. Expectations that fail are reported as failed.
 | `mcp_server/` | TrustGate's own MCP server for Claude Code and Cursor (no write tools) |
 | `regressions/` | Exported investigations as regression tests (`tests/llm/test_regressions.py`) |
 | `bench/` | Benchmark: releases, sealed keys, records, `results.md`, the manual-arm runbook |
-| `web/` | Next.js UI with the React Three Fiber arena |
+| `web/` | Next.js UI: the landing film, the inbox and the React Three Fiber line-up |
 | `scripts/` | Release simulation, the one-command demo incident, setup scripts, the smoke test |
-| `docs/` | Video script and images |
+| `docs/` | The final report (PDF and Markdown), the video script, cited industry context, images |
 
 ## Development
 
