@@ -17,6 +17,18 @@ Feature Flags.
 TrustGate behind them, under the headline "Find the flag that broke your AI agent. Fix only that
 one."](docs/images/lineup.png)
 
+## From a failed run to a proposed fix
+
+Suppose a release changes five flags and an agent starts failing for one customer segment. Three separate questions determine the next action.
+
+| Question | Where to look |
+| --- | --- |
+| Can we reproduce the failure? | The [search engine](search/engine.py) compares release and baseline replays before investigating flags. |
+| Which changes are necessary? | [Delta debugging](search/ddmin.py) narrows the candidate set. Fresh replays check whether removing any remaining suspect changes the result. |
+| How small can the repair be? | The [repair evaluator](search/repair.py) tries a segment override before wider rollbacks and checks held-out cases for regressions. |
+
+A passing candidate still needs approval. The [approval tests](tests/unit/test_gate_approvals.py) cover that separate decision.
+
 ## Results at a glance
 
 Six pre-registered eval incidents (3 OpsPilot, 3 VaultGuard), each a 4- or 5-flag release with a
