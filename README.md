@@ -29,6 +29,23 @@ Suppose a release changes five flags and an agent starts failing for one custome
 
 A passing candidate still needs approval. The [approval tests](tests/unit/test_gate_approvals.py) cover that separate decision.
 
+## Use it on your own agent
+
+[`skills/trustgate/`](skills/trustgate/) is a standalone version of the search, packaged as a skill
+for coding agents such as Claude Code. It needs Python 3.9 or newer and nothing else: no Flagsmith,
+no server, no keys. You give it the last good config, the broken config and a command that replays
+your agent safely. It finds the smallest set of changes that reproduces the failure, tests the
+narrowest fix, and tells your coding agent to wait for your yes before applying it.
+
+To install it in Claude Code, copy the folder to `~/.claude/skills/trustgate`. To see it work on a
+simulated agent, with no model calls:
+
+```bash
+python3 skills/trustgate/scripts/demo.py --init trustgate-demo   # prints the next command
+```
+
+The results below were measured on the full product, not on this skill.
+
 ## Results at a glance
 
 Six pre-registered eval incidents (3 OpsPilot, 3 VaultGuard), each a 4- or 5-flag release with a
@@ -777,6 +794,7 @@ statistical claims. Expectations that fail are reported as failed.
 | `mcp_server/` | TrustGate's own MCP server for Claude Code and Cursor (no write tools) |
 | `regressions/` | Exported investigations as regression tests (`tests/llm/test_regressions.py`) |
 | `bench/` | Benchmark: releases, sealed keys, records, `results.md`, the manual-arm runbook |
+| `skills/` | The standalone skill for coding agents: find the change that broke your own agent |
 | `web/` | Next.js UI: the landing film, the inbox and the React Three Fiber line-up |
 | `scripts/` | Release simulation, the one-command demo incident, setup scripts, the smoke test |
 | `docs/` | The final report (PDF and Markdown), the video script, cited industry context, images |
@@ -797,3 +815,8 @@ request.
 
 Team: Arnab (product, benchmark, integration), Naman (Flagsmith, gate, agent), Khyati
 (sandboxes, search).
+
+## License
+
+[PolyForm Internal Use 1.0.0](LICENSE). You can use and change TrustGate for your own work, including at
+your company. You can't redistribute or resell it.
